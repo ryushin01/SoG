@@ -11,13 +11,28 @@
   align-self: end;
 }
 
-.count {
-  margin-block-end: 0.5rem;
-  font-size: 0.8125rem;
+.time {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
 }
 
-sog-activity-list {
-  display: block;
+.msg a {
+  text-decoration: none;
+}
+
+.msg a:hover {
+  text-decoration: underline;
+}
+
+.conflict .msg,
+.conflict .msg a {
+  color: var(--accent);
+}
+
+.alert .msg,
+.alert .msg a {
+  color: var(--warn);
 }
 
 .stale {

@@ -8,7 +8,13 @@
 
   <sog-page-header index="02" [label]="d.task.code" [heading]="d.task.title">
     <button type="button" class="btn" [disabled]="exportLock.pending()" (click)="exportCsv()">
-      {{ exportLock.pending() ? '내보내는 중…' : '차이 보고서 CSV' }}
+      {{
+        exportLock.pending()
+          ? '내보내는 중…'
+          : selectedCount()
+            ? '고른 ' + selectedCount() + '건 차이 보고서 CSV'
+            : '차이 보고서 CSV'
+      }}
     </button>
     <sog-review-actions [task]="d.task" (changed)="detail.reload()" />
   </sog-page-header>
@@ -87,94 +93,177 @@
     }
   </div>
 
+  <div class="table-bar">
+    <p class="count" role="status">
+      항목 {{ shown() }}건
+      @if (table.getPageCount() > 1) {
+        중 {{ pagination().pageIndex * pageSize + 1 }}–{{
+          pagination().pageIndex * pageSize + table.getRowModel().rows.length
+        }}
+      }
+      @if (selectedCount()) {
+        <span> · {{ selectedCount() }}건 고름</span>
+      }
+    </p>
+    <sog-column-picker
+      label="실사 항목"
+      [options]="columnOptions()"
+      (columnToggle)="toggleColumn($event)"
+    />
+  </div>
+
   <div
     class="table-wrap"
     tabindex="0"
     role="region"
-    aria-label="실사 항목"
+    aria-labelledby="lines-caption"
     [class.stale]="detail.isLoading()"
     [attr.aria-busy]="detail.isLoading()"
   >
     <table class="table">
+      <caption id="lines-caption" class="visually-hidden">
+        실사 항목, 열 제목 버튼으로 정렬
+      </caption>
       <thead>
-        <tr>
-          <th scope="col">로케이션</th>
-          <th scope="col">품목</th>
-          <th scope="col" class="num">장부</th>
-          <th scope="col" class="num">실사</th>
-          <th scope="col" class="num">차이</th>
-          <th scope="col" class="num">실사 중 이동</th>
-          <th scope="col" class="num">승인 시 재고</th>
-          <th scope="col">센 사람</th>
-          @if (reviewable()) {
-            <th scope="col"><span class="visually-hidden">작업</span></th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (line of lines(); track line.id) {
-          <tr [class.fresh]="fresh().has(line.id)">
-            <th scope="row" class="mono">{{ line.location.code }}</th>
-            <td>
-              <a class="item" [routerLink]="['/inventory', line.sku.id]">{{ line.sku.name }}</a>
-              <p class="mono muted">{{ line.sku.code }}</p>
-              @if (line.note) {
-                <p class="note">메모: {{ line.note }}</p>
-              }
-            </td>
-            <td class="num">{{ line.expectedQty | num }}</td>
-            <td class="num">
-              @switch (line.status) {
-                @case ('pending') {
-                  <span class="muted">미실사</span>
+        @for (group of table.getHeaderGroups(); track group.id) {
+          <tr>
+            @for (header of group.headers; track header.id) {
+              @let column = header.column;
+              @switch (column.id) {
+                @case ('select') {
+                  <th scope="col" class="pick">
+                    <label class="pick__hit">
+                      <input
+                        type="checkbox"
+                        aria-label="이 페이지의 항목 모두 고르기"
+                        [checked]="table.getIsAllPageRowsSelected()"
+                        [indeterminate]="table.getIsSomePageRowsSelected()"
+                        (change)="table.toggleAllPageRowsSelected()"
+                      />
+                    </label>
+                  </th>
                 }
-                @case ('recount') {
-                  <span class="badge badge--warn">재실사 요청</span>
+                @case ('action') {
+                  <th scope="col"><span class="visually-hidden">작업</span></th>
                 }
                 @default {
-                  {{ line.countedQty | num }}
+                  <th
+                    scope="col"
+                    [class.num]="numeric.has(column.id)"
+                    [attr.aria-sort]="ariaSort(column.getIsSorted())"
+                  >
+                    <button type="button" class="sort" (click)="column.toggleSorting()">
+                      {{ labels[column.id]
+                      }}<span class="sort__icon" aria-hidden="true">{{
+                        sortIcon(column.getIsSorted())
+                      }}</span>
+                    </button>
+                  </th>
                 }
               }
-            </td>
-            <td class="num">
-              @if (variance(line); as v) {
-                <span class="delta" [class.delta--neg]="v < 0" [class.delta--pos]="v > 0"
-                  >{{ v | delta
-                  }}<span class="visually-hidden">{{ v < 0 ? ' 부족' : ' 초과' }}</span></span
-                >
-              } @else if (line.countedQty !== null) {
-                <span class="muted">일치</span>
-              } @else {
-                —
-              }
-            </td>
-            <td class="num">
-              {{ line.movedSinceSnapshot === 0 ? '—' : (line.movedSinceSnapshot | delta) }}
-            </td>
-            <td class="num">{{ settled(line) | num }}</td>
-            <td class="nowrap">
-              @if (line.countedAt) {
-                {{ line.countedBy | userName }}
-                <span class="muted">· {{ line.countedAt | ago }}</span>
-              } @else {
-                —
-              }
-            </td>
-            @if (reviewable()) {
-              <td>
-                @if (line.status === 'counted') {
-                  <sog-recount-button
-                    [taskId]="d.task.id"
-                    [line]="line"
-                    (changed)="detail.reload()"
-                  />
+            }
+          </tr>
+        }
+      </thead>
+      <tbody>
+        @for (row of table.getRowModel().rows; track row.id) {
+          @let line = row.original;
+          <tr [class.fresh]="fresh().has(line.id)" [class.selected]="row.getIsSelected()">
+            @for (cell of row.getVisibleCells(); track cell.id) {
+              @switch (cell.column.id) {
+                @case ('select') {
+                  <td class="pick">
+                    <label class="pick__hit">
+                      <input
+                        type="checkbox"
+                        [attr.aria-label]="line.location.code + ' ' + line.sku.name + ' 고르기'"
+                        [checked]="row.getIsSelected()"
+                        (change)="row.toggleSelected()"
+                      />
+                    </label>
+                  </td>
                 }
-              </td>
+                @case ('location') {
+                  <th scope="row" class="mono">{{ line.location.code }}</th>
+                }
+                @case ('sku') {
+                  <td>
+                    <a class="item" [routerLink]="['/inventory', line.sku.id]">{{
+                      line.sku.name
+                    }}</a>
+                    <p class="mono muted">{{ line.sku.code }}</p>
+                    @if (line.note) {
+                      <p class="note">메모: {{ line.note }}</p>
+                    }
+                  </td>
+                }
+                @case ('expected') {
+                  <td class="num">{{ line.expectedQty | num }}</td>
+                }
+                @case ('counted') {
+                  <td class="num">
+                    @switch (line.status) {
+                      @case ('pending') {
+                        <span class="muted">미실사</span>
+                      }
+                      @case ('recount') {
+                        <span class="badge badge--warn">재실사 요청</span>
+                      }
+                      @default {
+                        {{ line.countedQty | num }}
+                      }
+                    }
+                  </td>
+                }
+                @case ('variance') {
+                  <td class="num">
+                    @if (variance(line); as v) {
+                      <span class="delta" [class.delta--neg]="v < 0" [class.delta--pos]="v > 0"
+                        >{{ v | delta
+                        }}<span class="visually-hidden">{{ v < 0 ? ' 부족' : ' 초과' }}</span></span
+                      >
+                    } @else if (line.countedQty !== null) {
+                      <span class="muted">일치</span>
+                    } @else {
+                      —
+                    }
+                  </td>
+                }
+                @case ('moved') {
+                  <td class="num">
+                    {{ line.movedSinceSnapshot === 0 ? '—' : (line.movedSinceSnapshot | delta) }}
+                  </td>
+                }
+                @case ('settled') {
+                  <td class="num">{{ settled(line) | num }}</td>
+                }
+                @case ('countedBy') {
+                  <td class="nowrap">
+                    @if (line.countedAt) {
+                      {{ line.countedBy | userName }}
+                      <span class="muted">· {{ line.countedAt | ago }}</span>
+                    } @else {
+                      —
+                    }
+                  </td>
+                }
+                @case ('action') {
+                  <td>
+                    @if (line.status === 'counted') {
+                      <sog-recount-button
+                        [taskId]="d.task.id"
+                        [line]="line"
+                        (changed)="detail.reload()"
+                      />
+                    }
+                  </td>
+                }
+              }
             }
           </tr>
         } @empty {
           <tr>
-            <td [attr.colspan]="reviewable() ? 9 : 8">
+            <td [attr.colspan]="table.getVisibleLeafColumns().length">
               <sog-state-message kind="empty" message="해당하는 항목이 없습니다." />
             </td>
           </tr>
@@ -182,6 +271,13 @@
       </tbody>
     </table>
   </div>
+  <sog-pagination
+    [page]="pagination().pageIndex + 1"
+    [total]="shown()"
+    [size]="pageSize"
+    label="실사 항목 페이지"
+    (pageChange)="setPage($event)"
+  />
   <p class="foot muted">
     승인 시 재고 = 실사 수량 + 센 뒤 일어난 입출고. 실사 도중 물건이 들고 나도 차이가 두 번 반영되지
     않습니다.
