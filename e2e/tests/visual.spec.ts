@@ -5,7 +5,7 @@ import { loginBackoffice, loginCount, resetDemo } from './helpers';
  * 시각 회귀(`toHaveScreenshot`). 두 앱 주요 화면(데스크톱·모바일)과 Storybook 스토리를 기준 이미지와 비교합니다.
  * - 기준 이미지는 Linux CI 결과물입니다(`visual.spec.ts-snapshots/*-linux.png`). 글꼴 렌더링이 운영체제마다 달라
  *   다른 운영체제에서는 건너뜁니다(VISUAL=1이면 그 운영체제의 기준 이미지로 돌림).
- * - 데모 시드는 지금 시각을 기준으로 날짜를 만들므로 시각을 고정하고(page.clock), 움직임은 끕니다.
+ * - 데모 시드는 지금 시각을 기준으로 날짜를 만들므로 시작 시각을 고정하고(page.clock), 움직임은 끕니다.
  * - 화면을 일부러 바꿨으면 CI 실패 리포트의 실제 이미지를 확인한 뒤 `visual.spec.ts-snapshots/`의 파일을 그
  *   이미지로 바꿉니다(docs/development.md).
  */
@@ -16,7 +16,8 @@ test.beforeEach(async ({ page }) => {
     process.platform !== 'linux' && process.env['VISUAL'] !== '1',
     '기준 이미지는 Linux CI 결과물입니다.',
   );
-  await page.clock.setFixedTime(FIXED_NOW);
+  // 시작 시각만 고정하고 시간은 흐르게 둡니다(고정하면 Date.now로 기다리는 Angular @defer의 minimum이 끝나지 않음).
+  await page.clock.install({ time: FIXED_NOW });
 });
 
 /** 데이터가 다 그려지고 움직이는 요소가 멈춘 뒤 찍습니다. */
