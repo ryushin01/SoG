@@ -12,6 +12,7 @@ import {
 import { WmsHost } from './host';
 import { AuthSession } from './auth';
 import { LiveSync } from './live';
+import { WmsRpc } from './rpc';
 
 export interface PresenceState {
   /** 수정 중인지. 저장하지 않은 입력이 있으면 true */
@@ -55,6 +56,7 @@ export class Presence {
   private readonly app = inject(PRESENCE_APP);
   private readonly host = inject(WmsHost);
   private readonly live = inject(LiveSync);
+  private readonly rpc = inject(WmsRpc);
   /** 이 탭의 접속 표시 ID. 로그인한 사용자가 바뀌면 새로 만듭니다(아래 생성자). */
   private tabId = newTabId();
   private readonly channel =
@@ -199,19 +201,13 @@ export class Presence {
     }
   }
 
-  private authHeader(): Record<string, string> {
-    const token = this.auth.token();
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  }
-
   private sendRemote(message: Message): void {
     if (!this.auth.token() || message.type !== 'leave') return;
-    // 떠날 때는 다음 차례를 기다리지 않고 바로 지웁니다(탭을 닫는 중에도 끝나도록 keepalive).
-    void fetch(`/api/presence/${encodeURIComponent(message.tabId)}`, {
-      method: 'DELETE',
-      headers: this.authHeader(),
-      keepalive: true,
-    }).catch(() => undefined);
+    // 떠날 때는 다음 차례를 기다리지 않고 바로 지웁니다(탭을 닫는 중에도 끝나도록 WmsRpc가 keepalive로 보냄).
+    void this.rpc
+      .client()
+      .then((client) => client.presence.leave.mutate({ tabId: message.tabId }))
+      .catch(() => undefined);
   }
 
   /** 실시간 반영이 받아 온 지금 접속자(모양을 확인한 뒤 씀). 이 탭은 뺍니다. */

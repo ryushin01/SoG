@@ -2,6 +2,7 @@ import { DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular
 import { check, healthSchema, type ChangeEvent } from '@sog/domain';
 import type { WmsServer, WmsServerOptions } from '@sog/wms-server';
 import { LiveSync } from './live';
+import { rpcFailure, WmsRpc } from './rpc';
 
 export const WMS_SERVER_OPTIONS = new InjectionToken<WmsServerOptions>('WMS_SERVER_OPTIONS', {
   factory: () => ({ latency: [120, 380] }),
@@ -30,13 +31,14 @@ function writeMode(mode: WmsMode): void {
 
 /**
  * 데이터를 어디에 둘지 정하고, 다른 탭·기기의 변경을 신호로 알려 줍니다.
- * - remote: /api/health가 실제 서버를 알리면(운영 배포) 요청을 서버로 보내고, 변경 피드를 이어 받습니다.
+ * - remote: 상태 확인(tRPC `health`)이 실제 서버를 알리면(운영 배포) 요청을 서버로 보내고, 변경 피드를 이어 받습니다.
  * - local: 실제 서버가 없으면(개발 서버, 미리보기 배포) 브라우저 안 데모 서버를 씁니다.
  */
 @Injectable({ providedIn: 'root' })
 export class WmsHost {
   private readonly options = inject(WMS_SERVER_OPTIONS);
   private readonly live = inject(LiveSync);
+  private readonly rpc = inject(WmsRpc);
   private serverPromise: Promise<WmsServer> | null = null;
   private modePromise: Promise<WmsMode> | null = null;
   private feedStarted = false;
@@ -62,7 +64,7 @@ export class WmsHost {
   ready(): Promise<WmsMode> {
     this.modePromise ??= (async () => {
       const remembered = readMode();
-      const checked = checkMode().then((result) => {
+      const checked = checkMode(this.rpc).then((result) => {
         if (result?.fallback) this.fallback.set(true);
         return result?.mode ?? null;
       });
@@ -146,31 +148,27 @@ export class WmsHost {
 }
 
 /**
- * /api/health로 실제 서버가 있는지 묻습니다. 정할 수 없으면(서버 일시 오류, 오프라인) null.
- * 404(API가 없는 정적 배포)·503(DB를 연결하지 않은 배포)은 데모 모드입니다.
+ * 상태 확인(tRPC `health`, `GET /api/trpc/health`)으로 실제 서버가 있는지 묻습니다. 정할 수 없으면(서버 일시 오류,
+ * 오프라인) null. 404(API가 없는 정적 배포)·503(DB를 연결하지 않은 배포)은 데모 모드입니다.
  */
-async function checkMode(): Promise<{ mode: WmsMode; fallback: boolean } | null> {
+async function checkMode(rpc: WmsRpc): Promise<{ mode: WmsMode; fallback: boolean } | null> {
   try {
-    const response = await fetch('/api/health', {
-      cache: 'no-store',
-      signal: AbortSignal.timeout(4000),
-    });
-    if (response.ok) {
-      const body = check(healthSchema(), await response.json());
-      const mode: WmsMode = body.ok && body.value.mode === 'remote' ? 'remote' : 'local';
-      writeMode(mode);
-      return { mode, fallback: false };
-    }
-    if (response.status === 404 || response.status === 503) {
+    // 기한은 클라이언트 조각을 받는 시간까지 셉니다.
+    const signal = AbortSignal.timeout(4000);
+    const client = await rpc.client();
+    const body = check(healthSchema(), await client.health.query(undefined, { signal }));
+    const mode: WmsMode = body.ok && body.value.mode === 'remote' ? 'remote' : 'local';
+    writeMode(mode);
+    return { mode, fallback: false };
+  } catch (error) {
+    const failure = rpcFailure(error);
+    if (failure?.httpStatus === 404 || failure?.httpStatus === 503) {
       writeMode('local');
       // 공개 데모에서 DB가 끊겼으면 Worker가 503과 DB_UNAVAILABLE을 알립니다(DB를 붙이지 않은 배포와 구분).
-      const body = check(healthSchema(), await response.json().catch(() => null));
-      return { mode: 'local', fallback: body.ok && body.value.code === 'DB_UNAVAILABLE' };
+      return { mode: 'local', fallback: failure.reason === 'DB_UNAVAILABLE' };
     }
-    // 서버 일시 오류(500 등)로 실제 서버 사용자를 데모 데이터로 보내지 않습니다.
-    return null;
-  } catch {
-    // 오프라인으로 연 현장 앱이 데모 데이터로 바뀌지 않도록, 마지막으로 확인한 모드를 씁니다.
+    // 서버 일시 오류(500 등)로 실제 서버 사용자를 데모 데이터로 보내지 않습니다. 연결이 안 되면(오프라인)
+    // 현장 앱이 데모 데이터로 바뀌지 않도록, 마지막으로 확인한 모드를 씁니다.
     return null;
   }
 }

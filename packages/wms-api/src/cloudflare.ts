@@ -1,8 +1,9 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import pg from 'pg';
-import { type ApiHandler, createApiHandler } from './api';
+import { type ApiHandler, createApiHandler, isRpcPath } from './api';
 import SECURITY_HEADERS from './security-headers.json';
 import { fromPgPool, type SqlDatabase, type SqlExecutor } from './sql';
+import { handleRpc, unavailable } from './trpc';
 
 /**
  * Cloudflare Worker 진입점. 화면 파일(site/)은 Cloudflare가 바로 내보내고, `/api/*`만 이 Worker가 받습니다
@@ -117,11 +118,14 @@ function closeAfterPending(db: SqlDatabase): SqlDatabase & { stats: DbStats } {
   };
 }
 
+const MISSING_AUTH_SECRET =
+  '[sog] AUTH_SECRET이 없습니다. wrangler secret put AUTH_SECRET으로 넣어 주세요.';
+
 /** 상태 확인에서 DB가 이 시간 안에 답하지 않으면 끊긴 것으로 봅니다. */
 const HEALTH_TIMEOUT_MS = 3000;
 
-/** DB에 `select 1`을 보내 시간 안에 답하는지 봅니다. 연결은 응답 뒤에 닫습니다. */
-async function reachable(database: SqlDatabase, ctx: WorkerContext): Promise<boolean> {
+/** DB에 `select 1`을 보내 시간 안에 답하는지 봅니다. 연결은 부른 쪽이 응답 뒤에 닫습니다. */
+async function reachable(database: SqlDatabase): Promise<boolean> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
@@ -135,7 +139,6 @@ async function reachable(database: SqlDatabase, ctx: WorkerContext): Promise<boo
     return false;
   } finally {
     clearTimeout(timer);
-    ctx.waitUntil(database.close().catch((error: unknown) => console.error(error)));
   }
 }
 
@@ -167,22 +170,78 @@ export function createWorker(openDatabase: OpenDatabase) {
     return handler;
   }
 
+  /**
+   * tRPC(`/api/trpc/*`, `fetchRequestHandler`). 상태 확인은 업무 서버를 열지 않고 DB에만 묻고, 실시간 반영·접속 표시는
+   * 업무 서버와 같은 처리기를 씁니다. 요청마다 연 DB는 응답 뒤에 닫고, Server-Timing을 붙입니다.
+   */
+  async function handleTrpc(
+    request: Request,
+    env: Env & { HYPERDRIVE: { connectionString: string } },
+    ctx: WorkerContext,
+  ): Promise<Response> {
+    const started = performance.now();
+    // DB는 처음 쓸 때 엽니다(실제 운영의 상태 확인은 DB를 열지 않음).
+    const opened: { db: (SqlDatabase & { stats: DbStats }) | null } = { db: null };
+    const open = () => (opened.db ??= closeAfterPending(openDatabase(env)));
+    const lazy: SqlDatabase = {
+      query: <R = Record<string, unknown>>(text: string, params?: unknown[]) =>
+        open().query<R>(text, params),
+      transaction: <T>(work: (tx: SqlExecutor) => Promise<T>) => open().transaction(work),
+      close: async () => undefined,
+    };
+    try {
+      const response = await current.run(lazy, () =>
+        handleRpc(request, {
+          // 실제 운영(DEMO_RESET=off)은 DB에 묻지 않고 답합니다(아래 /api/health와 같은 이유).
+          health: async () =>
+            env.DEMO_RESET === 'off' || (await reachable(open())) ? null : 'DB_UNAVAILABLE',
+          service: async () => {
+            const authSecret = env.AUTH_SECRET;
+            if (!authSecret) throw new Error(MISSING_AUTH_SECRET);
+            return (await getHandler({ ...env, AUTH_SECRET: authSecret })).rpc;
+          },
+        }),
+      );
+      return withTiming(response, started, opened.db?.stats ?? { queries: 0, ms: 0 });
+    } catch (error) {
+      console.error(error);
+      return json(500, { code: 'INTERNAL', message: '서버에서 문제가 생겼습니다.' });
+    } finally {
+      if (opened.db)
+        ctx.waitUntil(opened.db.close().catch((error: unknown) => console.error(error)));
+    }
+  }
+
   async function handleApi(request: Request, env: Env, ctx: WorkerContext): Promise<Response> {
     const { HYPERDRIVE: hyperdrive, AUTH_SECRET: authSecret } = env;
+    const rpc = isRpcPath(new URL(request.url).pathname);
     if (!hyperdrive) {
+      // DB를 붙이지 않은 배포는 503입니다. 앱은 브라우저 안 데모 서버를 씁니다.
+      if (rpc)
+        return handleRpc(request, {
+          health: async () => 'NETWORK',
+          service: async () => {
+            throw unavailable('NETWORK');
+          },
+        });
       return json(503, {
         mode: 'local',
         code: 'NETWORK',
         message: '이 배포에는 DB가 연결되어 있지 않습니다.',
       });
     }
+    if (rpc) return handleTrpc(request, { ...env, HYPERDRIVE: hyperdrive }, ctx);
+    // 1.5.0까지의 화면(배포 전에 열어 둔 탭·설치된 현장 앱)과 E2E가 부르는 상태 확인. 새 화면은 tRPC health.
     if (new URL(request.url).pathname === '/api/health') {
       // 실제 운영(DEMO_RESET=off)은 DB에 묻지 않고 답합니다. DB가 잠시 응답하지 않아도 앱이 데모 모드로
       // 바뀌어 가짜 데이터를 실제처럼 보여 주는 일이 없게 하고, 장애는 각 요청의 오류로 드러나게 합니다.
       if (env.DEMO_RESET === 'off') return json(200, { mode: 'remote' });
       // 공개 데모는 포트폴리오라 DB(Neon)가 끊겨도 화면이 보여야 합니다. DB에 닿지 않으면 503으로 답해
       // 앱이 브라우저 안 데모 서버로 바꾸고 "DB에 연결할 수 없어 데모 데이터로 보여 준다"고 알리게 합니다.
-      return (await reachable(openDatabase({ ...env, HYPERDRIVE: hyperdrive }), ctx))
+      const database = openDatabase({ ...env, HYPERDRIVE: hyperdrive });
+      const ok = await reachable(database);
+      ctx.waitUntil(database.close().catch((error: unknown) => console.error(error)));
+      return ok
         ? json(200, { mode: 'remote' })
         : json(503, {
             mode: 'local',
@@ -191,9 +250,7 @@ export function createWorker(openDatabase: OpenDatabase) {
           });
     }
     if (!authSecret) {
-      console.error(
-        '[sog] AUTH_SECRET이 없습니다. wrangler secret put AUTH_SECRET으로 넣어 주세요.',
-      );
+      console.error(MISSING_AUTH_SECRET);
       return json(500, { code: 'INTERNAL', message: '서버 설정(AUTH_SECRET)이 없습니다.' });
     }
     const started = performance.now();

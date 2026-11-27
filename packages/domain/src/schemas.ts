@@ -33,7 +33,7 @@ export function userListSchema(): Schema<User[]> {
   return (userList ??= z.array(user()));
 }
 
-/** 실제 서버의 상태 확인(`/api/health`) 응답. 공개 데모에서 DB가 끊겼으면 503과 `code: 'DB_UNAVAILABLE'` */
+/** 실제 서버의 상태 확인(tRPC `health`, 옛 `/api/health`) 응답. 공개 데모에서 DB가 끊겼으면 503과 `code: 'DB_UNAVAILABLE'` */
 export interface Health {
   mode: 'remote' | 'local';
   code?: string | undefined;
@@ -44,6 +44,23 @@ export function healthSchema(): Schema<Health> {
   return (health ??= z.object({
     mode: z.enum(['remote', 'local']),
     code: z.optional(z.string()),
+  }));
+}
+
+/**
+ * tRPC 오류의 `data`(서버 `errorFormatter`의 모양). 앱은 HTTP 상태로 모드를 고르고, 공개 데모에서 DB가 끊겼으면
+ * `reason: 'DB_UNAVAILABLE'`로 압니다.
+ */
+export interface RpcErrorData {
+  httpStatus: number;
+  reason?: string | null | undefined;
+}
+
+let rpcErrorData: Schema<RpcErrorData> | undefined;
+export function rpcErrorDataSchema(): Schema<RpcErrorData> {
+  return (rpcErrorData ??= z.object({
+    httpStatus: z.number(),
+    reason: z.optional(z.nullable(z.string())),
   }));
 }
 

@@ -152,10 +152,10 @@ describe('Presence', () => {
   }
 
   it('서버 모드면 실시간 반영 한 요청으로 다른 기기의 접속 정보를 받아 온다', async () => {
-    const fetchSpy = vi.fn(
-      async (_url: string, _init?: RequestInit) =>
-        new Response(
-          JSON.stringify({
+    const fetchSpy = vi.fn(async (_url: string, _init?: RequestInit) =>
+      Response.json({
+        result: {
+          data: {
             cursor: '7',
             items: [],
             peers: [
@@ -168,8 +168,9 @@ describe('Presence', () => {
                 detail: '',
               },
             ],
-          }),
-        ),
+          },
+        },
+      }),
     );
     vi.stubGlobal('fetch', fetchSpy);
     const answer = await slowHost();
@@ -178,15 +179,47 @@ describe('Presence', () => {
     answer('remote');
     await vi.waitFor(() => expect(peers().map((peer) => peer.tabId)).toEqual(['far']));
     expect(fetchSpy).toHaveBeenCalledWith(
-      '/api/live',
+      '/api/trpc/live',
       expect.objectContaining({
         method: 'POST',
         cache: 'no-store',
         headers: expect.objectContaining({ Authorization: expect.stringMatching(/^Bearer /) }),
       }),
     );
-    // 따로 부르던 접속 표시 받기(/api/presence)는 더 부르지 않습니다.
-    expect(fetchSpy.mock.calls.some(([url]) => url === '/api/presence')).toBe(false);
+    // 따로 부르던 접속 표시 받기(/api/presence)는 더 부르지 않고, 모든 호출이 묶음 없는 tRPC 요청 하나씩입니다.
+    expect(fetchSpy.mock.calls.every(([url]) => url === '/api/trpc/live')).toBe(true);
+    TestBed.resetTestingModule();
+    vi.unstubAllGlobals();
+  });
+
+  it('서버 모드에서 떠나면 다음 차례를 기다리지 않고 keepalive로 바로 지운다', async () => {
+    const fetchSpy = vi.fn(async (_url: string, _init?: RequestInit) =>
+      Response.json({ result: { data: null } }),
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+    await seedTestSession({ id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        {
+          provide: WmsHost,
+          useValue: { ready: () => new Promise(() => undefined), mode: signal('remote') },
+        },
+      ],
+    });
+    TestBed.inject(Presence).leave();
+    await vi.waitFor(() =>
+      expect(fetchSpy).toHaveBeenCalledWith(
+        '/api/trpc/presence.leave',
+        expect.objectContaining({
+          method: 'POST',
+          keepalive: true,
+          headers: expect.objectContaining({ Authorization: expect.stringMatching(/^Bearer /) }),
+        }),
+      ),
+    );
+    const [, init] = fetchSpy.mock.calls[0]!;
+    expect(JSON.parse(String(init?.body))).toEqual({ tabId: expect.any(String) });
     TestBed.resetTestingModule();
     vi.unstubAllGlobals();
   });

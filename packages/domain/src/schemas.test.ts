@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   createOrderRequestSchema,
   intInput,
+  liveRequestSchema,
   movementRequestSchema,
   optionalText,
+  presenceLeaveRequestSchema,
   skuPatchSchema,
   textInput,
 } from './request-schemas';
-import { check, loginResponseSchema, userListSchema } from './schemas';
+import { check, loginResponseSchema, rpcErrorDataSchema, userListSchema } from './schemas';
 
 const message = (result: ReturnType<typeof check>) => (result.ok ? null : result.message);
 
@@ -75,5 +77,57 @@ describe('저장값·응답 스키마', () => {
     );
     expect(check(userListSchema(), [user]).ok).toBe(true);
     expect(check(userListSchema(), [{ ...user, role: 'admin' }]).ok).toBe(false);
+  });
+});
+
+describe('실시간 반영(tRPC) 스키마', () => {
+  const here = { tabId: 't1', app: '백오피스', resource: 'skus/sku-1', editing: true, detail: '' };
+
+  it('순번이 숫자가 아니면 처음 연결(null)로, 위치가 맞지 않으면 신호 없이(null) 받는다', () => {
+    expect(check(liveRequestSchema(), { after: '42', here })).toEqual({
+      ok: true,
+      value: { after: '42', here },
+    });
+    for (const after of ['1; drop table events', '1'.repeat(19), 3, undefined]) {
+      expect(check(liveRequestSchema(), { after, here: null })).toEqual({
+        ok: true,
+        value: { after: null, here: null },
+      });
+    }
+    for (const bad of [{ ...here, tabId: '' }, { ...here, resource: 'x'.repeat(121) }, 'here']) {
+      expect(check(liveRequestSchema(), { after: null, here: bad })).toMatchObject({
+        value: { here: null },
+      });
+    }
+  });
+
+  it('위치의 앱 이름·수정 중·설명은 맞지 않으면 기본값으로, 설명은 120자까지만 남긴다', () => {
+    const result = check(liveRequestSchema(), {
+      after: null,
+      here: { tabId: 't1', resource: 'skus/sku-1', editing: 'yes', detail: 'ㄱ'.repeat(150) },
+    });
+    expect(result).toEqual({
+      ok: true,
+      value: {
+        after: null,
+        here: {
+          tabId: 't1',
+          resource: 'skus/sku-1',
+          app: '',
+          editing: false,
+          detail: 'ㄱ'.repeat(120),
+        },
+      },
+    });
+  });
+
+  it('떠나기는 탭 ID(40자까지)가 있어야 하고, 오류 data는 HTTP 상태와 이유를 읽는다', () => {
+    expect(check(presenceLeaveRequestSchema(), { tabId: 't1' }).ok).toBe(true);
+    expect(check(presenceLeaveRequestSchema(), { tabId: '' }).ok).toBe(false);
+    expect(check(presenceLeaveRequestSchema(), { tabId: 'x'.repeat(41) }).ok).toBe(false);
+    expect(
+      check(rpcErrorDataSchema(), { httpStatus: 503, reason: 'DB_UNAVAILABLE', code: 'X' }),
+    ).toEqual({ ok: true, value: { httpStatus: 503, reason: 'DB_UNAVAILABLE' } });
+    expect(check(rpcErrorDataSchema(), undefined).ok).toBe(false);
   });
 });

@@ -1,6 +1,9 @@
 import { DestroyRef, inject, Injectable } from '@angular/core';
-import type { ChangeEvent } from '@sog/domain';
+import type { ChangeEvent, LiveHere } from '@sog/domain';
 import { AuthSession } from './auth';
+import { WmsRpc } from './rpc';
+
+export type { LiveHere } from '@sog/domain';
 
 /** 실시간 반영 간격(ms): 화면을 보며 조작 중일 때 */
 export const LIVE_ACTIVE_MS = 2_500;
@@ -14,15 +17,6 @@ export const IDLE_AFTER_MS = 60_000;
 export const STOP_HIDDEN_AFTER_MS = 120_000;
 /** 요청 하나(응답 본문까지)를 기다리는 최대 시간. 멈춘 요청이 다음 차례를 영영 막지 않게 합니다. */
 export const LIVE_TIMEOUT_MS = 15_000;
-
-/** 접속 신호에 실을 이 탭의 위치. 사용자는 서버가 토큰으로 정합니다. */
-export interface LiveHere {
-  tabId: string;
-  app: string;
-  resource: string;
-  editing: boolean;
-  detail: string;
-}
 
 export interface LiveTiming {
   now: number;
@@ -47,7 +41,8 @@ export function liveDelay({ now, hidden, hiddenSince, lastInput }: LiveTiming): 
 const INPUT_EVENTS = ['pointerdown', 'keydown', 'wheel'] as const;
 
 /**
- * 실제 서버 모드의 실시간 반영. 변경 피드와 접속 표시를 `POST /api/live` 한 번으로 주고받습니다.
+ * 실제 서버 모드의 실시간 반영. 변경 피드와 접속 표시를 tRPC `live` 한 번(`POST /api/trpc/live`, 묶음 없음)으로
+ * 주고받습니다.
  * - 화면을 보며 조작 중이면 2.5초, 1분 넘게 조작이 없으면 10초, 가려지면 15초 간격.
  * - 2분 넘게 가려져 있으면 멈추고, 다시 보이면 곧바로 놓친 변경을 순번으로 이어 받습니다.
  * 탭마다 변경 피드(2.5초)·접속 표시 받기(3초)·보내기(5초)를 따로 부르던 때는 띄워 두기만 해도 하루 약 8만 건이라
@@ -56,6 +51,7 @@ const INPUT_EVENTS = ['pointerdown', 'keydown', 'wheel'] as const;
 @Injectable({ providedIn: 'root' })
 export class LiveSync {
   private readonly auth = inject(AuthSession);
+  private readonly rpc = inject(WmsRpc);
   private readonly eventListeners = new Set<(event: ChangeEvent) => void>();
   private readonly peerListeners = new Set<(peers: unknown[]) => void>();
   private here: (() => LiveHere | null) | null = null;
@@ -161,26 +157,19 @@ export class LiveSync {
     const token = this.auth.token();
     if (!token) return;
     try {
-      // 기한은 응답 본문을 다 읽을 때까지 걸립니다(멈추면 끊고 다음 차례에 다시 보냄).
-      const response = await fetch('/api/live', {
-        method: 'POST',
-        cache: 'no-store',
-        signal: AbortSignal.timeout(LIVE_TIMEOUT_MS),
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ after: this.cursor, here: this.here?.() ?? null }),
-      });
-      if (!response.ok) return;
-      const body = (await response.json()) as {
-        cursor: string;
-        items: ChangeEvent[];
-        peers: unknown[];
-      };
+      // 기한은 응답 본문을 다 읽을 때까지 걸립니다(멈추면 끊고 다음 차례에 다시 보냄). 토큰은 WmsRpc가 붙입니다.
+      const signal = AbortSignal.timeout(LIVE_TIMEOUT_MS);
+      const client = await this.rpc.client();
+      const body = await client.live.mutate(
+        { after: this.cursor, here: this.here?.() ?? null },
+        { signal },
+      );
       if (this.stopped) return;
       body.items.forEach((event) => this.eventListeners.forEach((listener) => listener(event)));
       this.cursor = body.cursor;
       this.peerListeners.forEach((listener) => listener(body.peers));
     } catch {
-      // 오프라인이면 다음 차례에 다시 시도합니다. 순번으로 이어 받아 빠지는 변경이 없습니다.
+      // 오프라인이거나 서버가 오류로 답하면 다음 차례에 다시 시도합니다. 순번으로 이어 받아 빠지는 변경이 없습니다.
     }
   }
 }

@@ -216,6 +216,33 @@ export interface ChangeEvent {
   message: string;
 }
 
+/** 실시간 반영(tRPC `live`)에 실을 이 탭의 위치. 사용자는 서버가 토큰으로 정합니다. */
+export interface LiveHere {
+  tabId: string;
+  app: string;
+  resource: string;
+  editing: boolean;
+  detail: string;
+}
+
+/** 실시간 반영 한 번의 입력: 마지막으로 받은 순번(처음이면 null)과 이 탭의 위치(보는 화면이 없으면 null) */
+export interface LiveRequest {
+  after: string | null;
+  here: LiveHere | null;
+}
+
+/** 실시간 반영 한 번의 결과: 다음에 이어 받을 순번, 놓친 변경(최대 100건), 지금 접속자 */
+export interface LiveResponse {
+  cursor: string;
+  items: (ChangeEvent & { seq: string })[];
+  peers: unknown[];
+}
+
+/** 탭을 닫거나 로그아웃할 때 접속 표시를 지우는 입력(tRPC `presence.leave`) */
+export interface PresenceLeaveRequest {
+  tabId: string;
+}
+
 export interface OrderSummary extends Omit<ShipmentOrder, 'lines'> {
   assignee: User;
   lineCount: number;

@@ -60,13 +60,19 @@ test.describe('외부 요청을 모두 막은 상태', () => {
 });
 
 test.describe('공개 데모에서 서버 DB가 끊겼을 때', () => {
-  // 운영 Worker는 DB에 닿지 않으면 /api/health에 503과 DB_UNAVAILABLE로 답합니다.
+  // 운영 Worker는 DB에 닿지 않으면 상태 확인(tRPC health)에 503과 DB_UNAVAILABLE로 답합니다.
   test.beforeEach(async ({ page }) => {
     await page.context().route('**/api/**', (route) =>
-      new URL(route.request().url()).pathname === '/api/health'
+      new URL(route.request().url()).pathname === '/api/trpc/health'
         ? route.fulfill({
             status: 503,
-            json: { mode: 'local', code: 'DB_UNAVAILABLE', message: 'DB에 연결할 수 없습니다.' },
+            json: {
+              error: {
+                code: -32603,
+                message: 'DB에 연결할 수 없습니다.',
+                data: { code: 'SERVICE_UNAVAILABLE', httpStatus: 503, reason: 'DB_UNAVAILABLE' },
+              },
+            },
           })
         : route.abort('connectionrefused'),
     );

@@ -100,6 +100,62 @@ describe('Cloudflare Worker 진입점', () => {
     expect(await response.json()).toMatchObject({ mode: 'local' });
   });
 
+  it('tRPC 상태 확인: 실제 운영은 DB를 열지 않고, 공개 데모는 DB에 물은 뒤 연결을 닫는다', async () => {
+    const off = await get('/api/trpc/health', env({ DEMO_RESET: 'off' }));
+    expect(off.status).toBe(200);
+    expect(await off.json()).toEqual({ result: { data: { mode: 'remote' } } });
+    expect(opened).toBe(0);
+
+    const demo = await get('/api/trpc/health');
+    expect(demo.status).toBe(200);
+    expect(log).toEqual(['1:select 1', '1:close']);
+    expect(demo.headers.get('cache-control')).toBe('no-store');
+    expect(demo.headers.get('server-timing')).toContain('desc="1 queries"');
+  });
+
+  it('tRPC 상태 확인: 공개 데모에서 DB가 끊기면 503과 DB_UNAVAILABLE, DB가 없는 배포는 NETWORK', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    worker = createWorker(() => ({
+      query: () => Promise.reject(new Error('connect ECONNREFUSED')),
+      transaction: () => Promise.reject(new Error('connect ECONNREFUSED')),
+      close: async () => undefined,
+    }));
+    const down = await get('/api/trpc/health');
+    expect(down.status).toBe(503);
+    expect(await down.json()).toMatchObject({
+      error: { data: { httpStatus: 503, reason: 'DB_UNAVAILABLE' } },
+    });
+
+    const none = await get('/api/trpc/health', env({ HYPERDRIVE: undefined }));
+    expect(none.status).toBe(503);
+    expect(await none.json()).toMatchObject({ error: { data: { reason: 'NETWORK' } } });
+    expect(none.headers.get('x-content-type-options')).toBe('nosniff');
+  });
+
+  it('tRPC 실시간 반영은 요청마다 연 DB에서 쿼리 하나로 돌고, 보안 헤더를 붙인다', async () => {
+    const { token } = await issueToken(SECRET, 'u-kim', Math.floor(Date.now() / 1000));
+    const send = async () => {
+      const response = await worker.fetch(
+        new Request('https://sog.test/api/trpc/live', {
+          method: 'POST',
+          headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+          body: JSON.stringify({ after: '0', here: null }),
+        }),
+        env(),
+        ctx,
+      );
+      await Promise.all(waits);
+      return response;
+    };
+    expect((await send()).status).toBe(200);
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const second = await send();
+    expect(await second.json()).toMatchObject({ result: { data: { cursor: '0', items: [] } } });
+    expect(second.headers.get('server-timing')).toContain('desc="1 queries"');
+    expect(second.headers.get('x-frame-options')).toBe('SAMEORIGIN');
+    expect(log).toContain('2:close');
+  });
+
   it('AUTH_SECRET이 없으면 500으로 설정이 빠졌음을 알린다', async () => {
     const response = await get('/api/skus', env({ AUTH_SECRET: undefined }));
     expect(response.status).toBe(500);

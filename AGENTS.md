@@ -31,7 +31,7 @@ pnpm fonts           # 화면 글자를 바꾸면 한글 글꼴 조각 다시 �
 
 - 환경 변수·비밀(이름만): `SENTRY_DSN`(빌드 때, 선택), Worker Secret `AUTH_SECRET`·`CRON_SECRET`, `wrangler.jsonc`의 `vars.DEMO_RESET`, 저장소 Secret `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`
 - 개발 서버와 `pnpm preview`는 브라우저 안 데모 서버(IndexedDB), 운영은 실제 서버 모드입니다. 시드 구성을 바꾸면 `packages/wms-server/src/server.ts`의 `SEED_VERSION`을 올립니다.
-- 오프라인 대체: 공개 데모(`DEMO_RESET=on`)의 `/api/health`가 DB에 3초 안에 닿지 못하면 503 `{"mode":"local","code":"DB_UNAVAILABLE"}`로 답하고, 앱은 브라우저 안 데모 서버로 바꿔(`WmsHost.fallback`) 화면 위에 `role="status"` 안내를 띄웁니다. 실제 운영(`DEMO_RESET=off`)은 DB에 묻지 않고 오류를 그대로 보입니다. 자세히: `docs/backend.md`.
+- 오프라인 대체: 공개 데모(`DEMO_RESET=on`)의 상태 확인(tRPC `health`, `/api/trpc/health`)이 DB에 3초 안에 닿지 못하면 503과 `data.reason: 'DB_UNAVAILABLE'`로 답하고, 앱은 브라우저 안 데모 서버로 바꿔(`WmsHost.fallback`) 화면 위에 `role="status"` 안내를 띄웁니다. 실제 운영(`DEMO_RESET=off`)은 DB에 묻지 않고 오류를 그대로 보입니다. 자세히: `docs/backend.md`.
 
 ## 4. 검사·테스트 명령
 
@@ -89,7 +89,7 @@ pnpm site && pnpm size && pnpm lhci   # 번들 예산(.size-limit.json), Lightho
 - 비밀값과 `.env`는 커밋하지 않습니다. `AUTH_SECRET`·`CRON_SECRET`은 Worker Secret, Cloudflare 토큰은 저장소 Secret입니다.
 - DB 스키마는 별도 마이그레이션 없이 첫 요청에서 `create table if not exists`로 만들고, 시드는 `meta` 문서가 없을 때만 넣습니다. 실제 서버는 시드 버전이 바뀌어도 다시 채우지 않으므로(`reseedOnVersionChange`) 운영 데이터는 배포 뒤 "데모 초기화"나 03:00 예약 작업으로 바뀝니다.
 - 보안 헤더 값은 `packages/wms-api/src/security-headers.json` 한 곳에 두고 `site/_headers`·`cloudflare.ts`·`serve-site.mjs`가 같은 값을 씁니다. 전체 스크립트 CSP는 넣지 않았습니다(Angular 실행 중 스타일 때문).
-- 무료 한도: Worker 요청·Hyperdrive 쿼리 각각 하루 10만 건. `/api/live` 폴링 간격을 줄이지 않습니다.
+- 무료 한도: Worker 요청·Hyperdrive 쿼리 각각 하루 10만 건. 실시간 반영(tRPC `live`) 폴링 간격을 줄이지 않고, tRPC는 묶음 없이(`httpLink`, `allowBatching: false`) 호출 하나가 요청 하나입니다.
 - 데모라 비밀번호를 공개합니다. 실제 서비스로 바꿀 때 필요한 것은 `docs/backend.md`의 `알려 둘 점`에 있습니다.
 - 배포 구조의 라우팅(`not_found_handling: none`, `run_worker_first`)과 Storybook 넘김 규칙은 이유가 있어 둔 것이니 `docs/ci-deploy.md`를 읽고 고칩니다.
 
