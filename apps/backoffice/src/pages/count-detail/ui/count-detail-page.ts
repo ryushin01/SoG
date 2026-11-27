@@ -207,11 +207,9 @@ export class CountDetailPage {
   }));
 
   /** 거른 뒤 항목 수(페이지와 관계없이) */
-  protected readonly shown = computed(() => {
-    this.filter();
-    this.allLines();
-    return this.table.getFilteredRowModel().rows.length;
-  });
+  protected readonly shown = computed(
+    () => this.allLines().filter((line) => matches(line, this.filter())).length,
+  );
   protected readonly selectedCount = computed(
     () => Object.values(this.selection()).filter(Boolean).length,
   );
@@ -322,7 +320,8 @@ export class CountDetailPage {
     const nameOf = (id: string | null) => users.find((user) => user.id === id)?.name ?? id ?? '';
     const { task } = data;
     // 고른 항목이 있으면 고른 항목만, 없으면 모든 항목을 내보냅니다.
-    const selected = this.table.getSelectedRowModel().rows.map((row) => row.original);
+    const chosen = this.selection();
+    const selected = data.lines.filter((line) => chosen[line.id]);
     const lines = selected.length > 0 ? selected : data.lines;
     const state = { pending: '미실사', counted: '완료', recount: '재실사 요청' } as const;
     downloadCsv(

@@ -49,18 +49,24 @@ test('실사 차이 표: 차이 열로 정렬하고 거르기·페이지를 바�
   await page.goto('/counts/ct-002');
   const region = page.getByRole('region', { name: /실사 항목/ });
   await expect(region.locator('tbody tr').first()).toBeVisible();
-  const status = page.getByRole('status').filter({ hasText: /^항목 \d+건/ });
+  const status = page.getByRole('status').filter({ hasText: /항목 \d+건/ });
   const all = Number(/항목 (\d+)건/.exec((await status.textContent()) ?? '')![1]);
 
   const diff = region.getByRole('columnheader', { name: /^차이/ });
   await diff.getByRole('button').click();
   await expect(diff).toHaveAttribute('aria-sort', /ascending|descending/);
 
-  await page.getByRole('button', { name: '차이 있음' }).click();
-  const filtered = Number(/항목 (\d+)건/.exec((await status.textContent()) ?? '')![1]);
-  expect(filtered).toBeGreaterThan(0);
-  expect(filtered).toBeLessThanOrEqual(all);
-  await expect(region.locator('tbody tr')).toHaveCount(Math.min(filtered, 20));
+  const variance = page.getByRole('button', { name: '차이 있음' });
+  await variance.click();
+  await expect(variance).toHaveAttribute('aria-pressed', 'true');
+  // 결과 수 안내와 보이는 행 수(한 페이지 20건)가 맞습니다.
+  await expect
+    .poll(async () => {
+      const filtered = Number(/항목 (\d+)건/.exec((await status.textContent()) ?? '')![1]);
+      const rows = await region.locator('tbody tr').count();
+      return filtered > 0 && filtered < all && rows === Math.min(filtered, 20);
+    })
+    .toBe(true);
   await expectAccessibleLayout(page);
 });
 

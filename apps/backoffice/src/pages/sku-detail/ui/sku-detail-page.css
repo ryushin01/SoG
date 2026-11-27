@@ -58,6 +58,7 @@
 
 .block {
   display: grid;
+  min-width: 0;
   gap: 1rem;
   margin-block-end: 3rem;
 }

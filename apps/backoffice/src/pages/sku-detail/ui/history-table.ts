@@ -57,6 +57,11 @@ const KIND_FILTERS: { value: KindFilter; label: string }[] = [
   { value: 'blocked', label: '막힌 시도' },
 ];
 
+/** 대상 거르기(표의 kind 열 필터와 결과 수가 같은 규칙을 씀) */
+function matchesKind(entry: HistoryEntry, filter: unknown): boolean {
+  return filter === 'blocked' ? entry.blocked : entry.kind === filter;
+}
+
 const columns: ColumnDef<typeof features, HistoryEntry>[] = [
   {
     id: 'at',
@@ -75,8 +80,7 @@ const columns: ColumnDef<typeof features, HistoryEntry>[] = [
     id: 'kind',
     accessorFn: (entry) => entry.kind,
     sortFn: (a, b) => compareValues(a.original.kind, b.original.kind),
-    filterFn: (row, _id, filter) =>
-      filter === 'blocked' ? row.original.blocked : row.original.kind === filter,
+    filterFn: (row, _id, filter) => matchesKind(row.original, filter),
   },
   { id: 'changes', enableSorting: false, enableHiding: false },
   { id: 'reason', accessorFn: (entry) => entry.reason, enableSorting: false },
@@ -251,6 +255,10 @@ const LABELS: Record<string, string> = {
     />
   `,
   styles: `
+    :host {
+      display: block;
+      min-width: 0;
+    }
     .table-bar .field {
       min-width: 9rem;
     }
@@ -320,9 +328,8 @@ export class HistoryTable {
   }));
 
   protected readonly shown = computed(() => {
-    this.kind();
-    this.items();
-    return this.table.getFilteredRowModel().rows.length;
+    const kind = this.kind();
+    return this.items().filter((entry) => !kind || matchesKind(entry, kind)).length;
   });
   protected readonly columnOptions = computed<ColumnOption[]>(() => {
     this.visibility();

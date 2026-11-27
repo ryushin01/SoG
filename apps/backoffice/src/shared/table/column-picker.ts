@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 
 export interface ColumnOption {
   id: string;
@@ -11,21 +11,23 @@ export interface ColumnOption {
   selector: 'sog-column-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <details class="picker">
-      <summary class="btn btn--small">열 보기</summary>
-      <fieldset class="picker__list">
-        <legend class="visually-hidden">{{ label() }}에 보일 열</legend>
-        @for (option of options(); track option.id) {
-          <label class="picker__item">
-            <input
-              type="checkbox"
-              [checked]="option.visible"
-              (change)="columnToggle.emit(option.id)"
-            />
-            {{ option.label }}
-          </label>
-        }
-      </fieldset>
+    <details #details class="picker" (toggle)="open.set(details.open)">
+      <summary class="btn btn--small" (click)="open.set(!details.open)">열 보기</summary>
+      @if (open()) {
+        <fieldset class="picker__list">
+          <legend class="visually-hidden">{{ label() }}에 보일 열</legend>
+          @for (option of options(); track option.id) {
+            <label class="picker__item">
+              <input
+                type="checkbox"
+                [checked]="option.visible"
+                (change)="columnToggle.emit(option.id)"
+              />
+              {{ option.label }}
+            </label>
+          }
+        </fieldset>
+      }
     </details>
   `,
   styles: `
@@ -70,4 +72,6 @@ export class ColumnPicker {
   /** 표 이름(보조 기술에 "재고 목록에 보일 열"처럼 읽힘) */
   readonly label = input.required<string>();
   readonly columnToggle = output<string>();
+  /** 열었을 때만 목록을 그려, 닫혀 있는 동안 확인란 이름이 위의 고르기 칸 이름과 겹치지 않게 합니다. */
+  protected readonly open = signal(false);
 }

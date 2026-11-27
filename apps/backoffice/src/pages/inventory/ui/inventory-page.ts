@@ -294,7 +294,8 @@ export class InventoryPage {
   protected exportCsv(): void {
     void this.exportLock.run(async () => {
       try {
-        const selected = this.table.getSelectedRowModel().rows.map((row) => row.original);
+        const chosen = this.selection();
+        const selected = this.items().filter((sku) => chosen[sku.id]);
         const rows: SkuSummary[] = selected.length > 0 ? [...selected] : await this.allRows();
         this.writeCsv(rows);
         this.toaster.show(`품목 ${rows.length}개를 CSV로 내보냈습니다.`, 'success');
