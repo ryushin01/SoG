@@ -24,6 +24,13 @@ test.beforeEach(async ({ page }) => {
 async function snap(page: Page, name: string, story = false): Promise<void> {
   // 화면은 늦게 받는 조각(운영 현황 차트 등)의 "불러오는 중"이 사라진 뒤 찍습니다(스토리는 그 상태 자체를 보여 줌).
   if (!story) await expect(page.getByText(/불러오는 중/)).toHaveCount(0);
+  // 두 앱은 페이지를 받고 1~3초 뒤 나머지 한글 글꼴 조각 CSS를 붙입니다(rest-fonts). 붙은 뒤 찍습니다.
+  if (!story)
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].some(
+        (link) => link.href.endsWith('sog-sans-rest.css') && link.media === 'all',
+      ),
+    );
   await page.waitForLoadState('networkidle');
   // 한글 글꼴은 글자 묶음별 조각을 쓸 때만 받아, 받기 전후로 글자 모양이 달라집니다. 모든 조각을 받은 뒤 찍습니다.
   await page.evaluate(async () => {
