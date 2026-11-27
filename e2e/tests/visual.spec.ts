@@ -20,7 +20,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 /** 데이터가 다 그려지고 움직이는 요소가 멈춘 뒤 찍습니다. */
-async function snap(page: Page, name: string): Promise<void> {
+async function snap(page: Page, name: string, story = false): Promise<void> {
+  // 화면은 늦게 받는 조각(운영 현황 차트 등)의 "불러오는 중"이 사라진 뒤 찍습니다(스토리는 그 상태 자체를 보여 줌).
+  if (!story) await expect(page.getByText(/불러오는 중/)).toHaveCount(0);
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
   await expect(page).toHaveScreenshot(`${name}.png`, {
@@ -116,7 +118,7 @@ for (const app of ['backoffice', 'count'] as const) {
         await page.goto(`/storybook/${app}/iframe.html?id=${id}&viewMode=story`);
         // 스토리가 그려지면 Storybook이 body에 sb-show-main을 붙입니다(빈 스토리도 있음).
         await expect(page.locator('body.sb-show-main')).toBeAttached();
-        await snap(page, `storybook-${app}-${id}`);
+        await snap(page, `storybook-${app}-${id}`, true);
       });
     }
   });
