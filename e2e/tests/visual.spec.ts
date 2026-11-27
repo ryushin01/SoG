@@ -24,7 +24,11 @@ async function snap(page: Page, name: string, story = false): Promise<void> {
   // 화면은 늦게 받는 조각(운영 현황 차트 등)의 "불러오는 중"이 사라진 뒤 찍습니다(스토리는 그 상태 자체를 보여 줌).
   if (!story) await expect(page.getByText(/불러오는 중/)).toHaveCount(0);
   await page.waitForLoadState('networkidle');
-  await page.evaluate(() => document.fonts.ready);
+  // 한글 글꼴은 글자 묶음별 조각을 쓸 때만 받아, 받기 전후로 글자 모양이 달라집니다. 모든 조각을 받은 뒤 찍습니다.
+  await page.evaluate(async () => {
+    await Promise.all([...document.fonts].map((font) => font.load().catch(() => undefined)));
+    await document.fonts.ready;
+  });
   await expect(page).toHaveScreenshot(`${name}.png`, {
     animations: 'disabled',
     caret: 'hide',
