@@ -15,6 +15,8 @@ const config: StorybookConfig = {
     resolve('@storybook/addon-docs'),
   ],
   framework: resolve('@storybook/angular-vite'),
+  // 브라우저 안 데모 서버가 받는 시드 파일(앱 빌드의 demo-seed.json과 같은 파일)
+  staticDirs: [{ from: '../../../packages/wms-server/seed', to: '/' }],
 };
 
 export default config;

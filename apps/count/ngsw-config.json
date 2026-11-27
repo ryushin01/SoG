@@ -9,6 +9,7 @@
         "files": [
           "/index.html",
           "/manifest.webmanifest",
+          "/demo-seed.json",
           "/*.css",
           "/*.js",
           "/media/ibm-plex-mono-*.woff2",

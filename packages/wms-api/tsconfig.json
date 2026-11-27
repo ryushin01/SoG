@@ -6,7 +6,8 @@
     "resolveJsonModule": true,
     "paths": {
       "@sog/domain": ["../domain/src/index.ts"],
-      "@sog/wms-server": ["../wms-server/src/index.ts"]
+      "@sog/wms-server": ["../wms-server/src/index.ts"],
+      "@sog/wms-server/demo-seed": ["../wms-server/src/demo-seed.ts"]
     }
   },
   "include": ["src", "vitest.config.ts"]

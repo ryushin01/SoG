@@ -30,7 +30,7 @@ pnpm fonts           # 화면 글자를 바꾸면 한글 글꼴 조각 다시 �
 ```
 
 - 환경 변수·비밀(이름만): `SENTRY_DSN`(빌드 때, 선택), Worker Secret `AUTH_SECRET`·`CRON_SECRET`, `wrangler.jsonc`의 `vars.DEMO_RESET`, 저장소 Secret `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`
-- 개발 서버와 `pnpm preview`는 브라우저 안 데모 서버(IndexedDB), 운영은 실제 서버 모드입니다. 시드 구성을 바꾸면 `packages/wms-server/src/server.ts`의 `SEED_VERSION`을 올립니다.
+- 개발 서버와 `pnpm preview`는 브라우저 안 데모 서버(IndexedDB), 운영은 실제 서버 모드입니다. 시드는 Faker 생성기(`src/seed-generator.ts`)가 만든 파일(`packages/wms-server/seed/demo-seed.json`, 두 앱 `public/`에 같은 파일)입니다. 구성을 바꾸면 `pnpm --filter @sog/wms-server seed`로 다시 만들고 `packages/wms-server/src/server.ts`의 `SEED_VERSION`을 올립니다. Faker는 앱 코드에서 가져오지 않습니다.
 - 오프라인 대체: 공개 데모(`DEMO_RESET=on`)의 상태 확인(tRPC `health`, `/api/trpc/health`)이 DB에 3초 안에 닿지 못하면 503과 `data.reason: 'DB_UNAVAILABLE'`로 답하고, 앱은 브라우저 안 데모 서버로 바꿔(`WmsHost.fallback`) 화면 위에 `role="status"` 안내를 띄웁니다. 실제 운영(`DEMO_RESET=off`)은 DB에 묻지 않고 오류를 그대로 보입니다. 자세히: `docs/backend.md`.
 
 ## 4. 검사·테스트 명령
