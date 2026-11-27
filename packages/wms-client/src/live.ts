@@ -54,6 +54,8 @@ export class LiveSync {
   private readonly rpc = inject(WmsRpc);
   private readonly eventListeners = new Set<(event: ChangeEvent) => void>();
   private readonly peerListeners = new Set<(peers: unknown[]) => void>();
+  /** 한 번 받기가 실패하면(서버 오류·연결 끊김) 부릅니다. WmsHost가 DB 끊김인지 다시 확인합니다. */
+  onFailure: (() => void) | null = null;
   private here: (() => LiveHere | null) | null = null;
   private cursor: string | null = null;
   private started = false;
@@ -170,6 +172,7 @@ export class LiveSync {
       this.peerListeners.forEach((listener) => listener(body.peers));
     } catch {
       // 오프라인이거나 서버가 오류로 답하면 다음 차례에 다시 시도합니다. 순번으로 이어 받아 빠지는 변경이 없습니다.
+      if (!this.stopped) this.onFailure?.();
     }
   }
 }

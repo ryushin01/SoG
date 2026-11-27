@@ -1,6 +1,7 @@
 import { DestroyRef, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { check, healthSchema, type ChangeEvent } from '@sog/domain';
 import type { WmsServer, WmsServerOptions } from '@sog/wms-server';
+import { AuthSession } from './auth';
 import { LiveSync } from './live';
 import { rpcFailure, WmsRpc } from './rpc';
 
@@ -11,6 +12,9 @@ export const WMS_SERVER_OPTIONS = new InjectionToken<WmsServerOptions>('WMS_SERV
 export type WmsMode = 'local' | 'remote';
 
 const MODE_KEY = 'sog:mode';
+
+/** 실패가 잇따라도 상태 확인은 이 간격에 한 번만 묻습니다(Worker·Hyperdrive 무료 한도). */
+export const RECHECK_INTERVAL_MS = 10_000;
 
 function readMode(): WmsMode | null {
   try {
@@ -39,9 +43,11 @@ export class WmsHost {
   private readonly options = inject(WMS_SERVER_OPTIONS);
   private readonly live = inject(LiveSync);
   private readonly rpc = inject(WmsRpc);
+  private readonly auth = inject(AuthSession);
   private serverPromise: Promise<WmsServer> | null = null;
   private modePromise: Promise<WmsMode> | null = null;
   private feedStarted = false;
+  private recheckedAt = 0;
   private readonly listeners = new Set<(event: ChangeEvent) => void>();
 
   readonly mode = signal<WmsMode | null>(null);
@@ -54,6 +60,11 @@ export class WmsHost {
   readonly lastChange = signal<ChangeEvent | null>(null);
   /** 이 탭의 식별자. 자기 변경인지 구분합니다. 실제 서버 모드에서는 x-sog-origin으로 보냅니다. */
   readonly origin = signal<string>(Math.random().toString(36).slice(2, 10));
+
+  constructor() {
+    // 실시간 반영이 실패하면 DB가 끊겼는지 다시 확인합니다(실제 서버 모드에서만 묻습니다).
+    this.live.onFailure = () => this.recheck();
+  }
 
   /**
    * 데이터를 어디에 둘지 정합니다.
@@ -72,7 +83,7 @@ export class WmsHost {
         void checked.then((mode) => {
           // 새 모드가 기기에 저장됐을 때만 다시 엽니다. 저장 공간이 가득 차 쓰지 못하면 다시 열어도
           // 옛 모드를 읽어 같은 일이 되풀이되므로(새로 고침 반복), 이번에는 기억한 모드로 계속합니다.
-          if (mode && mode !== remembered && readMode() === mode) this.reload();
+          if (mode && mode !== remembered && readMode() === mode) this.switchMode();
         });
         this.mode.set(remembered);
         return remembered;
@@ -82,6 +93,31 @@ export class WmsHost {
       return mode;
     })();
     return this.modePromise;
+  }
+
+  /**
+   * 실제 서버 모드에서 요청이 서버 오류(5xx)나 연결 실패로 끝났을 때 부릅니다(인터셉터·실시간 반영).
+   * 공개 데모의 DB(Neon)가 쓰던 중에 끊겼는지 상태 확인으로 묻고, 끊겼으면(503, `DB_UNAVAILABLE`) 데모 모드로
+   * 기억하고 다시 엽니다. 다시 연 앱은 처음 열 때처럼 데모 데이터와 안내를 보여 줍니다. 연결이 끊긴 것(오프라인)이나
+   * 서버 일시 오류(500)면 실제 서버 모드를 그대로 씁니다. 잇따른 실패에도 10초에 한 번만 묻습니다.
+   */
+  recheck(): void {
+    if (this.mode() !== 'remote') return;
+    const now = Date.now();
+    if (now - this.recheckedAt < RECHECK_INTERVAL_MS) return;
+    this.recheckedAt = now;
+    void checkMode(this.rpc).then((result) => {
+      if (result && result.mode !== this.mode() && readMode() === result.mode) this.switchMode();
+    });
+  }
+
+  /**
+   * 모드를 바꿔 다시 엽니다. 로그인 토큰은 그 토큰을 만든 서버(실제 서버·데모 서버)에서만 통하므로 지우고,
+   * 다시 연 앱이 로그인 화면으로 보냅니다(지우지 않으면 첫 요청이 401로 끊겨 "로그인이 만료" 안내가 뜸).
+   */
+  private switchMode(): void {
+    this.auth.logout();
+    this.reload();
   }
 
   /** 모드가 바뀌어 다시 열 때. 테스트에서 바꿉니다. */

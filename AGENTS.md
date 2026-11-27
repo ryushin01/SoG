@@ -31,7 +31,7 @@ pnpm fonts           # 화면 글자를 바꾸면 한글 글꼴 조각 다시 �
 
 - 환경 변수·비밀(이름만): `SENTRY_DSN`(빌드 때, 선택), Worker Secret `AUTH_SECRET`·`CRON_SECRET`, `wrangler.jsonc`의 `vars.DEMO_RESET`, 저장소 Secret `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`
 - 개발 서버와 `pnpm preview`는 브라우저 안 데모 서버(IndexedDB), 운영은 실제 서버 모드입니다. 시드는 Faker 생성기(`src/seed-generator.ts`)가 만든 파일(`packages/wms-server/seed/demo-seed.json`, 두 앱 `public/`에 같은 파일)입니다. 구성을 바꾸면 `pnpm --filter @sog/wms-server seed`로 다시 만들고 `packages/wms-server/src/server.ts`의 `SEED_VERSION`을 올립니다. Faker는 앱 코드에서 가져오지 않습니다.
-- 오프라인 대체: 공개 데모(`DEMO_RESET=on`)의 상태 확인(tRPC `health`, `/api/trpc/health`)이 DB에 3초 안에 닿지 못하면 503과 `data.reason: 'DB_UNAVAILABLE'`로 답하고, 앱은 브라우저 안 데모 서버로 바꿔(`WmsHost.fallback`) 화면 위에 `role="status"` 안내를 띄웁니다. 실제 운영(`DEMO_RESET=off`)은 DB에 묻지 않고 오류를 그대로 보입니다. 자세히: `docs/backend.md`.
+- 오프라인 대체: 공개 데모(`DEMO_RESET=on`)의 상태 확인(tRPC `health`, `/api/trpc/health`)이 DB에 3초 안에 닿지 못하면 503과 `data.reason: 'DB_UNAVAILABLE'`로 답하고, 앱은 브라우저 안 데모 서버로 바꿔(`WmsHost.fallback`) 화면 위에 `role="status"` 안내를 띄웁니다. 쓰던 중에 요청이 실패하면 `WmsHost.recheck()`가 다시 물어 같은 대체로 넘어갑니다. 실제 운영(`DEMO_RESET=off`)은 DB에 묻지 않고 오류를 그대로 보입니다. 자세히: `docs/backend.md`.
 
 ## 4. 검사·테스트 명령
 
@@ -50,7 +50,7 @@ pnpm check perf          # 번들 예산(.size-limit.json), Lighthouse(성능 90
 
 - 커버리지: 로직 계층(정산 규칙·재고 예약·낙관적 잠금·tRPC 라우터·시드 생성기)은 파일마다 80%, 전체는 1.6.2 값이 하한(`vitest.config.ts`, 앱은 `angular.json`). 시각 회귀 기준 이미지는 Linux CI 결과물(`e2e/tests/visual.spec.ts-snapshots/`)이고 로컬 Docker는 쓰지 않습니다. Worker API 부하는 로컬 `wrangler dev`에서만(`scripts/load-api.mjs`). 자세히: `docs/development.md`.
 - **Testing Library 원칙:** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)이나 레이블(`getByLabelText`)로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 도구는 단위·컴포넌트 Vitest + `@testing-library/angular`(+ `user-event`, jsdom, fake-indexeddb), 화면 흐름 Playwright E2E, 접근성 `@axe-core/playwright`와 Storybook `addon-a11y`입니다.
-- `e2e/tests/offline.spec.ts`는 localhost 밖 요청을 모두 막고 두 앱이 데이터와 함께, axe 위반·외부 요청 없이 열리는지와 `DB_UNAVAILABLE` 때 데모 데이터·안내로 넘어가는지 봅니다.
+- `e2e/tests/offline.spec.ts`는 localhost 밖 요청을 모두 막고 두 앱의 모든 화면·주요 상태가 데이터와 함께, axe 위반·외부 요청 없이 열리는지, 브라우저 연결을 끊어도 보낼함·서비스 워커로 실사 앱이 뜨는지, `DB_UNAVAILABLE`(처음 열 때·쓰던 중) 때 데모 데이터·안내로 넘어가는지 봅니다.
 - 컴포넌트 테스트는 가짜 HTTP 대신 진짜 데모 서버를 fake-indexeddb 위에 띄웁니다. 로그인이 필요하면 `seedTestSession(user)`를 씁니다.
 - 배포된 사이트 검사: `E2E_BASE_URL=https://sog.ryushin01.workers.dev pnpm --filter @sog/e2e exec playwright test`(서버 데이터를 초기화하므로 다른 사람이 쓸 때는 돌리지 않음)
 

@@ -119,9 +119,12 @@ export const wmsInterceptor: HttpInterceptorFn = (request, next) => {
   return call.pipe(
     tap({
       error: (error: unknown) => {
-        if (!isLogin && error instanceof HttpErrorResponse && error.status === 401) {
+        if (!(error instanceof HttpErrorResponse)) return;
+        if (!isLogin && error.status === 401) {
           auth.logout('로그인이 만료되었습니다. 다시 로그인해 주세요.');
         }
+        // 실제 서버가 오류로 답하거나 닿지 않으면, 공개 데모의 DB가 쓰던 중에 끊겼는지 다시 확인합니다.
+        if ((error.status >= 500 || error.status === 0) && network.online()) host.recheck();
       },
     }),
   );
