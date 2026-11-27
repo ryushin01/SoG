@@ -99,9 +99,42 @@ pnpm dev
 
 | 명령 | 내용 |
 |---|---|
+| `pnpm check` | CI와 같은 검사를 차례로(static → storybook → build → e2e → perf). `pnpm check static`처럼 단계 하나만, `--affected`면 바뀐 패키지만 |
 | `pnpm test` | 업무 서버(동시 출고, 멱등 재전송, 재실사 충돌, 승인 정산, 출고 지시 경쟁·피킹·출고, 탭 간 알림, 로그인·역할, 변경 이력, 안전 재고 알림), 실제 서버(PGlite 위에서 트랜잭션 잠금, 변경 피드, 접속 표시, 재시드 방지), 도메인 규칙(EAN-13 막대를 그렸다 다시 읽기 포함), 두 앱 컴포넌트(Vitest + Testing Library, jsdom + fake-indexeddb) |
 | `pnpm test:storybook` | 모든 스토리를 Chromium에서 렌더링하고 axe 검사(`@storybook/addon-vitest`, `a11y.test: 'error'`) |
 | `pnpm e2e` | 두 앱 프로덕션 빌드를 `/`·`/count/`로 합쳐 데모 모드(데스크톱·모바일)와 실제 서버 모드(PGlite)에서 로그인·역할, 변경 이력, 출고 지시·피킹, 업무 흐름, 동시 수정 충돌, 접속 표시, 창고 도면, CSV 내려받기, 바코드 라벨(인쇄 모양 포함), 안전 재고 알림, 오프라인 동기화, 서비스 워커, axe, 가로 넘침 검사 |
+
+### 커버리지
+
+`pnpm test`는 Vitest 커버리지(v8)를 켜고 하한을 검사합니다(패키지는 `vitest.config.ts`, 두 앱은 `angular.json`의 `coverageThresholds`).
+
+- 로직 계층은 파일마다 80%(문장·분기·함수·줄): 정산 규칙(`packages/domain/src/rules.ts`, `packages/wms-server/src/routes/counts.ts`), 재고 예약(`routes/orders.ts`), 낙관적 잠금·쓰기 직렬화(`core/mutate.ts`, `lock.ts`), tRPC 라우터(`packages/wms-api/src/trpc.ts`), 시드 생성기(`seed-generator.ts`)
+- 전체는 패키지·앱마다 1.6.2에 잰 값(소수점 버림)이 하한이라 내려가면 실패합니다. 테스트를 더해 값이 오르면 하한도 올립니다.
+- 결과는 `coverage/`(json-summary)에 남고, `node scripts/coverage-summary.mjs`가 표로 씁니다(CI는 실행 요약에).
+
+### 시각 회귀
+
+`e2e/tests/visual.spec.ts`가 `toHaveScreenshot`으로 두 앱 주요 화면(데스크톱 `visual-desktop`·모바일 `visual-mobile`)과 Storybook의 모든 스토리(데스크톱)를 기준 이미지(`e2e/tests/visual.spec.ts-snapshots/*-linux.png`)와 비교합니다. 데모 시드가 지금 시각으로 날짜를 만들므로 시각을 고정(`page.clock`)하고 움직임을 끕니다.
+
+- 기준 이미지는 Linux CI 결과물입니다. 글꼴 렌더링이 운영체제마다 달라 macOS 등에서는 건너뜁니다(`VISUAL=1`이면 그 운영체제 이미지로 돌리지만 올리지 않음, `.gitignore`).
+- 화면을 일부러 바꿨으면: CI가 실패하면 `e2e-report-N` 아티팩트의 `e2e/tests/visual.spec.ts-snapshots/`(새로 쓴 기준 이미지)와 `test-results/`(기대·실제·차이)를 확인하고, 맞으면 새 이미지로 바꿔 커밋합니다. 새 화면·스토리를 더했을 때도 같습니다(처음 한 번은 기준 이미지가 없어 실패하며 이미지를 씀).
+
+### Worker API 부하(로컬)
+
+부하는 로컬 `wrangler dev`에서만 잽니다(운영 Worker·Neon에는 주지 않음, 스크립트가 localhost 밖 주소를 막음). DB는 PGlite 소켓 서버로 대신합니다.
+
+```bash
+pnpm build && pnpm site
+# 1) 로컬 Postgres 대신 PGlite 소켓 서버(저장소 밖 임시 폴더에 설치)
+npx --yes -p @electric-sql/pglite-socket@0.3.0 -p @electric-sql/pglite@0.6.0 pglite-server --port=5532
+# 2) 다른 터미널에서 Worker(비밀 값은 로컬 전용 아무 값)
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://postgres:postgres@127.0.0.1:5532/postgres \
+  npx wrangler@4.161.0 dev --port 8797 --var AUTH_SECRET:local --var CRON_SECRET:local
+# 3) 읽기 요청(운영 현황·재고·도면·기준 정보·상태 확인·실시간 반영)을 20초 동안
+node scripts/load-api.mjs --url=http://127.0.0.1:8797 --concurrency=1
+```
+
+PGlite 소켓 서버는 연결 하나를 나눠 쓰므로 동시 요청을 여러 개 보내면(`--concurrency` 2 이상) DB 쪽에서 `portal "" does not exist` 같은 오류가 납니다(Worker가 아니라 대신 쓰는 DB의 한계). 동시성은 1로 재고, 동시 요청의 정합성은 `packages/wms-api`의 PGlite 테스트와 E2E가 봅니다. 1.6.2 측정(이 Mac, 동시 1, 20초): 577건(초당 28.9건), 오류 0, p50 13~20ms·p95 114~218ms.
 
 컴포넌트 테스트는 가짜 HTTP 대신 진짜 데모 서버를 fake-indexeddb 위에 띄웁니다. 같은 DB를 여는 서버를 하나 더 만들면 "다른 탭의 사용자"가 되어 충돌을 재현할 수 있습니다. 로그인이 필요한 컴포넌트와 스토리는 `seedTestSession(user)`로 데모 서명 키의 토큰을 미리 넣고 시작합니다.
 

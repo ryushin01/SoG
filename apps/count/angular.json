@@ -77,7 +77,14 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "setupFiles": ["src/test-setup.ts"]
+            "setupFiles": ["src/test-setup.ts"],
+            "coverageReporters": ["text-summary", "json-summary"],
+            "coverageThresholds": {
+              "statements": 78,
+              "branches": 67,
+              "functions": 67,
+              "lines": 81
+            }
           }
         },
         "storybook": {

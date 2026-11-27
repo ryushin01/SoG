@@ -11,7 +11,7 @@
       "persistent": true
     },
     "test": {
-      "outputs": []
+      "outputs": ["coverage/**"]
     },
     "typecheck": {
       "outputs": []

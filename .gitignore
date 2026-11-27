@@ -22,3 +22,7 @@ packages/wms-api/dist
 # Cloudflare Workers 로컬 개발(wrangler dev)의 비밀 값과 상태
 .dev.vars
 .wrangler/
+
+# 시각 회귀 기준 이미지는 Linux CI 결과물만 둡니다(VISUAL=1로 다른 운영체제에서 만든 이미지는 올리지 않음).
+e2e/tests/*-snapshots/*-darwin.png
+e2e/tests/*-snapshots/*-win32.png

@@ -62,6 +62,27 @@ describe('재고 규칙', () => {
     ).toBe(-2);
   });
 
+  it('입고·출고·조정·실사는 그 로케이션에만 영향을 준다(정산이 센 뒤의 입출고를 더할 때 씀)', () => {
+    const at = (
+      type: 'receipt' | 'shipment' | 'adjustment' | 'count',
+      from: string | null,
+      to: string | null,
+    ) => ({
+      type,
+      fromLocationId: from,
+      toLocationId: to,
+      qty: 4,
+      delta: -1,
+    });
+    expect(movementEffect(at('receipt', null, 'a'), 'a')).toBe(4);
+    expect(movementEffect(at('receipt', null, 'a'), 'b')).toBe(0);
+    expect(movementEffect(at('shipment', 'a', null), 'a')).toBe(-4);
+    expect(movementEffect(at('shipment', 'a', null), 'b')).toBe(0);
+    expect(movementEffect(at('adjustment', 'a', null), 'a')).toBe(-1);
+    expect(movementEffect(at('adjustment', null, 'a'), 'b')).toBe(0);
+    expect(movementEffect(at('count', 'a', null), 'a')).toBe(-1);
+  });
+
   it('증감 표기는 빼기 기호를 쓴다', () => {
     expect(formatDelta(3)).toBe('+3');
     expect(formatDelta(-1200)).toBe('−1,200');

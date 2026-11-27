@@ -591,6 +591,105 @@ describe('출고 지시', () => {
   });
 });
 
+describe('출고 지시 예약 규칙(입력·상태)', () => {
+  const order = (lines: { skuId: string; qty: number }[], assigneeId = 'u-lee') => ({
+    customer: '규칙상사',
+    dueAt: new Date().toISOString(),
+    assigneeId,
+    lines,
+  });
+
+  it('작업자가 아니거나, 같은 품목이 두 번이거나, 없는 품목이면 400으로 예약하지 않는다', async () => {
+    const [server] = await tabs(1);
+    const cases = [
+      order([{ skuId: 'sku-10201', qty: 1 }], 'u-kim'),
+      order([
+        { skuId: 'sku-10201', qty: 1 },
+        { skuId: 'sku-10201', qty: 2 },
+      ]),
+      order([{ skuId: 'sku-없음', qty: 1 }]),
+    ];
+    const messages: string[] = [];
+    for (const body of cases) {
+      const response = await call(server!, 'POST', '/api/orders', { body });
+      expect(response.status).toBe(400);
+      messages.push((response.body as { message: string }).message);
+    }
+    expect(messages).toEqual([
+      '피킹 작업자를 선택해 주세요.',
+      '같은 품목이 두 번 들어 있습니다.',
+      '없는 품목이 들어 있습니다.',
+    ]);
+  });
+
+  it('할당보다 많이 집으면 400, 없는 할당은 404, 피킹 전 출고는 409, 출고한 지시는 피킹·취소할 수 없다', async () => {
+    const [server] = await tabs(1);
+    let detail = (await call(server!, 'GET', '/api/orders/so-003')).body as OrderDetail;
+    const a = detail.route[0]!;
+    const over = await call(server!, 'PUT', `/api/orders/so-003/allocations/${a.id}`, {
+      body: { pickedQty: a.qty + 1 },
+      ifMatch: detail.order.version,
+      user: 'u-jung',
+    });
+    expect(over.status).toBe(400);
+    const missing = await call(server!, 'PUT', '/api/orders/so-003/allocations/al-없음', {
+      body: { pickedQty: 1 },
+      ifMatch: detail.order.version,
+      user: 'u-jung',
+    });
+    expect(missing.status).toBe(404);
+    const early = await call(server!, 'POST', '/api/orders/so-003/ship', {
+      ifMatch: detail.order.version,
+    });
+    expect(early.status).toBe(409);
+
+    for (const allocation of detail.route) {
+      const picked = await call(server!, 'PUT', `/api/orders/so-003/allocations/${allocation.id}`, {
+        body: { pickedQty: allocation.qty },
+        ifMatch: detail.order.version,
+        user: 'u-jung',
+      });
+      expect(picked.status).toBe(200);
+      detail = (await call(server!, 'GET', '/api/orders/so-003')).body as OrderDetail;
+    }
+    const shipped = await call(server!, 'POST', '/api/orders/so-003/ship', {
+      ifMatch: detail.order.version,
+    });
+    expect(shipped.status).toBe(200);
+    detail = (await call(server!, 'GET', '/api/orders/so-003')).body as OrderDetail;
+    const pickAfter = await call(server!, 'PUT', `/api/orders/so-003/allocations/${a.id}`, {
+      body: { pickedQty: a.qty },
+      ifMatch: detail.order.version,
+      user: 'u-jung',
+    });
+    expect(pickAfter.status).toBe(409);
+    const cancel = await call(server!, 'POST', '/api/orders/so-003/cancel', {
+      ifMatch: detail.order.version,
+    });
+    expect(cancel.status).toBe(409);
+  });
+});
+
+describe('실사 정산 규칙(상태)', () => {
+  it('제출하지 않은 실사는 승인하지 않는다(409)', async () => {
+    const [server] = await tabs(1);
+    const detail = (await call(server!, 'GET', '/api/counts/ct-003')).body as CountTaskDetail;
+    expect(detail.task.status).not.toBe('submitted');
+    const response = await call(server!, 'POST', '/api/counts/ct-003/approve', {
+      ifMatch: detail.task.version,
+    });
+    expect(response.status).toBe(409);
+  });
+
+  it('담당 작업자를 고르지 않으면 실사를 만들지 않는다(400)', async () => {
+    const [server] = await tabs(1);
+    const response = await call(server!, 'POST', '/api/counts', {
+      body: { title: '규칙 실사', zone: 'A', assigneeId: 'u-kim', dueAt: new Date().toISOString() },
+    });
+    expect(response.status).toBe(400);
+  });
+});
+
 describe('로그인과 권한', () => {
   it('공개 비밀번호로 로그인하면 토큰을 받고, 틀리면 401', async () => {
     const [server] = await tabs(1);
