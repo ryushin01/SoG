@@ -177,6 +177,8 @@ export class InventoryPage {
   protected readonly sortIcon = sortIcon;
   protected readonly visibility = signal<ColumnVisibilityState>({});
   protected readonly selection = signal<RowSelectionState>({});
+  /** 고른 품목(고른 뒤 목록을 다시 받아도 CSV는 고른 그 행으로 내보냄) */
+  private readonly picked = new Map<string, SkuSummary>();
   /** 표의 정렬 상태는 요청의 sort·dir과 같은 값입니다(서버가 정렬). */
   private readonly sorting = computed<SortingState>(() => [
     { id: this.sort(), desc: this.dir() === 'desc' },
@@ -241,9 +243,18 @@ export class InventoryPage {
         visible: column.getIsVisible(),
       }));
   });
-  protected readonly selectedCount = computed(
-    () => Object.values(this.selection()).filter(Boolean).length,
+  private readonly queryKey = computed(() =>
+    JSON.stringify([
+      this.qDebounced.value() ?? '',
+      this.statusFilter(),
+      this.categoryFilter(),
+      this.zoneFilter(),
+      this.sort(),
+      this.dir(),
+      this.page(),
+    ]),
   );
+  protected readonly selectedCount = computed(() => Object.keys(this.selection()).length);
 
   constructor() {
     inject(WmsHost).onChange(['*', 'skus'], () => this.list.reload());
@@ -258,17 +269,37 @@ export class InventoryPage {
       this.page.set(1);
       void this.router.navigate([], { queryParams, replaceUrl: true });
     });
-    // 조건이나 페이지가 바뀌면 선택을 비웁니다(선택은 지금 보이는 행에서만).
+    // 조건이나 페이지가 실제로 바뀌면 선택을 비웁니다(선택은 지금 보이는 행에서만).
+    // 같은 값으로 다시 계산되는 경우(검색어 대기 끝남 등)에는 비우지 않도록 조건을 글자 하나로 묶어 비교합니다.
+    let lastQuery: string | null = null;
     effect(() => {
-      this.qDebounced.value();
-      this.statusFilter();
-      this.categoryFilter();
-      this.zoneFilter();
-      this.sort();
-      this.dir();
-      this.page();
-      this.selection.set({});
+      const query = this.queryKey();
+      if (lastQuery !== null && query !== lastQuery) {
+        this.picked.clear();
+        this.selection.set({});
+      }
+      lastQuery = query;
     });
+  }
+
+  /** 행 고르기. 표의 선택 상태(rowSelection, 고른 id만 true)와 고른 행을 함께 바꿉니다. */
+  protected pick(sku: SkuSummary, on: boolean): void {
+    this.pickAll([sku], on);
+  }
+
+  /** 이 페이지의 행 모두 고르기·풀기 */
+  protected pickPage(on: boolean): void {
+    this.pickAll(this.items(), on);
+  }
+
+  private pickAll(skus: readonly SkuSummary[], on: boolean): void {
+    for (const sku of skus) {
+      if (on) this.picked.set(sku.id, sku);
+      else this.picked.delete(sku.id);
+    }
+    const next: RowSelectionState = {};
+    for (const id of this.picked.keys()) next[id] = true;
+    this.table.setRowSelection(next);
   }
 
   protected toggleColumn(id: string): void {
@@ -294,8 +325,7 @@ export class InventoryPage {
   protected exportCsv(): void {
     void this.exportLock.run(async () => {
       try {
-        const chosen = this.selection();
-        const selected = this.items().filter((sku) => chosen[sku.id]);
+        const selected = [...this.picked.values()];
         const rows: SkuSummary[] = selected.length > 0 ? [...selected] : await this.allRows();
         this.writeCsv(rows);
         this.toaster.show(`품목 ${rows.length}개를 CSV로 내보냈습니다.`, 'success');

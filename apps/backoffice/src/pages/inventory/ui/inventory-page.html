@@ -110,11 +110,12 @@
                 <th scope="col" class="pick">
                   <label class="pick__hit">
                     <input
+                      #all
                       type="checkbox"
                       aria-label="이 페이지의 품목 모두 고르기"
                       [checked]="table.getIsAllPageRowsSelected()"
                       [indeterminate]="table.getIsSomePageRowsSelected()"
-                      (change)="table.toggleAllPageRowsSelected()"
+                      (change)="pickPage(all.checked)"
                     />
                   </label>
                 </th>
@@ -150,8 +151,9 @@
                       <input
                         type="checkbox"
                         [attr.aria-label]="sku.name + ' 고르기'"
+                        #box
                         [checked]="row.getIsSelected()"
-                        (change)="row.toggleSelected()"
+                        (change)="pick(sku, box.checked)"
                       />
                     </label>
                   </td>

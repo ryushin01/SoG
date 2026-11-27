@@ -28,6 +28,8 @@ test('재고 표: 열 제목으로 정렬하고(aria-sort), 열을 숨기고, �
   await page.getByRole('checkbox', { name: '분류' }).uncheck();
   await expect(table.getByRole('columnheader', { name: '분류' })).toHaveCount(0);
 
+  // 정렬한 목록을 다 받은 뒤 고릅니다.
+  await expect(table).toHaveAttribute('aria-busy', 'false');
   const rows = table.locator('tbody tr');
   await rows.nth(0).getByRole('checkbox').check();
   await rows.nth(1).getByRole('checkbox').check();
