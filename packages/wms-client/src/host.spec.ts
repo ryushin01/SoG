@@ -1,7 +1,15 @@
-import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpErrorResponse,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WmsHost } from './host';
+import { wmsInterceptor } from './interceptor';
+import { LiveSync } from './live';
 
 function hostWith(response: Response | Error): WmsHost {
   vi.stubGlobal(
@@ -134,5 +142,111 @@ describe('WmsHost.ready', () => {
     localStorage.clear();
     const fresh = hostWith(new TypeError('Failed to fetch'));
     expect(await fresh.ready()).toBe('local');
+  });
+});
+
+const dbUnavailable = () =>
+  Response.json(
+    {
+      error: {
+        code: -32603,
+        message: 'DB에 연결할 수 없습니다.',
+        data: { code: 'SERVICE_UNAVAILABLE', httpStatus: 503, reason: 'DB_UNAVAILABLE' },
+      },
+    },
+    { status: 503 },
+  );
+
+/** 응답을 차례로 돌려주는 fetch. 마지막 응답은 계속 씁니다. */
+function hostWithSequence(responses: (() => Response | Error)[]): WmsHost {
+  let call = 0;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => {
+      const next = responses[Math.min(call++, responses.length - 1)]!();
+      if (next instanceof Error) throw next;
+      return next;
+    }),
+  );
+  TestBed.configureTestingModule({
+    providers: [provideHttpClient(withInterceptors([wmsInterceptor]))],
+  });
+  return TestBed.inject(WmsHost);
+}
+
+function spyReload(host: WmsHost) {
+  return vi
+    .spyOn(host as unknown as { reload(): void }, 'reload')
+    .mockImplementation(() => undefined);
+}
+
+describe('WmsHost: 쓰던 중에 공개 데모의 DB가 끊겼을 때', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+    sessionStorage.clear();
+    TestBed.resetTestingModule();
+  });
+
+  it('서버 오류 뒤 상태 확인이 DB 끊김을 알리면 데모 모드로 기억하고, 실제 서버 로그인을 지우고 다시 연다', async () => {
+    const host = hostWithSequence([
+      () => Response.json({ result: { data: { mode: 'remote' } } }),
+      () =>
+        Response.json(
+          { code: 'INTERNAL', message: '서버에서 문제가 생겼습니다.' },
+          { status: 500 },
+        ),
+      dbUnavailable,
+    ]);
+    const reload = spyReload(host);
+    expect(await host.ready()).toBe('remote');
+    sessionStorage.setItem(
+      'sog:auth',
+      JSON.stringify({ token: 'remote-token', expiresAt: 9_999_999_999, user: { id: 'u-kim' } }),
+    );
+
+    const http = TestBed.inject(HttpClient);
+    await expect(firstValueFrom(http.get('/api/skus'))).rejects.toBeInstanceOf(HttpErrorResponse);
+
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+    expect(localStorage.getItem('sog:mode')).toBe('local');
+    expect(sessionStorage.getItem('sog:auth')).toBeNull();
+  });
+
+  it('실시간 반영이 실패한 뒤에도 상태 확인으로 DB 끊김을 알아챈다', async () => {
+    const host = hostWithSequence([
+      () => Response.json({ result: { data: { mode: 'remote' } } }),
+      dbUnavailable,
+    ]);
+    const reload = spyReload(host);
+    expect(await host.ready()).toBe('remote');
+    TestBed.inject(LiveSync).onFailure?.();
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+  });
+
+  it('연결이 끊긴 것(오프라인)이거나 서버 일시 오류면 실제 서버 모드를 그대로 쓴다', async () => {
+    const host = hostWithSequence([
+      () => Response.json({ result: { data: { mode: 'remote' } } }),
+      () => new TypeError('Failed to fetch'),
+    ]);
+    const reload = spyReload(host);
+    expect(await host.ready()).toBe('remote');
+    host.recheck();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(reload).not.toHaveBeenCalled();
+    expect(localStorage.getItem('sog:mode')).toBe('remote');
+  });
+
+  it('실패가 잇따라도 상태 확인은 한 번만 묻는다(무료 한도)', async () => {
+    const host = hostWithSequence([
+      () => Response.json({ result: { data: { mode: 'remote' } } }),
+      () => new Response(null, { status: 500 }),
+    ]);
+    expect(await host.ready()).toBe('remote');
+    host.recheck();
+    host.recheck();
+    host.recheck();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2);
   });
 });
