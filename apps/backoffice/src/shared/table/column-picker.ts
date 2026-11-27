@@ -61,7 +61,6 @@ export interface ColumnOption {
       font-size: 0.875rem;
       cursor: pointer;
     }
-    /* 확인란 자체가 WCAG 2.2 조작 크기 최소(24×24px)를 넘게 합니다(모바일에서 목록이 표 위에 겹쳐도 통과). */
     .picker__item input {
       width: 1.5rem;
       height: 1.5rem;
