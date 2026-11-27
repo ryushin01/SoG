@@ -11,6 +11,7 @@
 - 리포트: 커버리지 표를 실행 요약(`$GITHUB_STEP_SUMMARY`)에. 실패할 때만 E2E 보고서·시각 회귀 차이 이미지·Lighthouse 결과를 7일 보관. Lighthouse 결과는 밖에 올리지 않음(`--upload.target=filesystem`)
 - 접근성: Storybook a11y는 지금처럼 위반을 실패로(`a11y.test: 'error'`), 모든 화면·상태 axe는 1.6.1의 오프라인 E2E와 기존 E2E가 검사
 - Worker API 부하: `scripts/load-api.mjs`(로컬 `wrangler dev` 전용, localhost 밖 주소는 막음). PGlite 소켓 서버로 DB를 대신해 동시 1, 20초에 577건·오류 0·p95 114~218ms
+- 수정(#45): `@sog/wms-api`의 전체 커버리지가 PGlite 테스트 시간에 따라 두 값(문장 86.22·85.96%, 분기 87.3·86.8%)으로 나와 main CI가 실패함. 낮은 쪽을 하한으로(85·86%)
 - 문서: `docs/ci-deploy.md`(작업 구성·캐시·리포트), `docs/development.md`(check·커버리지·시각 회귀·부하), AGENTS.md
 
 ## 1.6.1 - 2026-11-27
