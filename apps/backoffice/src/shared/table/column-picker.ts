@@ -62,8 +62,9 @@ export interface ColumnOption {
       cursor: pointer;
     }
     .picker__item input {
-      width: 1.25rem;
-      height: 1.25rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      margin: 0;
     }
   `,
 })
