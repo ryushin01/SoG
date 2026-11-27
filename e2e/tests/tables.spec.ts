@@ -85,3 +85,17 @@ test('활동 기록 표: 시각 열 정렬과 열 숨김', async ({ page }) => {
   await expect(region.getByRole('columnheader', { name: '사람' })).toHaveCount(0);
   await expectAccessibleLayout(page);
 });
+
+test('열 보기 확인란은 화면마다 24×24px 이상이다(WCAG 2.2 조작 크기)', async ({ page }) => {
+  for (const path of ['/inventory', '/counts/ct-002', '/activity']) {
+    await page.goto(path);
+    await page.getByText('열 보기').first().click();
+    const boxes = page.locator('.picker__item input[type="checkbox"]');
+    await expect(boxes.first()).toBeVisible();
+    for (const box of await boxes.all()) {
+      const size = await box.boundingBox();
+      expect(size?.width ?? 0).toBeGreaterThanOrEqual(24);
+      expect(size?.height ?? 0).toBeGreaterThanOrEqual(24);
+    }
+  }
+});
