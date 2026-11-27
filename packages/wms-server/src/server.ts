@@ -19,6 +19,7 @@ import type {
   StockLevel,
   User,
 } from '@sog/domain';
+import { SEED_STORES } from '@sog/domain/requests';
 import { LOCAL_AUTH_SECRET, verifyToken } from './auth';
 import { blockedHistory } from './core/history';
 import { json, match, row } from './core/http';
@@ -37,7 +38,7 @@ import { createViews } from './core/views';
 import { Database, STORES, type WriteOp } from './idb';
 import { createLock, type Lock } from './lock';
 import { createRoutes, MANAGER_ROUTES, PUBLIC_ROUTES } from './routes';
-import { createSeed } from './seed';
+import { loadDefaultSeed, materializeSeed } from './seed';
 import { broadcastPublisher, type Storage } from './storage';
 
 export type {
@@ -51,7 +52,7 @@ export { HttpError, RETENTION_DAYS } from './core/types';
 
 const SEED_KEY = 'seed';
 /** 시드 구성이 바뀌면 올립니다. 데모 모드는 저장된 시드 버전이 다르면 처음 상태로 다시 채웁니다. */
-const SEED_VERSION = 5;
+const SEED_VERSION = 6;
 
 /** 사용자 목록을 기억하는 시간 */
 const USERS_CACHE_MS = 60_000;
@@ -72,6 +73,7 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
   const newId = (prefix: string) =>
     `${prefix}-${now().getTime().toString(36)}${(seq++).toString(36)}${origin.slice(0, 3)}`;
 
+  const loadSeed = options.seed ?? loadDefaultSeed;
   const reseedOnVersionChange = options.reseedOnVersionChange ?? !options.storage;
   /**
    * 실제 서버는 시드가 있는 것을 한 번 확인하면 이 실행 환경에서는 다시 묻지 않습니다(요청마다 쿼리 하나를 아낌).
@@ -99,10 +101,10 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
   }
 
   async function writeSeed(): Promise<void> {
-    const seed = createSeed(now());
+    const seed = materializeSeed(await loadSeed(), now());
     const ops: WriteOp[] = STORES.map((store) => ({ store, clear: true as const }));
-    for (const [store, rows] of Object.entries(seed) as [keyof typeof seed, { id: string }[]][]) {
-      for (const row of rows) ops.push({ store, put: row });
+    for (const store of SEED_STORES) {
+      for (const row of seed[store]) ops.push({ store, put: row });
     }
     ops.push({
       store: 'meta',

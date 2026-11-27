@@ -38,6 +38,12 @@ export interface WmsServerOptions {
    * 서로를 낡았다고 보고 데이터를 거듭 지울 수 있으므로, 시드가 아예 없을 때만 채웁니다.
    */
   reseedOnVersionChange?: boolean;
+  /**
+   * 데모 시드 파일(`seed/demo-seed.json`) 불러오기. 없으면 브라우저에서 앱과 같은 곳의 `demo-seed.json`을 받습니다
+   * (`setDefaultSeedLoader`로 바꿀 수 있음).
+   * 실제 서버·테스트는 `@sog/wms-server/demo-seed`의 `loadDemoSeed`를 넘깁니다(브라우저 묶음에 넣지 않으려고 나눔).
+   */
+  seed?: () => Promise<unknown>;
 }
 
 export interface WmsServer {

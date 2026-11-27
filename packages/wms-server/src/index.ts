@@ -7,7 +7,7 @@ export {
 } from './auth';
 export { DB_VERSION, type StoreName, STORES, type WriteOp } from './idb';
 export { createLock, type Lock } from './lock';
-export { USERS, ZONES } from './seed';
+export { materializeSeed, setDefaultSeedLoader, USERS, ZONES } from './seed';
 export type {
   PruneResult,
   ServerRequest,

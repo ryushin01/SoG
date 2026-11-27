@@ -1,6 +1,7 @@
 import { type ChangeEvent, check, type LiveRequest, type LiveResponse } from '@sog/domain';
 import { liveHereSchema, liveRequestSchema } from '@sog/domain/requests';
 import { createWmsServer, verifyToken, type WmsServer } from '@sog/wms-server';
+import { loadDemoSeed } from '@sog/wms-server/demo-seed';
 import { createPgBackend } from './pg-backend';
 import type { SqlDatabase } from './sql';
 import { handleRpc, RPC_ENDPOINT, type RpcService } from './trpc';
@@ -118,6 +119,7 @@ export async function createApiHandler(db: SqlDatabase, options: ApiOptions): Pr
       publisher: backend.publisher,
       now: options.now,
       authSecret: options.authSecret,
+      seed: loadDemoSeed,
     }));
 
   /** 토큰의 사용자 ID. 맞지 않거나 만료됐으면 null */

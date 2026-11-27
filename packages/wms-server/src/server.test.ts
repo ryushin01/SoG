@@ -19,7 +19,8 @@ import { SKU_PAGE_MAX } from '@sog/domain';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEMO_PASSWORD, issueToken, LOCAL_AUTH_SECRET } from './auth';
 import type { StoreName } from './idb';
-import { createSeed } from './seed';
+import { loadDemoSeed } from './demo-seed';
+import { generateSeed } from './seed-generator';
 import { createWmsServer, type WmsServer } from './server';
 import type { Storage } from './storage';
 
@@ -30,7 +31,8 @@ let dbSeq = 0;
 async function tabs(count: number) {
   const dbName = `test-${dbSeq++}`;
   const servers: WmsServer[] = [];
-  for (let i = 0; i < count; i++) servers.push(await createWmsServer({ dbName }));
+  for (let i = 0; i < count; i++)
+    servers.push(await createWmsServer({ dbName, seed: loadDemoSeed }));
   opened.push(...servers);
   return servers;
 }
@@ -797,7 +799,11 @@ describe('입력 검증과 오류 응답', () => {
       deleteOlderThan: async () => 0,
       close: () => undefined,
     };
-    const server = await createWmsServer({ storage: failing, dbName: `test-${dbSeq++}` });
+    const server = await createWmsServer({
+      storage: failing,
+      dbName: `test-${dbSeq++}`,
+      seed: loadDemoSeed,
+    });
     opened.push(server);
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
@@ -815,7 +821,11 @@ describe('입력 검증과 오류 응답', () => {
 describe('오래된 기록 정리(초기화를 끈 운영)', () => {
   it('보관 기간이 지난 멱등 기록(1일)·활동 기록(90일)·변경 이력(365일)만 지우고 업무 데이터는 둔다', async () => {
     let clock = Date.parse('2026-11-20T00:00:00Z');
-    const server = await createWmsServer({ dbName: `test-${dbSeq++}`, now: () => new Date(clock) });
+    const server = await createWmsServer({
+      dbName: `test-${dbSeq++}`,
+      now: () => new Date(clock),
+      seed: loadDemoSeed,
+    });
     opened.push(server);
     const as = async () =>
       (await issueToken(LOCAL_AUTH_SECRET, 'u-kim', Math.floor(clock / 1000))).token;
@@ -867,7 +877,7 @@ describe('옛 시드가 남은 저장소(실제 서버)', () => {
   it('저장된 로케이션이 없는 구역은 기준 정보·운영 현황·실사 만들기에 쓰지 않는다', async () => {
     // 실제 서버는 시드 버전이 바뀌어도 저장된 데이터를 지우지 않습니다. 구역을 더하기 전(시드 3)의 데이터처럼
     // E·F 구역 로케이션과 그 재고가 없는 저장소를 만듭니다.
-    const seed = createSeed(new Date());
+    const seed = generateSeed().stores;
     const oldZone = (locationId: string) => /^loc-[EF]-/.test(locationId);
     const rows = new Map<StoreName, Map<string, unknown>>();
     const put = (store: StoreName, doc: { id: string }) => {
@@ -898,7 +908,11 @@ describe('옛 시드가 남은 저장소(실제 서버)', () => {
       deleteOlderThan: async () => 0,
       close: () => undefined,
     };
-    const server = await createWmsServer({ storage, dbName: `test-${dbSeq++}` });
+    const server = await createWmsServer({
+      storage,
+      dbName: `test-${dbSeq++}`,
+      seed: loadDemoSeed,
+    });
     opened.push(server);
 
     const reference = (await call(server, 'GET', '/api/reference')).body as { zones: Zone[] };

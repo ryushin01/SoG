@@ -233,3 +233,56 @@ export function presenceLeaveRequestSchema(): z.ZodMiniType<
 > {
   return (presenceLeave ??= z.object({ tabId: boundedText(1, 40) }));
 }
+
+// ---------- 데모 시드 ----------
+
+/** 데모 시드가 채우는 저장소(업무 서버 저장소 중 meta·idempotency를 뺀 것) */
+export const SEED_STORES = [
+  'users',
+  'locations',
+  'skus',
+  'stocks',
+  'movements',
+  'counts',
+  'countLines',
+  'orders',
+  'history',
+  'activity',
+] as const;
+export type SeedStore = (typeof SEED_STORES)[number];
+
+/** 시드 파일의 문서 한 건. 시각은 `@n…`(지금 기준 ms)·`@d…`(오늘 0시(한국 시간) 기준 ms) 표시로 둡니다. */
+export interface SeedRow {
+  id: string;
+  [field: string]: unknown;
+}
+
+/** 생성 스크립트(Faker)가 만든 데모 시드 파일(`packages/wms-server/seed/demo-seed.json`) */
+export interface SeedTemplate {
+  format: 1;
+  seed: number;
+  stores: Record<SeedStore, SeedRow[]>;
+}
+
+let seedTemplate: Schema<SeedTemplate> | undefined;
+/** 데모 시드 파일. 브라우저는 네트워크로 받으므로 외부 입력으로 보고 모양을 확인합니다. */
+export function seedTemplateSchema(): Schema<SeedTemplate> {
+  if (seedTemplate) return seedTemplate;
+  const rows = z.array(z.looseObject({ id: z.string() }));
+  return (seedTemplate = z.object({
+    format: z.literal(1),
+    seed: z.number(),
+    stores: z.object({
+      users: rows,
+      locations: rows,
+      skus: rows,
+      stocks: rows,
+      movements: rows,
+      counts: rows,
+      countLines: rows,
+      orders: rows,
+      history: rows,
+      activity: rows,
+    }),
+  }));
+}
