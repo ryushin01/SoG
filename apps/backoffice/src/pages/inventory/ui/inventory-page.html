@@ -5,7 +5,13 @@
   description="품목별 보유·가용 수량과 상태를 봅니다. 다른 탭에서 입출고가 일어나면 표가 바로 바뀝니다."
 >
   <button type="button" class="btn" [disabled]="exportLock.pending()" (click)="exportCsv()">
-    {{ exportLock.pending() ? '내보내는 중…' : 'CSV 내보내기' }}
+    {{
+      exportLock.pending()
+        ? '내보내는 중…'
+        : selectedCount()
+          ? '고른 ' + selectedCount() + '개 CSV'
+          : 'CSV 내보내기'
+    }}
   </button>
   <a class="btn" routerLink="/labels" [queryParams]="labelParams()">라벨 인쇄</a>
   <button type="button" class="btn btn--primary" (click)="movementOpen.set(true)">
@@ -64,15 +70,25 @@
 </search>
 
 @if (rows(); as result) {
-  <p class="count" role="status">
-    {{ result.total }}개 품목 중
-    {{ (result.page - 1) * result.size + (result.items.length ? 1 : 0) }}–{{
-      (result.page - 1) * result.size + result.items.length
-    }}
-    @if (list.isLoading()) {
-      <span class="muted"> · 갱신 중</span>
-    }
-  </p>
+  <div class="table-bar">
+    <p class="count" role="status">
+      {{ result.total }}개 품목 중
+      {{ (result.page - 1) * result.size + (result.items.length ? 1 : 0) }}–{{
+        (result.page - 1) * result.size + result.items.length
+      }}
+      @if (selectedCount()) {
+        <span> · {{ selectedCount() }}개 고름</span>
+      }
+      @if (list.isLoading()) {
+        <span class="muted"> · 갱신 중</span>
+      }
+    </p>
+    <sog-column-picker
+      label="재고 목록"
+      [options]="columnOptions()"
+      (columnToggle)="toggleColumn($event)"
+    />
+  </div>
   <div
     class="table-wrap"
     tabindex="0"
@@ -86,67 +102,104 @@
         재고 목록, 열 제목 버튼으로 정렬
       </caption>
       <thead>
-        <tr>
-          @for (col of columns.slice(0, 1); track col.key) {
-            <th scope="col" [attr.aria-sort]="ariaSort(col.key)">
-              <button type="button" class="sort" (click)="sortBy(col.key)">
-                {{ col.label
-                }}<span class="sort__icon" aria-hidden="true">{{
-                  ariaSort(col.key) === 'ascending'
-                    ? '↑'
-                    : ariaSort(col.key) === 'descending'
-                      ? '↓'
-                      : '↕'
-                }}</span>
-              </button>
-            </th>
-          }
-          <th scope="col">분류</th>
-          @for (col of columns.slice(1); track col.key) {
-            <th scope="col" [class.num]="col.numeric" [attr.aria-sort]="ariaSort(col.key)">
-              <button type="button" class="sort" (click)="sortBy(col.key)">
-                {{ col.label
-                }}<span class="sort__icon" aria-hidden="true">{{
-                  ariaSort(col.key) === 'ascending'
-                    ? '↑'
-                    : ariaSort(col.key) === 'descending'
-                      ? '↓'
-                      : '↕'
-                }}</span>
-              </button>
-            </th>
-            @if (col.key === 'available') {
-              <th scope="col" class="num">안전 재고</th>
-              <th scope="col">상태</th>
+        @for (group of table.getHeaderGroups(); track group.id) {
+          <tr>
+            @for (header of group.headers; track header.id) {
+              @let column = header.column;
+              @if (column.id === 'select') {
+                <th scope="col" class="pick">
+                  <label class="pick__hit">
+                    <input
+                      #all
+                      type="checkbox"
+                      aria-label="이 페이지의 품목 모두 고르기"
+                      [checked]="table.getIsAllPageRowsSelected()"
+                      [indeterminate]="table.getIsSomePageRowsSelected()"
+                      (change)="pickPage(all.checked)"
+                    />
+                  </label>
+                </th>
+              } @else if (column.getCanSort()) {
+                <th
+                  scope="col"
+                  [class.num]="numeric.has(column.id)"
+                  [attr.aria-sort]="ariaSort(column.getIsSorted())"
+                >
+                  <button type="button" class="sort" (click)="column.toggleSorting()">
+                    {{ labels[column.id]
+                    }}<span class="sort__icon" aria-hidden="true">{{
+                      sortIcon(column.getIsSorted())
+                    }}</span>
+                  </button>
+                </th>
+              } @else {
+                <th scope="col" [class.num]="numeric.has(column.id)">{{ labels[column.id] }}</th>
+              }
             }
-          }
-        </tr>
+          </tr>
+        }
       </thead>
       <tbody>
-        @for (sku of result.items; track sku.id) {
-          <tr>
-            <td>
-              <div class="item">
-                <sog-sku-art class="item__art" [sku]="sku" [size]="44" [decorative]="true" />
-                <div>
-                  <a class="item__name" [routerLink]="['/inventory', sku.id]">{{ sku.name }}</a>
-                  <p class="mono muted">{{ sku.code }}</p>
-                </div>
-              </div>
-            </td>
-            <td>{{ categoryLabel(sku.category) }}</td>
-            <td class="num">
-              {{ sku.onHand | num }} <span class="muted">{{ sku.unit }}</span>
-            </td>
-            <td class="num">{{ sku.available | num }}</td>
-            <td class="num">{{ sku.safetyStock | num }}</td>
-            <td><sog-stock-status-badge [status]="sku.status" /></td>
-            <td class="num">{{ sku.onHand * sku.unitCost | won }}</td>
-            <td class="muted nowrap">{{ sku.updatedAt | ago }}</td>
+        @for (row of table.getRowModel().rows; track row.id) {
+          @let sku = row.original;
+          <tr [class.selected]="row.getIsSelected()">
+            @for (cell of row.getVisibleCells(); track cell.id) {
+              @switch (cell.column.id) {
+                @case ('select') {
+                  <td class="pick">
+                    <label class="pick__hit">
+                      <input
+                        type="checkbox"
+                        [attr.aria-label]="sku.name + ' 고르기'"
+                        #box
+                        [checked]="row.getIsSelected()"
+                        (change)="pick(sku, box.checked)"
+                      />
+                    </label>
+                  </td>
+                }
+                @case ('name') {
+                  <td>
+                    <div class="item">
+                      <sog-sku-art class="item__art" [sku]="sku" [size]="44" [decorative]="true" />
+                      <div>
+                        <a class="item__name" [routerLink]="['/inventory', sku.id]">{{
+                          sku.name
+                        }}</a>
+                        <p class="mono muted">{{ sku.code }}</p>
+                      </div>
+                    </div>
+                  </td>
+                }
+                @case ('category') {
+                  <td>{{ categoryLabel(sku.category) }}</td>
+                }
+                @case ('onHand') {
+                  <td class="num">
+                    {{ sku.onHand | num }} <span class="muted">{{ sku.unit }}</span>
+                  </td>
+                }
+                @case ('available') {
+                  <td class="num">{{ sku.available | num }}</td>
+                }
+                @case ('safetyStock') {
+                  <td class="num">{{ sku.safetyStock | num }}</td>
+                }
+                @case ('status') {
+                  <td><sog-stock-status-badge [status]="sku.status" /></td>
+                }
+                @case ('value') {
+                  <td class="num">{{ sku.onHand * sku.unitCost | won }}</td>
+                }
+                @case ('updatedAt') {
+                  <td class="muted nowrap">{{ sku.updatedAt | ago }}</td>
+                }
+              }
+            }
           </tr>
         } @empty {
           <tr>
-            <td colspan="8">
+            <td [attr.colspan]="table.getVisibleLeafColumns().length">
               <sog-state-message kind="empty" message="조건에 맞는 품목이 없습니다." />
             </td>
           </tr>
@@ -159,7 +212,7 @@
     [total]="result.total"
     [size]="size"
     label="재고 목록 페이지"
-    (pageChange)="page.set($event)"
+    (pageChange)="table.setPageIndex($event - 1)"
   />
 } @else if (list.error()) {
   <sog-state-message

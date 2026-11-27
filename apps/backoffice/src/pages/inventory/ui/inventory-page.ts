@@ -12,6 +12,20 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
+  type ColumnDef,
+  type ColumnFiltersState,
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  type ColumnVisibilityState,
+  injectTable,
+  rowPaginationFeature,
+  type RowSelectionState,
+  rowSelectionFeature,
+  rowSortingFeature,
+  type SortingState,
+  tableFeatures,
+} from '@tanstack/angular-table';
+import {
   CATEGORY_LABEL,
   type Page,
   type SkuCategory,
@@ -24,12 +38,57 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { SubmitLock, toApiError, WmsHost } from '@/shared/api';
 import { AgoPipe, downloadCsv, NumPipe, today, WonPipe } from '@/shared/lib';
+import {
+  applyUpdater,
+  ariaSort,
+  type ColumnOption,
+  ColumnPicker,
+  resolveUpdater,
+  sortIcon,
+} from '@/shared/table';
 import { Dialog, PageHeader, Pagination, StateMessage, Toaster } from '@/shared/ui';
 import { LocationDirectory } from '@/entities/location';
 import { SkuArt, StockStatusBadge } from '@/entities/sku';
 import { MovementForm } from '@/features/record-movement';
 
 const SIZE = 15;
+
+/** 정렬·필터·페이지는 서버가 하고(manual), 표는 상태와 열 숨김·선택을 맡습니다. */
+const features = tableFeatures({
+  rowSortingFeature,
+  columnFilteringFeature,
+  rowPaginationFeature,
+  columnVisibilityFeature,
+  rowSelectionFeature,
+});
+
+const SORTABLE: readonly SkuSort[] = ['name', 'onHand', 'available', 'value', 'updatedAt'];
+const isSort = (id: string): id is SkuSort => SORTABLE.some((key) => key === id);
+
+/** 열 id → 제목. 숨길 수 없는 열(선택·품목)은 열 보기 목록에 없습니다. */
+const LABELS: Record<string, string> = {
+  name: '품목',
+  category: '분류',
+  onHand: '보유',
+  available: '가용',
+  safetyStock: '안전 재고',
+  status: '상태',
+  value: '재고 금액',
+  updatedAt: '최근 수정',
+};
+const NUMERIC = new Set(['onHand', 'available', 'safetyStock', 'value']);
+
+const columns: ColumnDef<typeof features, SkuSummary>[] = [
+  { id: 'select', enableSorting: false, enableHiding: false },
+  { id: 'name', accessorFn: (sku) => sku.name, enableHiding: false },
+  { id: 'category', accessorFn: (sku) => sku.category, enableSorting: false },
+  { id: 'onHand', accessorFn: (sku) => sku.onHand, sortDescFirst: true },
+  { id: 'available', accessorFn: (sku) => sku.available, sortDescFirst: true },
+  { id: 'safetyStock', accessorFn: (sku) => sku.safetyStock, enableSorting: false },
+  { id: 'status', accessorFn: (sku) => sku.status, enableSorting: false },
+  { id: 'value', accessorFn: (sku) => sku.onHand * sku.unitCost, sortDescFirst: true },
+  { id: 'updatedAt', accessorFn: (sku) => sku.updatedAt, sortDescFirst: true },
+];
 
 @Component({
   selector: 'sog-inventory-page',
@@ -43,6 +102,7 @@ const SIZE = 15;
     PageHeader,
     Pagination,
     StateMessage,
+    ColumnPicker,
     SkuArt,
     StockStatusBadge,
     MovementForm,
@@ -111,13 +171,90 @@ export class InventoryPage {
     () => !!(this.qFilter() || this.statusFilter() || this.categoryFilter() || this.zoneFilter()),
   );
 
-  protected readonly columns: { key: SkuSort; label: string; numeric: boolean }[] = [
-    { key: 'name', label: '품목', numeric: false },
-    { key: 'onHand', label: '보유', numeric: true },
-    { key: 'available', label: '가용', numeric: true },
-    { key: 'value', label: '재고 금액', numeric: true },
-    { key: 'updatedAt', label: '최근 수정', numeric: false },
-  ];
+  protected readonly labels = LABELS;
+  protected readonly numeric = NUMERIC;
+  protected readonly ariaSort = ariaSort;
+  protected readonly sortIcon = sortIcon;
+  protected readonly visibility = signal<ColumnVisibilityState>({});
+  protected readonly selection = signal<RowSelectionState>({});
+  /** 고른 품목(고른 뒤 목록을 다시 받아도 CSV는 고른 그 행으로 내보냄) */
+  private readonly picked = new Map<string, SkuSummary>();
+  /** 표의 정렬 상태는 요청의 sort·dir과 같은 값입니다(서버가 정렬). */
+  private readonly sorting = computed<SortingState>(() => [
+    { id: this.sort(), desc: this.dir() === 'desc' },
+  ]);
+  /** 분류·상태 열 필터는 위의 고르기 칸과 같은 값입니다(서버가 거름). */
+  private readonly columnFilters = computed<ColumnFiltersState>(() => [
+    ...(this.categoryFilter() ? [{ id: 'category', value: this.categoryFilter() }] : []),
+    ...(this.statusFilter() ? [{ id: 'status', value: this.statusFilter() }] : []),
+  ]);
+  private readonly items = computed(() => this.rows()?.items ?? []);
+
+  protected readonly table = injectTable(() => ({
+    features,
+    columns,
+    data: this.items(),
+    getRowId: (sku) => sku.id,
+    manualSorting: true,
+    manualFiltering: true,
+    manualPagination: true,
+    enableSortingRemoval: false,
+    rowCount: this.rows()?.total ?? 0,
+    state: {
+      sorting: this.sorting(),
+      columnFilters: this.columnFilters(),
+      pagination: { pageIndex: this.page() - 1, pageSize: SIZE },
+      columnVisibility: this.visibility(),
+      rowSelection: this.selection(),
+    },
+    onSortingChange: (updater) => {
+      const next = resolveUpdater(updater, this.sorting());
+      const first = next[0];
+      if (first && isSort(first.id)) {
+        this.sort.set(first.id);
+        this.dir.set(first.desc ? 'desc' : 'asc');
+      }
+    },
+    onColumnFiltersChange: (updater) => {
+      const next = resolveUpdater(updater, this.columnFilters());
+      const value = (id: string) => String(next.find((filter) => filter.id === id)?.value ?? '');
+      const category = value('category');
+      const status = value('status');
+      this.categoryFilter.set(this.categories.find(([key]) => key === category)?.[0] ?? '');
+      this.statusFilter.set(this.statuses.find(([key]) => key === status)?.[0] ?? '');
+    },
+    onPaginationChange: (updater) => {
+      const next = resolveUpdater(updater, { pageIndex: this.page() - 1, pageSize: SIZE });
+      this.page.set(next.pageIndex + 1);
+    },
+    onColumnVisibilityChange: (updater) => applyUpdater(this.visibility, updater),
+    onRowSelectionChange: (updater) => applyUpdater(this.selection, updater),
+  }));
+
+  /** 열 보기 목록(숨길 수 있는 열만) */
+  protected readonly columnOptions = computed<ColumnOption[]>(() => {
+    this.visibility();
+    return this.table
+      .getAllLeafColumns()
+      .filter((column) => column.getCanHide())
+      .map((column) => ({
+        id: column.id,
+        label: LABELS[column.id] ?? column.id,
+        visible: column.getIsVisible(),
+      }));
+  });
+  private readonly queryKey = computed(() =>
+    JSON.stringify([
+      this.qDebounced.value() ?? '',
+      this.statusFilter(),
+      this.categoryFilter(),
+      this.zoneFilter(),
+      this.sort(),
+      this.dir(),
+      this.page(),
+    ]),
+  );
+  protected readonly selectedCount = computed(() => Object.keys(this.selection()).length);
 
   constructor() {
     inject(WmsHost).onChange(['*', 'skus'], () => this.list.reload());
@@ -132,20 +269,41 @@ export class InventoryPage {
       this.page.set(1);
       void this.router.navigate([], { queryParams, replaceUrl: true });
     });
+    // 조건이나 페이지가 실제로 바뀌면 선택을 비웁니다(선택은 지금 보이는 행에서만).
+    // 같은 값으로 다시 계산되는 경우(검색어 대기 끝남 등)에는 비우지 않도록 조건을 글자 하나로 묶어 비교합니다.
+    let lastQuery: string | null = null;
+    effect(() => {
+      const query = this.queryKey();
+      if (lastQuery !== null && query !== lastQuery) {
+        this.picked.clear();
+        this.selection.set({});
+      }
+      lastQuery = query;
+    });
   }
 
-  protected sortBy(key: SkuSort): void {
-    if (this.sort() === key) {
-      this.dir.set(this.dir() === 'asc' ? 'desc' : 'asc');
-    } else {
-      this.sort.set(key);
-      this.dir.set(key === 'name' || key === 'code' ? 'asc' : 'desc');
+  /** 행 고르기. 표의 선택 상태(rowSelection, 고른 id만 true)와 고른 행을 함께 바꿉니다. */
+  protected pick(sku: SkuSummary, on: boolean): void {
+    this.pickAll([sku], on);
+  }
+
+  /** 이 페이지의 행 모두 고르기·풀기 */
+  protected pickPage(on: boolean): void {
+    this.pickAll(this.items(), on);
+  }
+
+  private pickAll(skus: readonly SkuSummary[], on: boolean): void {
+    for (const sku of skus) {
+      if (on) this.picked.set(sku.id, sku);
+      else this.picked.delete(sku.id);
     }
+    const next: RowSelectionState = {};
+    for (const id of this.picked.keys()) next[id] = true;
+    this.table.setRowSelection(next);
   }
 
-  protected ariaSort(key: SkuSort): 'ascending' | 'descending' | null {
-    if (this.sort() !== key) return null;
-    return this.dir() === 'asc' ? 'ascending' : 'descending';
+  protected toggleColumn(id: string): void {
+    this.table.getColumn(id)?.toggleVisibility();
   }
 
   protected value(event: Event): string {
@@ -163,66 +321,76 @@ export class InventoryPage {
     return CATEGORY_LABEL[category];
   }
 
-  /** 지금 필터·정렬 그대로 모든 페이지를 받아 CSV로 내려받습니다. */
+  /** 지금 필터·정렬 그대로 모든 페이지를 받아 CSV로 내려받습니다. 행을 고르면 고른 행만 내보냅니다. */
   protected exportCsv(): void {
     void this.exportLock.run(async () => {
       try {
-        const rows: SkuSummary[] = [];
-        // 시작할 때의 필터를 한 번만 읽어, 내보내는 도중 필터를 바꿔도 두 조건의 행이 섞이지 않게 합니다.
-        const query = {
-          q: this.qDebounced.value() ?? '',
-          status: this.statusFilter(),
-          category: this.categoryFilter(),
-          zone: this.zoneFilter(),
-          sort: this.sort(),
-          dir: this.dir(),
-        };
-        for (let page = 1; ; page++) {
-          const result = await firstValueFrom(
-            this.http.get<Page<SkuSummary>>('/api/skus', {
-              params: { ...query, page, size: 100 },
-            }),
-          );
-          rows.push(...result.items);
-          if (rows.length >= result.total || result.items.length === 0) break;
-        }
-        downloadCsv(
-          `sog-재고-${today()}.csv`,
-          [
-            '품목 코드',
-            '바코드',
-            '품목명',
-            '분류',
-            '단위',
-            '보유',
-            '출고 지시',
-            '가용',
-            '안전 재고',
-            '상태',
-            '단가',
-            '재고 금액',
-            '로케이션 수',
-          ],
-          rows.map((sku) => [
-            sku.code,
-            sku.barcode,
-            sku.name,
-            CATEGORY_LABEL[sku.category],
-            sku.unit,
-            sku.onHand,
-            sku.reserved,
-            sku.available,
-            sku.safetyStock,
-            STOCK_STATUS_LABEL[sku.status],
-            sku.unitCost,
-            sku.onHand * sku.unitCost,
-            sku.locationCount,
-          ]),
-        );
+        const selected = [...this.picked.values()];
+        const rows: SkuSummary[] = selected.length > 0 ? [...selected] : await this.allRows();
+        this.writeCsv(rows);
         this.toaster.show(`품목 ${rows.length}개를 CSV로 내보냈습니다.`, 'success');
       } catch (error) {
         this.toaster.show(toApiError(error).message, 'error');
       }
     });
+  }
+
+  private async allRows(): Promise<SkuSummary[]> {
+    const rows: SkuSummary[] = [];
+    // 시작할 때의 필터를 한 번만 읽어, 내보내는 도중 필터를 바꿔도 두 조건의 행이 섞이지 않게 합니다.
+    const query = {
+      q: this.qDebounced.value() ?? '',
+      status: this.statusFilter(),
+      category: this.categoryFilter(),
+      zone: this.zoneFilter(),
+      sort: this.sort(),
+      dir: this.dir(),
+    };
+    for (let page = 1; ; page++) {
+      const result = await firstValueFrom(
+        this.http.get<Page<SkuSummary>>('/api/skus', {
+          params: { ...query, page, size: 100 },
+        }),
+      );
+      rows.push(...result.items);
+      if (rows.length >= result.total || result.items.length === 0) break;
+    }
+    return rows;
+  }
+
+  private writeCsv(rows: SkuSummary[]): void {
+    downloadCsv(
+      `sog-재고-${today()}.csv`,
+      [
+        '품목 코드',
+        '바코드',
+        '품목명',
+        '분류',
+        '단위',
+        '보유',
+        '출고 지시',
+        '가용',
+        '안전 재고',
+        '상태',
+        '단가',
+        '재고 금액',
+        '로케이션 수',
+      ],
+      rows.map((sku) => [
+        sku.code,
+        sku.barcode,
+        sku.name,
+        CATEGORY_LABEL[sku.category],
+        sku.unit,
+        sku.onHand,
+        sku.reserved,
+        sku.available,
+        sku.safetyStock,
+        STOCK_STATUS_LABEL[sku.status],
+        sku.unitCost,
+        sku.onHand * sku.unitCost,
+        sku.locationCount,
+      ]),
+    );
   }
 }

@@ -44,24 +44,105 @@
       (retry)="list.reload()"
     />
   }
-  <p class="count" role="status">
-    {{ total() }}건 중 {{ page.items.length }}건
-    @if (list.isLoading()) {
-      <span class="muted"> · 갱신 중</span>
-    }
-  </p>
-  <sog-activity-list
-    [items]="page.items"
+  <div class="table-bar">
+    <p class="count" role="status">
+      {{ total() }}건 중 {{ page.items.length }}건
+      @if (list.isLoading()) {
+        <span class="muted"> · 갱신 중</span>
+      }
+    </p>
+    <sog-column-picker
+      label="활동 기록"
+      [options]="columnOptions()"
+      (columnToggle)="toggleColumn($event)"
+    />
+  </div>
+  <div
+    class="table-wrap"
+    tabindex="0"
+    role="region"
+    aria-labelledby="activity-caption"
     [class.stale]="list.isLoading() || !!list.error()"
     [attr.aria-busy]="list.isLoading()"
+  >
+    <table class="table">
+      <caption id="activity-caption" class="visually-hidden">
+        활동 기록, 열 제목 버튼으로 정렬
+      </caption>
+      <thead>
+        @for (group of table.getHeaderGroups(); track group.id) {
+          <tr>
+            @for (header of group.headers; track header.id) {
+              @let column = header.column;
+              @if (column.getCanSort()) {
+                <th scope="col" [attr.aria-sort]="ariaSort(column.getIsSorted())">
+                  <button type="button" class="sort" (click)="column.toggleSorting()">
+                    {{ labels[column.id]
+                    }}<span class="sort__icon" aria-hidden="true">{{
+                      sortIcon(column.getIsSorted())
+                    }}</span>
+                  </button>
+                </th>
+              } @else {
+                <th scope="col">{{ labels[column.id] }}</th>
+              }
+            }
+          </tr>
+        }
+      </thead>
+      <tbody>
+        @for (row of table.getRowModel().rows; track row.id) {
+          @let item = row.original;
+          <tr
+            [class.conflict]="item.kind === 'conflict'"
+            [class.alert]="item.kind === 'stock.low' || item.kind === 'stock.out'"
+          >
+            @for (cell of row.getVisibleCells(); track cell.id) {
+              @switch (cell.column.id) {
+                @case ('at') {
+                  <td class="nowrap">
+                    <time class="time" [attr.datetime]="item.at" [title]="item.at | dateTime">{{
+                      item.at | ago
+                    }}</time>
+                  </td>
+                }
+                @case ('kind') {
+                  <td class="nowrap">{{ groupLabel(item) }}</td>
+                }
+                @case ('by') {
+                  <td class="nowrap">{{ nameOfUser(item.by) }}</td>
+                }
+                @case ('message') {
+                  <td class="msg">
+                    @if (item.target) {
+                      <a [routerLink]="item.target">{{ item.message }}</a>
+                    } @else {
+                      {{ item.message }}
+                    }
+                  </td>
+                }
+              }
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td class="muted" [attr.colspan]="table.getVisibleLeafColumns().length">
+              아직 기록이 없습니다.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <sog-pagination
+    [page]="pagination().pageIndex + 1"
+    [total]="page.items.length"
+    [size]="pageSize"
+    label="활동 기록 페이지"
+    (pageChange)="table.setPageIndex($event - 1)"
   />
   @if (more()) {
-    <button
-      type="button"
-      class="btn more"
-      [disabled]="list.isLoading()"
-      (click)="pages.set(pages() + 1)"
-    >
+    <button type="button" class="btn more" [disabled]="list.isLoading()" (click)="loadMore()">
       더 보기
     </button>
   }

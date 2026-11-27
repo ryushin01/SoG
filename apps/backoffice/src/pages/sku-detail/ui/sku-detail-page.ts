@@ -27,7 +27,7 @@ import { SkuArt, StockStatusBadge } from '@/entities/sku';
 import { UserNamePipe } from '@/entities/user';
 import { AdjustStockForm } from '@/features/adjust-stock';
 import { EditSkuForm, type SkuModel } from '@/features/edit-sku';
-import { HistoryTimeline } from './history-timeline';
+import { HistoryTable } from './history-table';
 import { MovementForm } from '@/features/record-movement';
 import { PresenceNotice } from '@/features/show-presence';
 
@@ -50,7 +50,7 @@ import { PresenceNotice } from '@/features/show-presence';
     EditSkuForm,
     MovementForm,
     PresenceNotice,
-    HistoryTimeline,
+    HistoryTable,
   ],
   templateUrl: './sku-detail-page.html',
   styleUrl: './sku-detail-page.css',

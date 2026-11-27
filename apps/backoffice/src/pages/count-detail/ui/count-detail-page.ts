@@ -13,6 +13,23 @@ import {
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import {
+  type ColumnDef,
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  type ColumnVisibilityState,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  injectTable,
+  type PaginationState,
+  rowPaginationFeature,
+  type RowSelectionState,
+  rowSelectionFeature,
+  rowSortingFeature,
+  type SortingState,
+  tableFeatures,
+} from '@tanstack/angular-table';
+import {
   COUNT_STATUS_LABEL,
   type CountLineView,
   type CountTaskDetail,
@@ -23,13 +40,86 @@ import {
 } from '@sog/domain';
 import { Presence, SubmitLock, toApiError, WmsHost } from '@/shared/api';
 import { AgoPipe, DatePipe, DeltaPipe, downloadCsv, NumPipe, WonPipe } from '@/shared/lib';
-import { PageHeader, StateMessage, Toaster } from '@/shared/ui';
+import {
+  applyUpdater,
+  ariaSort,
+  type ColumnOption,
+  ColumnPicker,
+  compareValues,
+  sortIcon,
+} from '@/shared/table';
+import { Pagination, PageHeader, StateMessage, Toaster } from '@/shared/ui';
 import { CountProgress, CountStatusBadge } from '@/entities/count';
 import { Session, UserNamePipe } from '@/entities/user';
 import { RecountButton, ReviewActions } from '@/features/review-count';
 import { PresenceNotice } from '@/features/show-presence';
 
 type LineFilter = 'all' | 'variance' | 'pending' | 'moved';
+
+const PAGE_SIZE = 20;
+
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  columnFilteringFeature,
+  filteredRowModel: createFilteredRowModel(),
+  rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
+  columnVisibilityFeature,
+  rowSelectionFeature,
+});
+
+const settledOf = (line: CountLineView) =>
+  line.countedQty === null ? null : settledOnHand(line.countedQty, line.movedSinceCount);
+
+/** 위의 거르기 버튼(전체·차이 있음·미실사·실사 중 이동). 차이 열의 필터 값으로 둡니다. */
+function matches(line: CountLineView, filter: unknown): boolean {
+  switch (filter) {
+    case 'variance':
+      return (variance(line) ?? 0) !== 0;
+    case 'pending':
+      return line.status !== 'counted';
+    case 'moved':
+      return line.movedSinceSnapshot !== 0;
+    default:
+      return true;
+  }
+}
+
+type Value = (line: CountLineView) => string | number | null;
+const sortable = (id: string, value: Value): ColumnDef<typeof features, CountLineView> => ({
+  id,
+  accessorFn: value,
+  sortFn: (a, b) => compareValues(value(a.original), value(b.original)),
+});
+
+const columns: ColumnDef<typeof features, CountLineView>[] = [
+  { id: 'select', enableSorting: false, enableHiding: false },
+  { ...sortable('location', (line) => line.location.code), enableHiding: false },
+  sortable('sku', (line) => line.sku.name),
+  sortable('expected', (line) => line.expectedQty),
+  sortable('counted', (line) => line.countedQty),
+  {
+    ...sortable('variance', (line) => variance(line)),
+    filterFn: (row, _id, filter) => matches(row.original, filter),
+  },
+  sortable('moved', (line) => line.movedSinceSnapshot),
+  sortable('settled', settledOf),
+  sortable('countedBy', (line) => line.countedAt),
+  { id: 'action', enableSorting: false, enableHiding: false },
+];
+
+const LABELS: Record<string, string> = {
+  location: '로케이션',
+  sku: '품목',
+  expected: '장부',
+  counted: '실사',
+  variance: '차이',
+  moved: '실사 중 이동',
+  settled: '승인 시 재고',
+  countedBy: '센 사람',
+};
+const NUMERIC = new Set(['expected', 'counted', 'variance', 'moved', 'settled']);
 
 @Component({
   selector: 'sog-count-detail-page',
@@ -42,7 +132,9 @@ type LineFilter = 'all' | 'variance' | 'pending' | 'moved';
     NumPipe,
     WonPipe,
     PageHeader,
+    Pagination,
     StateMessage,
+    ColumnPicker,
     CountProgress,
     CountStatusBadge,
     UserNamePipe,
@@ -79,18 +171,58 @@ export class CountDetailPage {
     { value: 'moved', label: '실사 중 이동' },
   ];
 
-  protected readonly lines = computed(() => {
-    const lines = this.data()?.lines ?? [];
-    switch (this.filter()) {
-      case 'variance':
-        return lines.filter((line) => (variance(line) ?? 0) !== 0);
-      case 'pending':
-        return lines.filter((line) => line.status !== 'counted');
-      case 'moved':
-        return lines.filter((line) => line.movedSinceSnapshot !== 0);
-      default:
-        return lines;
-    }
+  protected readonly labels = LABELS;
+  protected readonly numeric = NUMERIC;
+  protected readonly ariaSort = ariaSort;
+  protected readonly sortIcon = sortIcon;
+  protected readonly pageSize = PAGE_SIZE;
+  protected readonly sorting = signal<SortingState>([]);
+  protected readonly pagination = signal<PaginationState>({ pageIndex: 0, pageSize: PAGE_SIZE });
+  protected readonly visibility = signal<ColumnVisibilityState>({});
+  protected readonly selection = signal<RowSelectionState>({});
+  private readonly allLines = computed(() => this.data()?.lines ?? []);
+
+  /**
+   * 실사 항목 표. 다른 기기에서 센 결과가 오면(detail 다시 받기) data가 바뀌어 표가 바로 바뀌고,
+   * 정렬·페이지·선택은 그대로 둡니다(행 id = 실사 항목 id).
+   */
+  protected readonly table = injectTable(() => ({
+    features,
+    columns,
+    data: this.allLines(),
+    getRowId: (line) => line.id,
+    autoResetPageIndex: false,
+    state: {
+      sorting: this.sorting(),
+      columnFilters: this.filter() === 'all' ? [] : [{ id: 'variance', value: this.filter() }],
+      pagination: this.pagination(),
+      // 작업(재실사 요청) 열은 검토할 수 있을 때만 보입니다.
+      columnVisibility: { ...this.visibility(), action: this.reviewable() },
+      rowSelection: this.selection(),
+    },
+    onSortingChange: (updater) => applyUpdater(this.sorting, updater),
+    onPaginationChange: (updater) => applyUpdater(this.pagination, updater),
+    onColumnVisibilityChange: (updater) => applyUpdater(this.visibility, updater),
+    onRowSelectionChange: (updater) => applyUpdater(this.selection, updater),
+  }));
+
+  /** 거른 뒤 항목 수(페이지와 관계없이) */
+  protected readonly shown = computed(
+    () => this.allLines().filter((line) => matches(line, this.filter())).length,
+  );
+  protected readonly selectedCount = computed(
+    () => Object.values(this.selection()).filter(Boolean).length,
+  );
+  protected readonly columnOptions = computed<ColumnOption[]>(() => {
+    this.visibility();
+    return this.table
+      .getAllLeafColumns()
+      .filter((column) => column.getCanHide())
+      .map((column) => ({
+        id: column.id,
+        label: LABELS[column.id] ?? column.id,
+        visible: column.getIsVisible(),
+      }));
   });
 
   protected readonly summary = computed(() => {
@@ -114,6 +246,11 @@ export class CountDetailPage {
   });
 
   constructor() {
+    // 거르기를 바꾸면 첫 페이지로 갑니다.
+    effect(() => {
+      this.filter();
+      this.pagination.update((page) => ({ ...page, pageIndex: 0 }));
+    });
     inject(Presence).track(() => `counts/${this.taskId()}`);
     const title = inject(Title);
     effect(() => {
@@ -151,7 +288,15 @@ export class CountDetailPage {
   }
 
   protected settled(line: CountLineView): number | null {
-    return line.countedQty === null ? null : settledOnHand(line.countedQty, line.movedSinceCount);
+    return settledOf(line);
+  }
+
+  protected toggleColumn(id: string): void {
+    this.table.getColumn(id)?.toggleVisibility();
+  }
+
+  protected setPage(page: number): void {
+    this.table.setPageIndex(page - 1);
   }
 
   /** 실사 차이 보고서: 장부·실사·차이·차이 금액·승인 시 재고를 항목마다 */
@@ -173,7 +318,11 @@ export class CountDetailPage {
       ? this.session.users()
       : (await firstValueFrom(this.http.get<Reference>('/api/reference'))).users;
     const nameOf = (id: string | null) => users.find((user) => user.id === id)?.name ?? id ?? '';
-    const { task, lines } = data;
+    const { task } = data;
+    // 고른 항목이 있으면 고른 항목만, 없으면 모든 항목을 내보냅니다.
+    const chosen = this.selection();
+    const selected = data.lines.filter((line) => chosen[line.id]);
+    const lines = selected.length > 0 ? selected : data.lines;
     const state = { pending: '미실사', counted: '완료', recount: '재실사 요청' } as const;
     downloadCsv(
       `sog-실사-${task.code}.csv`,

@@ -41,7 +41,7 @@ test('활동 기록을 종류·사람으로 거르고, 조건이 주소에 남�
   await expect
     .poll(async () => Number((await count.textContent())!.match(/(\d+)건 중/)![1]))
     .toBeLessThan(all);
-  const items = page.locator('ol.feed > li');
+  const items = page.getByRole('region', { name: /활동 기록/ }).locator('tbody tr');
   for (const text of await items.allTextContents()) expect(text).toContain('SO-');
 
   await page.getByLabel('사람').selectOption('u-kim');

@@ -162,7 +162,7 @@
   <section class="block" aria-labelledby="changes-title">
     <p class="eyebrow"><span>C</span><span>Change log</span></p>
     <h2 id="changes-title" class="block__title">변경 이력</h2>
-    <sog-history-timeline [items]="historyItems()" (restore)="restoreFrom($event)" />
+    <sog-history-table [items]="historyItems()" (restore)="restoreFrom($event)" />
   </section>
 
   <sog-dialog

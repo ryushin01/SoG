@@ -104,7 +104,7 @@ test('안전 재고 아래로 떨어지면 경고 알림을 띄우고 활동 기
 
   await page.goto('/activity?kind=stock');
   await expect(page.getByLabel('종류')).toHaveValue('stock');
-  const items = page.locator('ol.feed > li');
+  const items = page.getByRole('region', { name: /활동 기록/ }).locator('tbody tr');
   await expect(items.first()).toContainText('산업용 USB-C 케이블 1m 재고가 안전 재고 아래로');
   // 시드에도 부족·품절 알림이 하나씩 있습니다.
   await expect(items.filter({ hasText: '재고가 모두 떨어졌습니다' })).toHaveCount(1);

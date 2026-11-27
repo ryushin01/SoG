@@ -377,6 +377,45 @@ textarea {
   text-align: end;
 }
 
+/* 표 위 결과 수·열 보기, 행 고르기(TanStack Table 표) */
+.table-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+
+.table-bar .count {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.table .pick {
+  width: 2.5rem;
+  padding-inline: 0;
+}
+
+/* 확인란을 감싸 누를 곳을 40px로 넓힙니다(조작 크기 기준). */
+.pick__hit {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  cursor: pointer;
+}
+
+.pick__hit input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--ink);
+}
+
+tr.selected > * {
+  background: var(--surface);
+}
+
 /* ---------- 배지 ---------- */
 .badge {
   display: inline-flex;

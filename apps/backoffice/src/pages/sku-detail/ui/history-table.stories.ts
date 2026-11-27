@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import type { HistoryEntry } from '@sog/domain';
-import { HistoryTimeline } from './history-timeline';
+import { HistoryTable } from './history-table';
 
 const at = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 const base = { docId: 'sku-10201', skuId: 'sku-10201', reason: '', locationCode: null };
 
-const meta: Meta<HistoryTimeline> = {
-  title: 'pages/sku-detail/HistoryTimeline',
-  component: HistoryTimeline,
+const meta: Meta<HistoryTable> = {
+  title: 'pages/sku-detail/HistoryTable',
+  component: HistoryTable,
   args: {
     items: [
       {
@@ -49,5 +49,5 @@ const meta: Meta<HistoryTimeline> = {
 };
 export default meta;
 
-export const Default: StoryObj<HistoryTimeline> = {};
-export const Empty: StoryObj<HistoryTimeline> = { args: { items: [] } };
+export const Default: StoryObj<HistoryTable> = {};
+export const Empty: StoryObj<HistoryTable> = { args: { items: [] } };
