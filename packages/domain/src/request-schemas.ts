@@ -8,9 +8,12 @@ import type {
   AdjustRequest,
   CreateCountRequest,
   CreateOrderRequest,
+  LiveHere,
+  LiveRequest,
   LoginRequest,
   MovementRequest,
   PickRequest,
+  PresenceLeaveRequest,
   SkuPatch,
   SubmitCountLineRequest,
 } from './api';
@@ -184,4 +187,49 @@ export function pickRequestSchema(): Schema<PickRequest> {
     pickedQty: intInput('집은 수량', true),
     note: optionalText('메모', 100),
   }));
+}
+
+// ---------- 실시간 반영(tRPC) ----------
+
+/** 앞뒤를 그대로 둔 글자. 길이 상한을 넘으면 거절합니다. */
+function boundedText(min: number, max: number) {
+  return z.string().check(z.minLength(min), z.maxLength(max));
+}
+
+let liveHere: z.ZodMiniType<LiveHere, LiveHere> | undefined;
+/**
+ * 접속 신호에 실을 탭의 위치. 탭 ID·자원이 없거나 길면 거절하고(신호를 남기지 않음), 앱 이름·설명이 맞지 않으면
+ * 빈 글자로, 수정 중 여부는 true가 아니면 false로 봅니다. 설명은 120자까지만 남깁니다.
+ */
+export function liveHereSchema(): z.ZodMiniType<LiveHere, LiveHere> {
+  return (liveHere ??= z.object({
+    tabId: boundedText(1, 40),
+    resource: boundedText(1, 120),
+    app: z.catch(boundedText(0, 20), ''),
+    editing: z.catch(z.boolean(), false),
+    detail: z.pipe(
+      z.catch(boundedText(0, 200), ''),
+      z.transform((value: string) => value.slice(0, 120)),
+    ),
+  }));
+}
+
+let liveRequest: z.ZodMiniType<LiveRequest, LiveRequest> | undefined;
+/**
+ * 실시간 반영 한 번의 입력. 순번이 숫자(18자리까지)가 아니면 처음 연결로(null), 위치가 맞지 않으면 신호 없이(null)
+ * 처리합니다. 순번은 SQL에 매개변수로만 넘깁니다.
+ */
+export function liveRequestSchema(): z.ZodMiniType<LiveRequest, LiveRequest> {
+  return (liveRequest ??= z.object({
+    after: z.catch(z.nullable(z.string().check(z.regex(/^\d{1,18}$/))), null),
+    here: z.catch(z.nullable(liveHereSchema()), null),
+  }));
+}
+
+let presenceLeave: z.ZodMiniType<PresenceLeaveRequest, PresenceLeaveRequest> | undefined;
+export function presenceLeaveRequestSchema(): z.ZodMiniType<
+  PresenceLeaveRequest,
+  PresenceLeaveRequest
+> {
+  return (presenceLeave ??= z.object({ tabId: boundedText(1, 40) }));
 }

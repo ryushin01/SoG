@@ -1,6 +1,6 @@
 {
   "name": "@sog/backoffice",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "scripts": {
     "dev": "ng serve --port 4200",
     "build": "ng build --define \"SENTRY_DSN='${SENTRY_DSN:-}'\"",
@@ -25,6 +25,8 @@
     "@sog/monitoring": "workspace:*",
     "@sog/wms-client": "workspace:*",
     "@sog/wms-server": "workspace:*",
+    "@trpc/client": "11.31.3",
+    "@trpc/server": "11.31.3",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zod": "^4.6.7"

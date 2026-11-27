@@ -23,20 +23,48 @@ describe('WmsHost.ready', () => {
   });
 
   it('실제 서버가 응답하면 remote로 정하고 기억한다', async () => {
-    const host = hostWith(Response.json({ mode: 'remote' }));
+    const host = hostWith(Response.json({ result: { data: { mode: 'remote' } } }));
     expect(await host.ready()).toBe('remote');
     expect(localStorage.getItem('sog:mode')).toBe('remote');
+    expect(vi.mocked(fetch)).toHaveBeenCalledWith(
+      '/api/trpc/health',
+      expect.objectContaining({ method: 'GET', cache: 'no-store' }),
+    );
   });
 
-  it('처음 열 때 API가 없거나(404) DB가 없으면(503) 데모 모드로 정한다', async () => {
-    const host = hostWith(new Response(null, { status: 503 }));
+  it('처음 열 때 API가 없거나(404 화면) DB가 없으면(503) 데모 모드로 정한다', async () => {
+    const host = hostWith(
+      new Response('<!doctype html><title>404</title>', {
+        status: 404,
+        headers: { 'Content-Type': 'text/html' },
+      }),
+    );
     expect(await host.ready()).toBe('local');
     expect(localStorage.getItem('sog:mode')).toBe('local');
+    TestBed.resetTestingModule();
+    localStorage.clear();
+    const noDb = hostWith(
+      Response.json(
+        { error: { code: -32603, message: '', data: { httpStatus: 503, reason: 'NETWORK' } } },
+        { status: 503 },
+      ),
+    );
+    expect(await noDb.ready()).toBe('local');
+    expect(noDb.fallback()).toBe(false);
   });
 
   it('공개 데모에서 DB가 끊겼다고(503, DB_UNAVAILABLE) 알리면 데모 모드로 대신 보여 주며 표시한다', async () => {
     const host = hostWith(
-      Response.json({ mode: 'local', code: 'DB_UNAVAILABLE' }, { status: 503 }),
+      Response.json(
+        {
+          error: {
+            code: -32603,
+            message: 'DB에 연결할 수 없습니다.',
+            data: { code: 'SERVICE_UNAVAILABLE', httpStatus: 503, reason: 'DB_UNAVAILABLE' },
+          },
+        },
+        { status: 503 },
+      ),
     );
     expect(await host.ready()).toBe('local');
     expect(host.fallback()).toBe(true);
@@ -76,7 +104,7 @@ describe('WmsHost.ready', () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('가득 참', 'QuotaExceededError');
     });
-    const host = hostWith(Response.json({ mode: 'remote' }));
+    const host = hostWith(Response.json({ result: { data: { mode: 'remote' } } }));
     const reload = vi
       .spyOn(host as unknown as { reload(): void }, 'reload')
       .mockImplementation(() => undefined);

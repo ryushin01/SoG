@@ -1,10 +1,11 @@
 {
   "name": "@sog/wms-api",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./trpc": "./src/trpc.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
@@ -15,9 +16,11 @@
     "@electric-sql/pglite": "^0.5.15",
     "@sog/domain": "workspace:*",
     "@sog/wms-server": "workspace:*",
+    "@trpc/server": "11.31.3",
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@trpc/client": "11.31.3",
     "@types/node": "^24.19.2",
     "@types/pg": "^8.23.1",
     "typescript": "~6.0.3",

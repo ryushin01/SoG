@@ -1,7 +1,9 @@
-import type { ChangeEvent } from '@sog/domain';
+import { type ChangeEvent, check, type LiveRequest, type LiveResponse } from '@sog/domain';
+import { liveHereSchema, liveRequestSchema } from '@sog/domain/requests';
 import { createWmsServer, verifyToken, type WmsServer } from '@sog/wms-server';
 import { createPgBackend } from './pg-backend';
 import type { SqlDatabase } from './sql';
+import { handleRpc, RPC_ENDPOINT, type RpcService } from './trpc';
 
 /**
  * 접속 표시의 유효 시간. 화면을 조작하지 않으면 실시간 반영이 10초 간격이라(숨기면 15초),
@@ -12,7 +14,14 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 export interface ApiHandler {
   handle(request: Request): Promise<Response>;
+  /** tRPC 라우터(`/api/trpc/*`)가 쓰는 실시간 반영·접속 표시 처리 */
+  rpc: RpcService;
   close(): Promise<void>;
+}
+
+/** tRPC 경로인지 */
+export function isRpcPath(pathname: string): boolean {
+  return pathname === RPC_ENDPOINT || pathname.startsWith(`${RPC_ENDPOINT}/`);
 }
 
 function json(status: number, body: unknown, headers: Record<string, string> = {}): Response {
@@ -26,33 +35,10 @@ function json(status: number, body: unknown, headers: Record<string, string> = {
   });
 }
 
-function text(value: unknown, max: number): string | null {
-  return typeof value === 'string' && value.length <= max ? value : null;
-}
-
-interface PresencePeer {
-  tabId: string;
-  userId: string;
-  app: string;
-  resource: string;
-  editing: boolean;
-  detail: string;
-}
-
-/** 접속 신호 본문을 확인합니다. 사용자는 본문이 아니라 토큰으로 정합니다(다른 사람인 척 남기지 못하게). */
-function parsePeer(value: unknown, userId: string): PresencePeer | null {
-  const body = value && typeof value === 'object' ? (value as Record<string, unknown>) : undefined;
-  const tabId = text(body?.['tabId'], 40);
-  const resource = text(body?.['resource'], 120);
-  if (!tabId || !resource) return null;
-  return {
-    tabId,
-    userId,
-    app: text(body?.['app'], 20) ?? '',
-    resource,
-    editing: body?.['editing'] === true,
-    detail: (text(body?.['detail'], 200) ?? '').slice(0, 120),
-  };
+/** 접속 신호 본문을 확인합니다(`@sog/domain`의 스키마). 사용자는 본문이 아니라 토큰으로 정합니다(다른 사람인 척 남기지 못하게). */
+function parsePeer(value: unknown, userId: string) {
+  const result = check(liveHereSchema(), value);
+  return result.ok ? { ...result.value, userId } : null;
 }
 
 /**
@@ -134,13 +120,25 @@ export async function createApiHandler(db: SqlDatabase, options: ApiOptions): Pr
       authSecret: options.authSecret,
     }));
 
-  /** 변경 피드·접속 표시도 로그인한 사용자만 씁니다. 토큰의 사용자 ID를 돌려줍니다. */
-  async function authenticate(request: Request): Promise<string | null> {
-    const raw = request.headers.get('authorization');
-    const token = raw?.startsWith('Bearer ') ? raw.slice(7).trim() : null;
+  /** 토큰의 사용자 ID. 맞지 않거나 만료됐으면 null */
+  async function verify(token: string | null): Promise<string | null> {
     if (!token) return null;
     const now = Math.floor((options.now?.() ?? new Date()).getTime() / 1000);
     return verifyToken(options.authSecret, token, now);
+  }
+
+  /** 변경 피드·접속 표시도 로그인한 사용자만 씁니다. 토큰의 사용자 ID를 돌려줍니다. */
+  async function authenticate(request: Request): Promise<string | null> {
+    const raw = request.headers.get('authorization');
+    return verify(raw?.startsWith('Bearer ') ? raw.slice(7).trim() : null);
+  }
+
+  /** 자기 탭의 접속 표시만 지웁니다. 목록 응답에 모든 탭 ID가 보이므로, 다른 사람의 표시를 지우지 못하게 합니다. */
+  async function leave(userId: string, tabId: string): Promise<void> {
+    await db.query("delete from presence where tab_id = $1 and data->>'userId' = $2", [
+      tabId,
+      userId,
+    ]);
   }
 
   async function readBody(request: Request): Promise<unknown> {
@@ -210,10 +208,7 @@ export async function createApiHandler(db: SqlDatabase, options: ApiOptions): Pr
       } catch {
         return json(404, { code: 'NOT_FOUND', message: '접속 정보를 찾을 수 없습니다.' });
       }
-      await db.query("delete from presence where tab_id = $1 and data->>'userId' = $2", [
-        id,
-        userId,
-      ]);
+      await leave(userId, id);
       return json(204, null);
     }
     if (request.method === 'POST') {
@@ -234,18 +229,13 @@ export async function createApiHandler(db: SqlDatabase, options: ApiOptions): Pr
   }
 
   /**
-   * 실시간 반영(`POST /api/live`): 본문 `{ after, here }`로 내 접속 신호를 남기고, 놓친 변경·지금 접속자·새 순번을
-   * 한 번에 돌려줍니다. 탭마다 변경 피드와 접속 표시를 따로 부르면 띄워 두기만 해도 하루 8만 건이라 합쳤습니다.
-   * `after`가 없으면(처음 연결) 마지막 순번만 알려 주고 그 뒤부터 이어 받게 합니다.
+   * 실시간 반영 한 번(tRPC `live`, 옛 탭의 `POST /api/live`): `{ after, here }`로 내 접속 신호를 남기고, 놓친 변경·
+   * 지금 접속자·새 순번을 쿼리 하나로 돌려줍니다. 탭마다 변경 피드와 접속 표시를 따로 부르면 띄워 두기만 해도
+   * 하루 8만 건이라 합쳤습니다. `after`가 null이면(처음 연결) 마지막 순번만 알려 주고 그 뒤부터 이어 받게 합니다.
    */
-  async function live(request: Request, userId: string): Promise<Response> {
-    if (request.method !== 'POST') {
-      return json(405, { code: 'VALIDATION', message: '지원하지 않는 요청입니다.' });
-    }
-    const body = (await readBody(request)) as Record<string, unknown> | undefined;
-    const raw = body?.['after'];
-    const after = typeof raw === 'string' && /^\d{1,18}$/.test(raw) ? raw : null;
-    const here = body?.['here'] ? parsePeer(body['here'], userId) : null;
+  async function liveOnce(userId: string, input: LiveRequest): Promise<LiveResponse> {
+    const { after } = input;
+    const here = input.here ? { ...input.here, userId } : null;
     const { rows } = await db.query<{
       items: (Omit<ChangeEvent, 'at'> & { seq: string; at: string })[];
       peers: unknown[];
@@ -266,8 +256,22 @@ export async function createApiHandler(db: SqlDatabase, options: ApiOptions): Pr
         .query("delete from presence where seen_at < now() - interval '2 minutes'")
         .catch(() => undefined);
     const cursor = after === null ? (row?.last ?? '0') : (items.at(-1)?.seq ?? after);
-    return json(200, { cursor, items, peers: row?.peers ?? [] });
+    return { cursor, items, peers: row?.peers ?? [] };
   }
+
+  /** 0.7.0~1.5.0 화면이 부르던 `POST /api/live`. 배포 전에 열어 둔 탭·설치된 현장 앱을 위해 남겨 둡니다. */
+  async function live(request: Request, userId: string): Promise<Response> {
+    if (request.method !== 'POST') {
+      return json(405, { code: 'VALIDATION', message: '지원하지 않는 요청입니다.' });
+    }
+    const parsed = check(liveRequestSchema(), (await readBody(request)) ?? {});
+    return json(
+      200,
+      await liveOnce(userId, parsed.ok ? parsed.value : { after: null, here: null }),
+    );
+  }
+
+  const rpc: RpcService = { authenticate: verify, live: liveOnce, leave };
 
   /**
    * 매일 예약 작업. 하루 지난 변경 알림과 끊긴 접속 정보를 지운 뒤(요청 중에 가끔 하던 정리를 날마다 확실히),
@@ -289,9 +293,13 @@ export async function createApiHandler(db: SqlDatabase, options: ApiOptions): Pr
   }
 
   return {
+    rpc,
     async handle(request) {
       const url = new URL(request.url);
       try {
+        // 이 처리기가 있으면 DB가 준비된 것이므로 상태 확인은 늘 실제 서버입니다(Worker는 따로 DB에 물어봄).
+        if (isRpcPath(url.pathname))
+          return await handleRpc(request, { health: async () => null, service: async () => rpc });
         if (url.pathname === '/api/health') return json(200, { mode: 'remote' });
         if (url.pathname === '/api/cron/reset' || url.pathname === '/api/cron/daily') {
           // 예약 작업(Worker의 scheduled)이 Authorization: Bearer <CRON_SECRET>을 붙여 부릅니다.
@@ -308,7 +316,8 @@ export async function createApiHandler(db: SqlDatabase, options: ApiOptions): Pr
           await (await getServer()).reset();
           return json(200, { reset: true });
         }
-        // /api/changes·/api/presence는 0.7.0 전에 열어 둔 탭을 위해 남겨 둡니다(새 화면은 /api/live 하나).
+        // 새 화면은 tRPC(/api/trpc/live·presence.leave)를 씁니다. /api/live·DELETE /api/presence는 1.5.0까지의 화면,
+        // /api/changes·/api/presence(GET·POST)는 0.7.0 전에 열어 둔 탭을 위해 남겨 둡니다.
         if (
           url.pathname === '/api/live' ||
           url.pathname === '/api/changes' ||

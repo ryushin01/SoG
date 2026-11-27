@@ -1,5 +1,18 @@
 # 버전 기록
 
+## 1.5.1 - 2026-11-27
+
+상태 확인·실시간 반영·접속 표시의 Fetch API 직접 호출을 tRPC로 바꿨습니다. 동작·요청 수·쿼리 수는 그대로입니다.
+
+- 서버: `packages/wms-api/src/trpc.ts`에 라우터(`health`·`live`·`presence.leave`)를 두고 Worker(`cloudflare.ts`)와 로컬 실제 서버(`api.ts`)가 `@trpc/server`의 `fetchRequestHandler`로 `/api/trpc/*`에서 받음. 입력은 `@sog/domain/requests`의 zod 스키마(`liveRequestSchema`·`presenceLeaveRequestSchema`)로 확인하고, 옛 `parsePeer`도 같은 스키마로 바꿈
+- 앱: `WmsRpc`(`@sog/wms-client`)가 `@trpc/client` 바닐라 클라이언트(`httpLink`, Authorization 헤더)를 Injectable 서비스로 둠. `LiveSync`(실시간 반영, 15초 기한은 응답 본문까지)·`Presence`(떠날 때 keepalive)·`WmsHost`(상태 확인 4초)가 이 서비스를 씀. 업무 API는 그대로 HttpClient
+- 무료 한도: 묶음 요청을 쓰지 않음(클라이언트 `httpLink`, 서버 `allowBatching: false`). 호출 하나가 요청 하나이고 실시간 반영 한 번은 쿼리 하나. 실제 운영(`DEMO_RESET=off`)의 상태 확인은 DB를 열지 않음
+- DB 끊김 대체: 공개 데모에서 DB가 끊기면 tRPC `health`가 503과 `data.reason: 'DB_UNAVAILABLE'`로 답해 앱이 데모 데이터와 안내로 넘어감. tRPC 응답이 아닌 답(API가 없는 정적 배포의 404 화면 등)도 상태 코드로 판단해 데모 모드·마지막 모드 규칙이 전과 같음
+- 호환: 1.5.0까지의 화면(배포 전에 열어 둔 탭, 서비스 워커가 옛 화면을 띄운 현장 앱)과 E2E를 위해 `GET /api/health`·`POST /api/live`·`DELETE /api/presence/:탭`을 남김. 오프라인 보낼함·업무 REST 경로는 바뀌지 않음
+- 보안: 처리하지 못한 오류의 문구·스택을 감춤(`isDev: false`), 64KB 넘는 본문은 413, 응답은 `no-store`, 보안 헤더는 다른 `/api`와 같음
+- 크기: tRPC 클라이언트(약 5 kB)는 처음 쓸 때 받는 조각으로 나눠 첫 화면 main은 그대로(백오피스 62.8 kB, 현장 앱 13.6 kB). 전체 JS 예산을 백오피스 276 kB·현장 앱 246 kB로
+- 테스트: tRPC 라우터(상태 확인·실시간 반영 쿼리 하나·떠나기·묶음 거절·413·오류 감추기), Worker의 tRPC 상태 확인(운영·데모·DB 끊김·DB 없음)과 실시간 반영, 실시간 반영 스키마, 앱의 tRPC 호출(주소·기한·keepalive·오류 뒤 순번 유지)
+
 ## 1.5.0 - 2026-11-21
 
 공개 데모에서 서버 DB가 끊겨도 두 앱이 데모 데이터로 그대로 보이게 하고, 인터넷이 끊긴 상태의 E2E를 더했습니다.

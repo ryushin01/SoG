@@ -51,8 +51,9 @@ describe('LiveSync', () => {
   });
 
   function respond(bodies: object[]) {
-    const fetchSpy = vi.fn(async () =>
-      Response.json(bodies.length > 1 ? bodies.shift() : bodies[0]),
+    // 실제 서버의 tRPC 응답 모양({ result: { data } })으로 답합니다.
+    const fetchSpy = vi.fn(async (_url: string, _init?: RequestInit) =>
+      Response.json({ result: { data: bodies.length > 1 ? bodies.shift() : bodies[0] } }),
     );
     vi.stubGlobal('fetch', fetchSpy);
     return fetchSpy;
@@ -93,9 +94,11 @@ describe('LiveSync', () => {
     live.poke();
     await vi.waitFor(() => expect(events).toEqual([event]));
 
+    const urls = fetchSpy.mock.calls.map(([url]) => url);
+    expect(urls).toEqual(['/api/trpc/live', '/api/trpc/live']);
     const bodies = fetchSpy.mock.calls.map(
-      (call) =>
-        JSON.parse(String((call as unknown as [string, RequestInit])[1].body)) as {
+      ([, init]) =>
+        JSON.parse(String(init?.body)) as {
           after: string | null;
           here: { resource: string } | null;
         },
@@ -118,6 +121,31 @@ describe('LiveSync', () => {
     // fetch 하나마다 기한이 걸린 신호를 넘깁니다(멈춘 요청이 반복을 영영 막지 않게).
     expect(signals[0]).toBeInstanceOf(AbortSignal);
     expect(signals[0]!.aborted).toBe(false);
+  });
+
+  it('서버가 오류로 답해도(401·500) 순번을 그대로 두고 다음 차례에 이어 받는다', async () => {
+    const bodies = [
+      Response.json(
+        { error: { code: -32001, message: '로그인이 필요합니다.', data: { httpStatus: 401 } } },
+        { status: 401 },
+      ),
+      Response.json({ result: { data: { cursor: '5', items: [], peers: [] } } }),
+      Response.json({ result: { data: { cursor: '5', items: [], peers: [] } } }),
+    ];
+    const fetchSpy = vi.fn(async (_url: string, _init?: RequestInit) => bodies.shift()!);
+    vi.stubGlobal('fetch', fetchSpy);
+    const live = await signedIn();
+    live.start();
+    await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    live.poke();
+    await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(2));
+    live.poke();
+    await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(3));
+    const afters = fetchSpy.mock.calls.map(
+      ([, init]) => (JSON.parse(String(init?.body)) as { after: string | null }).after,
+    );
+    // 실패한 차례는 순번을 바꾸지 않습니다.
+    expect(afters).toEqual([null, null, '5']);
   });
 
   it('로그인하기 전에는 부르지 않고, 정리되면 멈춘다', async () => {
