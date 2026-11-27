@@ -12,68 +12,182 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Turborepo 로컬 캐시 위치(actions/cache로 실행 사이에 남김). 원격 캐시는 쓰지 않습니다.
+  TURBO_CACHE_DIR: .turbo/cache
+  # Angular는 CI에서 빌드 캐시를 끄므로 켭니다(apps/*/.angular/cache).
+  NG_PERSISTENT_BUILD_CACHE: '1'
+
+# 검사는 `pnpm check <단계>`(scripts/check.mjs)로 돌려 로컬의 `pnpm check`와 같습니다.
+# static·storybook·build는 동시에, e2e(4개 샤드)·perf는 build의 결과(dist·storybook-static)를 받아 다시 씁니다.
 jobs:
-  check:
-    name: Lint · Typecheck · Test · Storybook · Build · E2E
+  # 문서만 바뀌었으면(docs/, *.md 등) 검사를 건너뜁니다. 필수 검사(check)는 그래도 결과를 남깁니다.
+  changes:
+    name: 바뀐 파일 확인
     runs-on: ubuntu-latest
-    # 어느 단계가 멈춰도 40분 안에 끝냅니다(기본값은 6시간).
-    timeout-minutes: 40
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
     steps:
       - uses: actions/checkout@v7
-
-      # pnpm 버전은 package.json의 packageManager를 따름
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-      # ESLint(angular-eslint, 템플릿 접근성 규칙) + FSD 규칙(Steiger)
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm typecheck
-      # 데모 서버(동시성 규칙), 도메인 규칙, 컴포넌트 테스트
-      - run: pnpm test
-      # Playwright 브라우저는 버전별로 캐시하고, 설치가 멈추면 6분 뒤 끊고 최대 3번 다시 시도합니다.
-      - name: Playwright 버전 확인
-        id: playwright
-        run: echo "version=$(pnpm --filter @sog/e2e exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - name: Playwright Chromium 설치
-        timeout-minutes: 20
+          fetch-depth: 0
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          for attempt in 1 2 3; do
-            timeout 360 pnpm --filter @sog/e2e exec playwright install --with-deps chromium && exit 0
-            echo "::warning::Playwright 설치 ${attempt}번째 시도 실패, 다시 시도합니다."
-          done
-          exit 1
-      # 모든 스토리를 실제 브라우저(Chromium)에서 렌더링하고 axe 접근성 검사
-      - run: pnpm test:storybook
-        timeout-minutes: 10
-      - run: pnpm build
-      # 프로덕션 빌드를 배포 구조(/, /count/)로 합쳐 업무 흐름·접근성·화면 넘침·서비스 워커 검사
-      - run: pnpm e2e
-      # 배포 구조(site/)로 합쳐 번들 크기와 Lighthouse 점수를 잽니다.
-      - run: pnpm site
-      - run: pnpm size
-      - run: pnpm lhci
+          code=true
+          from=""
+          if [ "$EVENT" = pull_request ]; then from="$BASE"; fi
+          if [ "$EVENT" = push ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then from="$BEFORE"; fi
+          if [ -n "$from" ]; then
+            changed=$(git diff --name-only "$from" HEAD)
+            if [ -n "$changed" ] && ! echo "$changed" | grep -qvE '(^docs/|\.md$|^\.vscode/|^\.editorconfig$)'; then
+              code=false
+              echo "::notice::문서만 바뀌어 검사를 건너뜁니다."
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+  static:
+    name: Lint · Format · Typecheck · Test(커버리지)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Turborepo affected가 main과 비교합니다.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          job: static
+      # PR은 main과 비교해 바뀐 패키지(와 그것에 기대는 패키지)만 검사합니다(Turborepo affected).
+      - run: pnpm check static ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+        env:
+          TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+      - name: 커버리지 표
+        if: always()
+        run: node scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+
+  storybook:
+    name: Storybook(렌더링 · axe)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          job: storybook
+          playwright: 'true'
+      # 모든 스토리를 실제 브라우저(Chromium)에서 렌더링하고 axe 접근성 검사(위반은 실패)
+      - run: pnpm check storybook
+
+  build:
+    name: Build(두 앱 · Storybook)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          job: build
+      - run: pnpm check build
+      # E2E·시각 회귀·번들 크기·Lighthouse가 같은 빌드 결과를 받아 씁니다.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: |
+            apps/backoffice/dist/
+            apps/count/dist/
+            apps/backoffice/storybook-static/
+            apps/count/storybook-static/
+          retention-days: 1
+
+  e2e:
+    name: E2E ${{ matrix.shard }}/4
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          job: e2e
+          playwright: 'true'
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: apps
+      # 배포 구조(/, /count/, /storybook/)로 합쳐 업무 흐름·접근성·오프라인·서비스 워커·시각 회귀
+      - run: pnpm check e2e --shard=${{ matrix.shard }}/4
+      # 실패할 때만 리포트·차이 이미지(시각 회귀의 expected·actual·diff, 새 기준 이미지)를 올립니다.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-report-${{ matrix.shard }}
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+            e2e/tests/*-snapshots/
+          retention-days: 7
+
+  perf:
+    name: 번들 크기 · Lighthouse
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          job: perf
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: apps
+      # 배포 구조(site/)로 합쳐 번들 예산(.size-limit.json)과 Lighthouse 기준(lighthouserc.json)을 잽니다.
+      - run: pnpm check perf
         timeout-minutes: 15
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: reports
+          name: lighthouse
           # .lighthouseci는 숨김 폴더라 따로 켜야 올라갑니다.
           include-hidden-files: true
-          path: |
-            e2e/playwright-report/
-            e2e/test-results/
-            .lighthouseci/
+          path: .lighthouseci/
           retention-days: 7
+
+  # 필수 검사(main 보호 규칙의 이름)입니다. 위 검사가 모두 통과하거나(문서만 바뀌어) 건너뛰었을 때만 통과합니다.
+  check:
+    name: Lint · Typecheck · Test · Storybook · Build · E2E
+    needs: [changes, static, storybook, build, e2e, perf]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 검사 결과 모으기
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "결과: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::error::통과하지 못한 검사가 있습니다($result)."; exit 1 ;;
+            esac
+          done
 
   # main에 머지하면 Cloudflare Workers에 배포합니다(docs/ci-deploy.md).
   deploy:

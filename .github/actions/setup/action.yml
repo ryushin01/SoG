@@ -1,0 +1,59 @@
+name: 준비
+description: pnpm·Node·의존성을 준비하고 Turborepo·Angular·Playwright 캐시를 되살립니다(원격 캐시는 쓰지 않음).
+inputs:
+  job:
+    description: 캐시를 나눌 작업 이름(Turborepo·Angular 캐시 키)
+    required: true
+  playwright:
+    description: Playwright Chromium을 설치할지
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    # pnpm 버전은 package.json의 packageManager를 따름
+    - uses: pnpm/action-setup@v6
+
+    # pnpm 저장소 캐시
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+
+    # Turborepo 로컬 캐시(.turbo/cache). 같은 입력이면 이전 실행의 결과(로그·coverage·dist)를 그대로 씁니다.
+    - uses: actions/cache@v6
+      with:
+        path: .turbo/cache
+        key: turbo-${{ runner.os }}-${{ inputs.job }}-${{ github.sha }}
+        restore-keys: turbo-${{ runner.os }}-${{ inputs.job }}-
+
+    # Angular 빌드 캐시(NG_PERSISTENT_BUILD_CACHE=1일 때 CI에서도 씀)
+    - uses: actions/cache@v6
+      with:
+        path: apps/*/.angular/cache
+        key: angular-${{ runner.os }}-${{ inputs.job }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+        restore-keys: angular-${{ runner.os }}-${{ inputs.job }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+    # Playwright 브라우저는 버전별로 캐시하고, 설치가 멈추면 6분 뒤 끊고 최대 3번 다시 시도합니다.
+    - name: Playwright 버전 확인
+      if: inputs.playwright == 'true'
+      id: playwright
+      shell: bash
+      run: echo "version=$(pnpm --filter @sog/e2e exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v6
+      if: inputs.playwright == 'true'
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+    - name: Playwright Chromium 설치
+      if: inputs.playwright == 'true'
+      shell: bash
+      run: |
+        for attempt in 1 2 3; do
+          timeout 360 pnpm --filter @sog/e2e exec playwright install --with-deps chromium && exit 0
+          echo "::warning::Playwright 설치 ${attempt}번째 시도 실패, 다시 시도합니다."
+        done
+        exit 1

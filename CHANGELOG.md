@@ -1,5 +1,18 @@
 # 버전 기록
 
+## 1.6.2 - 2026-11-27
+
+커버리지 하한·시각 회귀를 더하고, CI와 같은 검사를 `pnpm check` 하나로 돌리며, CI를 나눠 돌려 시간을 줄였습니다. 번들 예산과 Lighthouse 기준, Workers 배포 단계는 그대로입니다.
+
+- 커버리지: `pnpm test`가 Vitest 커버리지(v8)를 켜고 하한을 검사. 로직 계층(정산 규칙 `rules.ts`·`routes/counts.ts`, 재고 예약 `routes/orders.ts`, 낙관적 잠금·쓰기 직렬화 `core/mutate.ts`·`lock.ts`, tRPC 라우터 `trpc.ts`, 시드 생성기)은 파일마다 80%, 패키지·앱 전체는 지금 값(소수점 버림)이 하한. 출고 지시 예약 규칙(작업자·중복·없는 품목, 초과 피킹·없는 할당·피킹 전 출고·출고 뒤 피킹·취소)과 실사 정산 상태(제출 전 승인·담당자 없음), 이동 효과, 쓰기 잠금(Web Locks·대체 큐) 테스트 추가
+- 시각 회귀: `e2e/tests/visual.spec.ts`가 `toHaveScreenshot`으로 두 앱 주요 화면 16곳(데스크톱·모바일)과 Storybook 모든 스토리 47개를 비교. 기준 이미지는 Linux CI 결과물(로컬 Docker 없이 CI 아티팩트로 받음), 시각 고정(`page.clock`)·움직임 끔. macOS 등에서는 건너뜀
+- `pnpm check`(`scripts/check.mjs`): static(lint·format·typecheck·test) → storybook → build → e2e → perf를 CI와 같게. 단계 하나(`pnpm check e2e --shard=1/4`)와 `--affected`도 됨. CI가 단계마다 부름
+- CI: `static`·`storybook`·`build`를 동시에, `e2e` 4개 샤드와 `perf`는 build 결과(`dist`·`storybook-static`)를 받아 다시 씀. 캐시는 pnpm·Turborepo 로컬(`.turbo/cache`)·Angular(`NG_PERSISTENT_BUILD_CACHE`)·Playwright(원격 캐시 없음), 준비 단계는 `.github/actions/setup`. 이전 실행 취소, 문서만 바뀌면 검사 건너뜀, PR은 Turborepo affected. 필수 검사 이름("Lint · Typecheck · Test · Storybook · Build · E2E")은 결과를 모으는 작업이 이어받고 배포 작업은 그대로. CI 시간 약 10분 30초 → 약 5분
+- 리포트: 커버리지 표를 실행 요약(`$GITHUB_STEP_SUMMARY`)에. 실패할 때만 E2E 보고서·시각 회귀 차이 이미지·Lighthouse 결과를 7일 보관. Lighthouse 결과는 밖에 올리지 않음(`--upload.target=filesystem`)
+- 접근성: Storybook a11y는 지금처럼 위반을 실패로(`a11y.test: 'error'`), 모든 화면·상태 axe는 1.6.1의 오프라인 E2E와 기존 E2E가 검사
+- Worker API 부하: `scripts/load-api.mjs`(로컬 `wrangler dev` 전용, localhost 밖 주소는 막음). PGlite 소켓 서버로 DB를 대신해 동시 1, 20초에 577건·오류 0·p95 114~218ms
+- 문서: `docs/ci-deploy.md`(작업 구성·캐시·리포트), `docs/development.md`(check·커버리지·시각 회귀·부하), AGENTS.md
+
 ## 1.6.1 - 2026-11-27
 
 외부 DB·API가 끊겨도 화면이 비지 않게 오프라인 E2E를 두 앱의 모든 화면·상태로 넓히고, 쓰던 중에 공개 데모의 DB가 끊기면 데모 데이터로 넘어가게 고쳤습니다.

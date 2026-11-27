@@ -1,6 +1,6 @@
 {
   "name": "@sog/wms-api",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
@@ -23,6 +23,7 @@
     "@trpc/client": "11.31.3",
     "@types/node": "^24.19.2",
     "@types/pg": "^8.23.1",
+    "@vitest/coverage-v8": "5.1.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0"
   }

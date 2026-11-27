@@ -22,7 +22,8 @@
     "build:api": "node scripts/build-api.mjs",
     "preview:api": "pnpm build && node scripts/build-api.mjs && pnpm site && node scripts/serve-site.mjs --api",
     "size": "size-limit",
-    "lhci": "lhci autorun"
+    "lhci": "lhci autorun",
+    "check": "node scripts/check.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

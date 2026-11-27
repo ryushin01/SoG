@@ -1,10 +1,10 @@
 {
   "name": "@sog/backoffice",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "scripts": {
     "dev": "ng serve --port 4200",
     "build": "ng build --define \"SENTRY_DSN='${SENTRY_DSN:-}'\"",
-    "test": "ng test --watch=false",
+    "test": "ng test --watch=false --coverage",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
     "lint": "eslint . --max-warnings 0 && steiger ./src",
     "build-storybook": "ng run backoffice:build-storybook",

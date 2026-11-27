@@ -4,6 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
  * 프로덕션 빌드(site/)를 배포와 같은 구조로 띄우고 검사합니다.
  * - desktop, mobile: 브라우저 안 데모 서버 모드(4300)
  * - remote: 실제 서버 모드(4310). /api를 PGlite(메모리 Postgres) 위의 서버가 받습니다.
+ * - visual-desktop, visual-mobile: 시각 회귀(visual.spec.ts, 기준 이미지는 Linux CI 결과물)
  * E2E_BASE_URL을 주면 로컬 서버 없이 배포된 사이트를 검사합니다(배포된 운영 사이트는 실제 서버 모드).
  */
 const liveUrl = process.env['E2E_BASE_URL'];
@@ -30,6 +31,7 @@ export default defineConfig({
     ? [
         {
           name: 'live',
+          testIgnore: /visual\.spec\.ts/,
           use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 } },
         },
       ]
@@ -46,11 +48,19 @@ export default defineConfig({
           : []),
         {
           name: 'desktop',
+          testIgnore: /visual\.spec\.ts/,
           use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 } },
         },
-        { name: 'mobile', use: { ...devices['Pixel 7'] } },
+        { name: 'mobile', testIgnore: /visual\.spec\.ts/, use: { ...devices['Pixel 7'] } },
+        {
+          name: 'visual-desktop',
+          testMatch: /visual\.spec\.ts/,
+          use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 } },
+        },
+        { name: 'visual-mobile', testMatch: /visual\.spec\.ts/, use: { ...devices['Pixel 7'] } },
         {
           name: 'remote',
+          testIgnore: /visual\.spec\.ts/,
           use: {
             ...devices['Desktop Chrome'],
             viewport: { width: 1366, height: 900 },

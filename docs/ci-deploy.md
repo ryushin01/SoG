@@ -2,20 +2,23 @@
 
 ## GitHub Actions (`.github/workflows/ci.yml`)
 
-`main` 푸시와 PR마다 실행합니다.
+`main` 푸시와 PR마다 실행합니다. 검사는 모두 `pnpm check <단계>`(`scripts/check.mjs`)로 돌려, 로컬의 `pnpm check`와 같습니다.
 
-1. `pnpm install --frozen-lockfile`
-2. `pnpm lint` (angular-eslint, 템플릿 접근성 규칙, Steiger FSD 규칙), `pnpm format:check`
-3. `pnpm typecheck`
-4. `pnpm test` (데모 서버, 도메인, 두 앱 컴포넌트)
-5. Chromium 설치 후 `pnpm test:storybook` (모든 스토리 렌더링 + axe)
-6. `pnpm build`
-7. `pnpm e2e` (두 앱을 `/`·`/count/`로 합친 프로덕션 빌드. 데모 모드 데스크톱·모바일 + 실제 서버 모드)
-8. `main`이면 `deploy` 작업이 Cloudflare Workers에 배포합니다(아래).
+| 작업 | 하는 일 | 앞 작업 |
+|---|---|---|
+| `changes` | 바뀐 파일 확인. 문서만(`docs/`, `*.md`, `.vscode/`, `.editorconfig`) 바뀌었으면 아래 검사를 건너뜀 | - |
+| `static` | `pnpm check static`: lint(angular-eslint·템플릿 접근성·Steiger) · format:check · typecheck · test(Vitest + 커버리지 하한). PR은 `--affected`(main과 비교해 바뀐 패키지와 그것에 기대는 패키지만). 커버리지 표를 실행 요약(`$GITHUB_STEP_SUMMARY`)에 씀 | changes |
+| `storybook` | `pnpm check storybook`: 모든 스토리를 Chromium에서 렌더링 + axe(위반은 실패) | changes |
+| `build` | `pnpm check build`: 두 앱 프로덕션 빌드 + Storybook 빌드. 결과(`dist`, `storybook-static`)를 아티팩트로 올림(1일) | changes |
+| `e2e` 1~4 | build 결과를 받아 `pnpm check e2e --shard=N/4`: 데모 모드 데스크톱·모바일, 실제 서버 모드, 오프라인, 시각 회귀 | build |
+| `perf` | build 결과를 받아 `pnpm check perf`: 번들 예산(`.size-limit.json`) · Lighthouse(`lighthouserc.json`) | build |
+| `check` | 필수 검사(main 보호 규칙의 이름 "Lint · Typecheck · Test · Storybook · Build · E2E"). 위 작업이 모두 통과(또는 문서만 바뀌어 건너뜀)해야 통과 | 모두 |
+| `deploy` | `main`이면 Cloudflare Workers에 배포(아래, 1.6.1과 같은 단계·순서) | check |
 
-작업 전체는 40분, 단계마다 시간 제한을 둡니다. Playwright 브라우저는 버전별로 캐시하고, 설치가 멈추면 6분 뒤 끊고 최대 3번 다시 시도합니다(러너의 apt 설치가 멈춰 35분을 넘긴 일이 있었습니다).
-
-실패하면 Playwright 보고서와 기록을 7일간 내려받을 수 있습니다.
+- 캐시(원격 캐시는 쓰지 않음): pnpm 저장소(`actions/setup-node`), Turborepo 로컬 캐시(`.turbo/cache`), Angular 빌드 캐시(`apps/*/.angular/cache`, CI에서도 켜도록 `NG_PERSISTENT_BUILD_CACHE=1`), Playwright 브라우저(버전별). 준비 단계는 `.github/actions/setup`에 모았습니다.
+- 실행 정리: 같은 브랜치에 새 커밋이 오면 이전 실행을 취소(`concurrency`)하고, 문서만 바뀌면 검사를 건너뜁니다(`changes`).
+- 작업마다 시간 제한을 둡니다. Playwright 설치가 멈추면 6분 뒤 끊고 최대 3번 다시 시도합니다(러너의 apt 설치가 멈춰 35분을 넘긴 일이 있었습니다).
+- 리포트: 실패할 때만 올립니다(7일 보관). E2E 샤드마다 Playwright 보고서·기록과 시각 회귀의 기대·실제·차이 이미지(`e2e-report-N`), perf는 `.lighthouseci/`(`lighthouse`). Lighthouse 결과는 밖(임시 공개 저장소)에 올리지 않습니다(`--upload.target=filesystem`).
 
 pnpm 12는 허용하지 않은 의존성의 빌드 스크립트가 있으면 CI 설치를 실패로 끝냅니다. 빌드 스크립트가 필요한 의존성(지금은 `esbuild`)만 `pnpm-workspace.yaml`의 `allowBuilds`에 `true`로 둡니다. 의존성을 추가한 뒤 `pnpm ignored-builds`로 확인합니다.
 
