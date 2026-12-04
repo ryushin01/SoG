@@ -1,6 +1,6 @@
 {
   "name": "@sog/backoffice",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "scripts": {
     "dev": "ng serve --port 4200",
     "build": "ng build --define \"SENTRY_DSN='${SENTRY_DSN:-}'\"",
@@ -53,7 +53,7 @@
     "@vitest/coverage-v8": "5.1.0",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^30.0.0",
-    "playwright": "latest",
+    "playwright": "^1.65.1",
     "storybook": "10.6.6",
     "typescript": "~6.0.2",
     "vite": "^8.3.6",

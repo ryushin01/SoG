@@ -8,3 +8,10 @@ allowBuilds:
   esbuild: true
   lmdb: false
   msgpackr-extract: false
+# 2026-12 Dependabot 보안 경고 대응: 개발 도구의 하위 의존을 고쳐진 버전으로
+overrides:
+  'cross-spawn@>=7 <7.1.0': ^7.1.0
+  'minimatch@>=7 <11.0.8': ^11.0.8
+  'glob@>=13.0.5 <14.0.6': ^14.0.6
+  'get-uri@>=8 <8.0.2': ^8.0.2
+  'ws@>=8 <8.23.0': ^8.23.0

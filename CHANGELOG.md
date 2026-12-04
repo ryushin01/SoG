@@ -1,5 +1,19 @@
 # 버전 기록
 
+## 1.6.3 - 2026-12-05
+
+개발 도구가 쓰는 하위 의존성의 보안 경고(Dependabot)를 고쳤습니다. 화면·데이터·Workers 배포는 그대로입니다.
+
+- `@lhci/cli` 0.16.0 → 0.16.1: proxy-agent 6 → 8로 바뀌며 basic-ftp 5.3.1 → 6.2.6(GHSA-5pm8-86m8-9m6r, GHSA-c475-qrg2-pj4r, GHSA-r4jh-29pc-gfqr)
+- `pnpm-workspace.yaml`에 `overrides` 추가
+  - cross-spawn 7.0.6 → 7.1.2(GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh) — ESLint 등
+  - minimatch 10.2.6 → 11.0.8(GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) — typescript-eslint
+  - glob 14.0.4 → 14.0.7(GHSA-qxr8-q827-836c) — Sentry 번들 플러그인
+  - ws 8.22.2 → 8.23.1(GHSA-37g9-w4hg-h9qr) — Vitest 브라우저 모드·Storybook·puppeteer
+  - get-uri는 8.0.2 이상(basic-ftp 고침 버전을 쓰는 판)
+- `apps/backoffice`의 `playwright` 범위를 `latest`에서 count와 같은 `^1.65.1`로: 락을 다시 만들 때 Playwright가 두 판으로 갈라지지 않게
+- `pnpm audit` 결과 알려진 취약점 0건
+
 ## 1.6.2 - 2026-11-27
 
 커버리지 하한·시각 회귀를 더하고, CI와 같은 검사를 `pnpm check` 하나로 돌리며, CI를 나눠 돌려 시간을 줄였습니다. 번들 예산과 Lighthouse 기준, Workers 배포 단계는 그대로입니다.
