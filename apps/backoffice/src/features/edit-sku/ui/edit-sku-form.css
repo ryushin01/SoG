@@ -50,7 +50,7 @@
   font-size: 0.8125rem;
 }
 
-@media (max-width: 40rem) {
+@media (width <= 40rem) {
   .grid {
     grid-template-columns: 1fr;
   }

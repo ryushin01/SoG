@@ -6,15 +6,16 @@
  */
 
 /* 품목 코드·로케이션·수량은 0과 O, 1과 l이 또렷한 IBM Plex Mono(라틴 글자만, 작은 파일). 한글은 운영체제 글꼴로 이어집니다. */
-@import '@fontsource/ibm-plex-mono/latin-400.css';
-@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import url('@fontsource/ibm-plex-mono/latin-400.css');
+@import url('@fontsource/ibm-plex-mono/latin-500.css');
+
 /* 한글: 수트(SUIT) 중 화면에 쓰는 글자만 담은 파일. OFL 예약 이름 때문에 줄인 파일 이름은 SoGSans(pnpm fonts로 만듦) */
-@import './fonts/sog-sans.css';
+@import url('./fonts/sog-sans.css');
 
 :root {
   color-scheme: light;
 
-  --ink: #000000;
+  --ink: #000;
   --ink-soft: #6b6b6b;
   --paper: #fefdfc;
   --stone: #f3f1ec;
@@ -26,16 +27,16 @@
   --ok-soft: #e6f1ea;
   --warn: #7a4300;
   --warn-soft: #faeed9;
-  --line: rgb(0 0 0 / 0.12);
-  --line-strong: rgb(0 0 0 / 0.45);
+  --line: rgb(0 0 0 / 12%);
+  --line-strong: rgb(0 0 0 / 45%);
   --focus: #0b57d0;
 
   /* 대체 글꼴: 업무 화면이라 운영체제 UI 글꼴과 한글 고딕을 그대로 쓰고, 안드로이드 이름(Noto Sans CJK KR)까지 잇습니다. */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SoGSans', 'Apple SD Gothic Neo',
+    -apple-system, blinkmacsystemfont, 'Segoe UI', 'SoGSans', 'Apple SD Gothic Neo',
     'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR', system-ui, sans-serif;
   --font-mono:
-    'IBM Plex Mono', ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, Consolas, 'D2Coding',
+    'IBM Plex Mono', ui-monospace, 'SF Mono', 'SFMono-Regular', menlo, consolas, 'D2Coding',
     monospace;
   --radius: 3px;
   --gutter: 1rem;
@@ -50,7 +51,7 @@
 }
 
 html {
-  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
 

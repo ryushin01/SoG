@@ -69,7 +69,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 60rem) {
+@media (width <= 60rem) {
   .filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

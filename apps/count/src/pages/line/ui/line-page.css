@@ -218,7 +218,7 @@ details > .hint {
   margin-bottom: 1rem;
 }
 
-@media (max-width: 48rem) {
+@media (width <= 48rem) {
   .product {
     grid-template-columns: 1fr;
   }

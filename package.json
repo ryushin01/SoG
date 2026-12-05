@@ -11,6 +11,7 @@
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
+    "lint:css": "stylelint \"**/*.css\"",
     "e2e": "turbo run e2e --concurrency=1",
     "test:storybook": "turbo run test:storybook --concurrency=1",
     "site": "node scripts/assemble-site.mjs",
@@ -44,6 +45,8 @@
     "prettier": "^3.9.10",
     "size-limit": "^14.3.0",
     "steiger": "^0.10.0",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0",
     "subset-font": "2.9.0",
     "turbo": "^2.11.10",
     "typescript": "~6.0.3",
@@ -54,6 +57,10 @@
       "eslint --fix --max-warnings 0",
       "prettier --write"
     ],
-    "*.{html,css,json,yml,yaml}": "prettier --write"
+    "*.css": [
+      "stylelint --fix --max-warnings 0",
+      "prettier --write"
+    ],
+    "*.{html,json,yml,yaml}": "prettier --write"
   }
 }

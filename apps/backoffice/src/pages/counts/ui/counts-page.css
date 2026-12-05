@@ -10,12 +10,12 @@
   text-decoration: none;
 }
 
-.task:hover .task__title {
-  text-decoration: underline;
-}
-
 .task__title {
   font-weight: 600;
+}
+
+.task:hover .task__title {
+  text-decoration: underline;
 }
 
 .tag {

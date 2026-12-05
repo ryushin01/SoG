@@ -34,12 +34,12 @@
   font-weight: 500;
   letter-spacing: -0.04em;
   text-align: center;
-  -moz-appearance: textfield;
+  appearance: textfield;
 }
 
 .stepper__input::-webkit-outer-spin-button,
 .stepper__input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
+  appearance: none;
   margin: 0;
 }
 

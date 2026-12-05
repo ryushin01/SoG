@@ -93,12 +93,12 @@
   border-bottom: 1px solid var(--line);
 }
 
-.item--bad .item__name {
-  color: var(--wine);
-}
-
 .item__name {
   font-weight: 600;
+}
+
+.item--bad .item__name {
+  color: var(--wine);
 }
 
 .item__msg {

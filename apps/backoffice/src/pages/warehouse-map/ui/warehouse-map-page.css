@@ -289,7 +289,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 70rem) {
+@media (width <= 70rem) {
   .layout {
     grid-template-columns: 1fr;
   }

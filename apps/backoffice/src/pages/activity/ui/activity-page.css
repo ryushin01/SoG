@@ -45,7 +45,7 @@
   margin-block-start: 1rem;
 }
 
-@media (max-width: 40rem) {
+@media (width <= 40rem) {
   .filters {
     grid-template-columns: 1fr;
   }
