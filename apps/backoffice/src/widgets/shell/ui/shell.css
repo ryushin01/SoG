@@ -90,13 +90,13 @@
   color: var(--ink);
 }
 
-.nav__link--active .nav__index {
-  color: var(--accent);
-}
-
 .nav__index {
   font-family: var(--font-mono);
   font-size: 0.75rem;
+}
+
+.nav__link--active .nav__index {
+  color: var(--accent);
 }
 
 .nav__field {
@@ -151,7 +151,7 @@
   outline: none;
 }
 
-@media (max-width: 60rem) {
+@media (width <= 60rem) {
   .frame {
     grid-template-columns: 1fr;
     background: none;

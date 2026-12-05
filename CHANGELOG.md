@@ -1,5 +1,15 @@
 # 버전 기록
 
+## 1.6.4 - 2026-12-05
+
+CSS 린트(Stylelint)와 운영 문서를 더했습니다. 화면·데이터·Workers 배포 동작은 그대로입니다.
+
+- Stylelint: `stylelint-config-standard`(`.stylelintrc.json`, 클래스 이름은 이 저장소의 BEM 이름을 허용). `pnpm lint:css`, `pnpm check static`·lint-staged에 넣음. 글꼴 조각 생성 파일은 제외(`.stylelintignore`)
+- CSS 정리(동작 같음): 미디어 쿼리 범위 표기(`width <= 60rem`), `-webkit-appearance` 등 접두사 제거, `:root` 중복 합치기, 세부도 낮은 규칙을 앞으로 옮기기(같은 속성을 겹치지 않음)
+- 문서: `SECURITY.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/RUNBOOK.md`, `docs/adr/001-angular-cloudflare-workers.md`, `.github/PULL_REQUEST_TEMPLATE.md`. README 문서 표와 AGENTS.md 링크를 맞춤
+- README CI 배지를 `main` 기준으로(`?branch=main`)
+- 접근성 린트는 이미 angular-eslint `templateAccessibility`를 쓰고 있어 추가하지 않음
+
 ## 1.6.3 - 2026-12-05
 
 개발 도구가 쓰는 하위 의존성의 보안 경고(Dependabot)를 고쳤습니다. 화면·데이터·Workers 배포는 그대로입니다.

@@ -10,12 +10,12 @@
   text-decoration: none;
 }
 
-.order:hover .order__customer {
-  text-decoration: underline;
-}
-
 .order__customer {
   font-weight: 600;
+}
+
+.order:hover .order__customer {
+  text-decoration: underline;
 }
 
 .overdue {

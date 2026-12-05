@@ -1,0 +1,11 @@
+**/node_modules/
+**/dist/
+**/.angular/
+**/storybook-static/
+**/coverage/
+site/
+.lighthouseci
+.turbo/
+# 글꼴 조각 생성기(pnpm fonts)가 만드는 파일
+apps/*/src/fonts/
+apps/*/public/fonts/

@@ -6,7 +6,7 @@
  *   pnpm check static --affected    # 단계 하나만. --affected면 main과 비교해 바뀐 패키지만(Turborepo affected)
  *   pnpm check e2e --shard=1/4      # E2E 샤드 하나(CI는 4개로 나눠 동시에 돌림)
  *
- * - static: lint(ESLint·Steiger) · format:check · typecheck · test(Vitest + 커버리지 하한)
+ * - static: lint(ESLint·Steiger) · lint:css(Stylelint) · format:check · typecheck · test(Vitest + 커버리지 하한)
  * - storybook: 모든 스토리를 Chromium에서 렌더링 + axe(a11y.test: 'error')
  * - build: 두 앱 프로덕션 빌드 + Storybook 빌드(E2E·시각 회귀·Lighthouse가 이 결과를 다시 씀)
  * - e2e: 배포 구조로 합쳐 업무 흐름·접근성·오프라인·시각 회귀(시각 회귀는 Linux에서만)
@@ -48,6 +48,7 @@ const turbo = (...tasks) =>
 const steps = {
   static: () => {
     turbo('lint');
+    run('pnpm', ['lint:css']);
     run('pnpm', ['format:check']);
     turbo('typecheck');
     turbo('test');

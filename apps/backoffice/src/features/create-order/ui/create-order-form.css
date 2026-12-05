@@ -33,7 +33,7 @@
   justify-self: start;
 }
 
-@media (max-width: 36rem) {
+@media (width <= 36rem) {
   .line {
     grid-template-columns: 1fr 6rem;
   }

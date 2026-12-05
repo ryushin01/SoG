@@ -1,7 +1,7 @@
 # SoG - System of Goods
 
-[![CI](https://github.com/ryushin01/SoG/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/SoG/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.3-911a46)
+[![CI](https://github.com/ryushin01/SoG/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/SoG/actions/workflows/ci.yml)
+![version](https://img.shields.io/badge/version-1.6.4-911a46)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
@@ -127,6 +127,9 @@ docs/            문서와 스크린샷
 | [디자인](docs/design.md) | 참고 사이트, 두 앱의 디자인 토큰, 품목 그림 |
 | [CI · 배포](docs/ci-deploy.md) | GitHub Actions, Cloudflare Workers, 배포된 사이트 검사, Dependabot |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | 낙관적 잠금 충돌, 현장 실사 보낼함과 실시간 반영, 출고 지시 재고 예약, 실사 승인 정산 |
+| [아키텍처](docs/ARCHITECTURE.md) | 구성 요소, 두 실행 모드, 데이터 흐름, 배포 구조, [ADR](docs/adr/001-angular-cloudflare-workers.md) |
+| [운영 런북](docs/RUNBOOK.md) | 로그 보는 곳, 되돌리기, DB 끊김·무료 한도 같은 문제별 조치 |
+| [보안 정책](SECURITY.md) · [로드맵](ROADMAP.md) | 제보 방법·비밀값·헤더, 버전별 흐름과 다음 후보 |
 | [버전 기록](CHANGELOG.md) | 버전별 변경 내용 |
 
 ## 웹 폰트

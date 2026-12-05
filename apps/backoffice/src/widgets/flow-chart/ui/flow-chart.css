@@ -71,7 +71,7 @@ svg {
 }
 
 .day--active .hit {
-  fill: rgb(38 41 51 / 0.06);
+  fill: rgb(38 41 51 / 6%);
 }
 
 .day--active .bar {
@@ -95,7 +95,7 @@ svg {
   border: 1px solid var(--ink);
   background: var(--surface-raised);
   font-size: 0.8125rem;
-  box-shadow: 0 6px 18px rgb(38 41 51 / 0.12);
+  box-shadow: 0 6px 18px rgb(38 41 51 / 12%);
 }
 
 .tip__date {

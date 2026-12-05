@@ -7,7 +7,7 @@
 - 화면 축: 백오피스(웹, `apps/backoffice`, 주소 `/`) · 창고 실사 앱(작업자용 PWA, `apps/count`, 주소 `/count/`)
 - 운영: 백오피스 https://sog.ryushin01.workers.dev/ · 실사 앱 https://sog.ryushin01.workers.dev/count/ · Storybook https://sog.ryushin01.workers.dev/storybook/backoffice/, `/storybook/count/`
 - 데모 계정 비밀번호는 모두 `sog-demo`(관리자는 백오피스, 작업자는 실사 앱). 데이터는 매일 03:00(KST) 처음 상태로 돌아갑니다.
-- 자세한 내용: `docs/development.md`, `docs/backend.md`, `docs/ci-deploy.md`, `docs/concurrency.md`, `docs/design.md`
+- 자세한 내용: `docs/development.md`, `docs/backend.md`, `docs/ci-deploy.md`, `docs/concurrency.md`, `docs/design.md`, `docs/ARCHITECTURE.md`, `docs/RUNBOOK.md`, `docs/adr/`, `SECURITY.md`, `ROADMAP.md`
 
 ## 2. 기술 스택과 구조
 
@@ -35,13 +35,13 @@ pnpm fonts           # 화면 글자를 바꾸면 한글 글꼴 조각 다시 �
 
 ## 4. 검사·테스트 명령
 
-CI(`.github/workflows/ci.yml`, `main` 푸시·모든 PR·수동 실행)와 같은 검사를 `pnpm check`(`scripts/check.mjs`) 하나로 돌립니다. CI도 단계마다 이것을 부릅니다(static·storybook·build는 동시에, e2e 4개 샤드·perf는 build 결과를 다시 씀, 필수 검사는 이를 모은 `check` 작업). 커밋 때 husky가 lint-staged(ESLint·Prettier)와 `pnpm typecheck`를 돌립니다. 자세히: `docs/ci-deploy.md`.
+CI(`.github/workflows/ci.yml`, `main` 푸시·모든 PR·수동 실행)와 같은 검사를 `pnpm check`(`scripts/check.mjs`) 하나로 돌립니다. CI도 단계마다 이것을 부릅니다(static·storybook·build는 동시에, e2e 4개 샤드·perf는 build 결과를 다시 씀, 필수 검사는 이를 모은 `check` 작업). 커밋 때 husky가 lint-staged(ESLint·Stylelint·Prettier)와 `pnpm typecheck`를 돌립니다. 자세히: `docs/ci-deploy.md`.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm --filter @sog/e2e exec playwright install --with-deps chromium
 pnpm check               # 모두: static → storybook → build → e2e → perf
-pnpm check static        # lint(ESLint·Steiger) · format:check · typecheck · test(Vitest + 커버리지 하한). --affected면 바뀐 패키지만
+pnpm check static        # lint(ESLint·Steiger) · lint:css(Stylelint) · format:check · typecheck · test(Vitest + 커버리지 하한). --affected면 바뀐 패키지만
 pnpm check storybook     # 모든 스토리를 Chromium에서 렌더링 + axe(a11y.test: 'error')
 pnpm check build         # 두 앱 프로덕션 빌드 + Storybook 빌드
 pnpm check e2e           # 배포 구조로 합쳐 데모 모드(데스크톱·모바일) + 실제 서버 모드 + 오프라인 + 시각 회귀(Linux만). --shard=1/4
@@ -57,7 +57,7 @@ pnpm check perf          # 번들 예산(.size-limit.json), Lighthouse(성능 90
 ## 5. 코드 스타일
 
 - TypeScript strict(`tsconfig.base.json`, `tsconfig.angular.json`), `any`·`as` 단언·`@ts-ignore` 금지. 외부 입력(요청 본문, 기기 저장값, 로그인 응답)은 zod 스키마(`@sog/domain`)로 확인합니다.
-- 서식은 Prettier(`.prettierrc.json`: `printWidth: 100`, `singleQuote`, `semi`, `trailingComma: all`, HTML은 `angular` 파서)와 `.editorconfig`, 린트는 ESLint(`--max-warnings 0`, `simple-import-sort`)를 따릅니다.
+- 서식은 Prettier(`.prettierrc.json`: `printWidth: 100`, `singleQuote`, `semi`, `trailingComma: all`, HTML은 `angular` 파서)와 `.editorconfig`, 린트는 ESLint(`--max-warnings 0`, `simple-import-sort`)와 CSS는 Stylelint(`.stylelintrc.json`, `stylelint-config-standard`, 클래스 이름은 BEM 허용)를 따릅니다.
 - Angular 규칙: NgModule·`*ngIf` 없음, 상태는 `signal`·`computed`, 입력은 `input()`·`model()`, 출력은 `output()`, 모든 컴포넌트 `OnPush`. 오류 상태인 `resource`는 `hasValue()`를 먼저 확인합니다.
 - 브라우저 안 데모 서버(`@sog/wms-server`)는 앱 코드에서 정적으로 가져오지 않습니다(`import()`로만, 테스트 제외).
 - 접근성(**WCAG 2.2·KWCAG 2.2**): axe 통과만으로 끝내지 않고 `docs/development.md`의 KWCAG 점검표를 지킵니다. 공통 규칙에 더해 화면 전환 시 제목으로 초점 이동, 조작 크기 백오피스 40px·실사 앱 48px 이상(최소 24px). 자동 검사는 angular-eslint `templateAccessibility`(React용 eslint-plugin-jsx-a11y 대신), Storybook·Playwright의 axe, Lighthouse 접근성 100점 하한입니다.

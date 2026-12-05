@@ -8,12 +8,14 @@
  * 영문 제목은 Instrument Serif. 예전에는 Google Fonts에서 받았으나(외부 연결 2개, 방문자 IP가 Google로 감)
  * 같은 글꼴 파일을 함께 내보냅니다. 라틴 확장 글자는 그 글자를 쓸 때만 받습니다(unicode-range).
  */
-@import '@fontsource/instrument-serif/400.css';
+@import url('@fontsource/instrument-serif/400.css');
+
 /* 품목 코드·로케이션·수량은 0과 O, 1과 l이 또렷한 IBM Plex Mono(라틴 글자만, 작은 파일). 한글은 운영체제 글꼴로 이어집니다. */
-@import '@fontsource/ibm-plex-mono/latin-400.css';
-@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import url('@fontsource/ibm-plex-mono/latin-400.css');
+@import url('@fontsource/ibm-plex-mono/latin-500.css');
+
 /* 한글: 수트(SUIT) 중 화면에 쓰는 글자만 담은 파일. OFL 예약 이름 때문에 줄인 파일 이름은 SoGSans(pnpm fonts로 만듦) */
-@import './fonts/sog-sans.css';
+@import url('./fonts/sog-sans.css');
 
 :root {
   color-scheme: light;
@@ -22,7 +24,7 @@
   --ink-soft: #4c5a60;
   --paper: #e9edef;
   --surface: #f7f8f8;
-  --surface-raised: #ffffff;
+  --surface-raised: #fff;
   --mist: #d3dbde;
   --sand: #e9e7db;
   --sky: #c5f0f7;
@@ -32,24 +34,27 @@
   --ok-soft: #e7f2ec;
   --warn: #8a4b00;
   --warn-soft: #fbefdc;
-  --line: rgb(38 41 51 / 0.16);
-  --line-strong: rgb(38 41 51 / 0.42);
+  --line: rgb(38 41 51 / 16%);
+  --line-strong: rgb(38 41 51 / 42%);
   --focus: #0b57d0;
 
   /* 대체 글꼴: 업무 화면이라 운영체제 UI 글꼴과 한글 고딕을 그대로 쓰고, 안드로이드 이름(Noto Sans CJK KR)까지 잇습니다. */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SoGSans', 'Apple SD Gothic Neo',
+    -apple-system, blinkmacsystemfont, 'Segoe UI', 'SoGSans', 'Apple SD Gothic Neo',
     'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR', system-ui, sans-serif;
   --font-display:
-    'Instrument Serif', 'SoGSans', Baskerville, Georgia, 'Times New Roman', 'AppleMyungjo', serif;
+    'Instrument Serif', 'SoGSans', baskerville, georgia, 'Times New Roman', 'AppleMyungjo', serif;
   --font-mono:
-    'IBM Plex Mono', ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, Consolas, 'D2Coding',
+    'IBM Plex Mono', ui-monospace, 'SF Mono', 'SFMono-Regular', menlo, consolas, 'D2Coding',
     monospace;
-
   --radius: 2px;
   --sidebar: 15rem;
   --gutter: clamp(1rem, 3vw, 2.5rem);
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+
+  /* 차트 계열 색(검증: 대비 3:1 이상, 색각 이상 ΔE 13.5) */
+  --series-receipt: #2b7bb9;
+  --series-shipment: #b8456a;
 }
 
 *,
@@ -59,7 +64,7 @@
 }
 
 html {
-  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   scrollbar-gutter: stable;
 }
 
@@ -353,7 +358,7 @@ textarea {
 
 .table th,
 .table td {
-  padding: 0.75rem 0.75rem;
+  padding: 0.75rem;
   border-bottom: 1px solid var(--line);
   text-align: start;
   vertical-align: middle;
@@ -370,7 +375,7 @@ textarea {
 }
 
 .table tbody tr:hover {
-  background: rgb(255 255 255 / 0.55);
+  background: rgb(255 255 255 / 55%);
 }
 
 .table .num {
@@ -422,7 +427,7 @@ tr.selected > * {
   align-items: center;
   gap: 0.375rem;
   padding: 0.125rem 0.5rem;
-  border: 1px solid currentColor;
+  border: 1px solid currentcolor;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -434,7 +439,7 @@ tr.selected > * {
   width: 0.4rem;
   height: 0.4rem;
   border-radius: 50%;
-  background: currentColor;
+  background: currentcolor;
 }
 
 .badge--ok {
@@ -516,10 +521,4 @@ tr.selected > * {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* ---------- 차트 계열 색(검증: 대비 3:1 이상, 색각 이상 ΔE 13.5) ---------- */
-:root {
-  --series-receipt: #2b7bb9;
-  --series-shipment: #b8456a;
 }

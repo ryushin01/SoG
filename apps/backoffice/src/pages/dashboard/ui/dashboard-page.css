@@ -114,12 +114,12 @@
   text-decoration: none;
 }
 
-.task__link:hover .task__title {
-  text-decoration: underline;
-}
-
 .task__title {
   font-weight: 600;
+}
+
+.task__link:hover .task__title {
+  text-decoration: underline;
 }
 
 .task__meta {
@@ -133,7 +133,7 @@
   justify-self: start;
 }
 
-@media (max-width: 60rem) {
+@media (width <= 60rem) {
   .grid {
     grid-template-columns: 1fr;
   }
