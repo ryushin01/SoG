@@ -6,6 +6,11 @@ version: 2
 updates:
   - package-ecosystem: npm # pnpm(pnpm-lock.yaml)도 npm 생태계로 처리
     directory: /
+    labels:
+      - dependencies
+    commit-message:
+      prefix: 'build(deps)'
+      prefix-development: 'build(deps-dev)'
     schedule:
       interval: weekly
       day: monday
