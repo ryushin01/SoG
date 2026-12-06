@@ -28,7 +28,7 @@ async function snap(page: Page, name: string, story = false): Promise<void> {
   if (!story)
     await page.waitForFunction(() =>
       [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].some(
-        (link) => link.href.endsWith('sog-sans-rest.css') && link.media === 'all',
+        (link) => link.href.endsWith('-rest.css') && link.media === 'all',
       ),
     );
   await page.waitForLoadState('networkidle');

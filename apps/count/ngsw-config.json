@@ -13,7 +13,8 @@
           "/*.css",
           "/*.js",
           "/media/ibm-plex-mono-*.woff2",
-          "/media/sog-sans-*-ui-*.woff2"
+          "/media/do-hyeon-*-ui-*.woff2",
+          "/media/rethink-sans-*.woff2"
         ]
       }
     },

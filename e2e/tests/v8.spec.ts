@@ -7,9 +7,9 @@ test('외부 글꼴 서버 등 다른 출처에 연결하지 않는다', async (
   await page.goto('/login');
   await expect(page.getByRole('heading', { level: 1, name: '백오피스 로그인' })).toBeVisible();
   await page.waitForLoadState('networkidle');
-  // 영문 제목(Instrument Serif)도 앱과 함께 내보낸 파일을 씁니다(불러와도 다른 출처로 가지 않음).
+  // 영문·숫자(Newsreader)도 앱과 함께 내보낸 파일을 씁니다(불러와도 다른 출처로 가지 않음).
   const loaded = await page.evaluate(
-    async () => (await document.fonts.load('400 32px "Instrument Serif"', 'SoG')).length,
+    async () => (await document.fonts.load('400 32px "Newsreader Variable"', 'SoG')).length,
   );
   expect(loaded).toBeGreaterThan(0);
   expect([...origins].filter((origin) => origin !== new URL(baseURL!).origin)).toEqual([]);
