@@ -1,5 +1,13 @@
 # 버전 기록
 
+## 1.6.6 - 2026-12-06
+
+화면별 폰트를 적용했습니다. 모두 앱과 함께 내보내 외부 글꼴 서버에 연결하지 않고, 오프라인에서도 같은 모양입니다.
+
+- 백오피스: 영문·숫자 Newsreader(`@fontsource-variable/newsreader`, Instrument Serif 대체), 한글은 수트 그대로. Instrument Serif는 파비콘·앱 아이콘 SVG 글자에만 남음(의존성 제거)
+- 실사 앱: 한글 Do Hyeon(도현, OFL, 화면 글자 파일 + 글자 묶음 조각을 `pnpm fonts`로 만듦), 영문·숫자 Rethink Sans(`@fontsource-variable/rethink-sans`, 서비스 워커 미리 받기). 수트 파일은 앱에서 지움
+- 시각 회귀 대기 조건이 `-rest.css`로 일반화됨
+
 ## 1.6.5 - 2026-12-06
 
 - 보안: 오버라이드로 minimatch 11.0.10(공유 패턴 캐시의 프로토타입 키 우회, 2026-12-05 경고)으로 올림(개발 도구 경로)

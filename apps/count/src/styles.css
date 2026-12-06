@@ -1,16 +1,19 @@
 /*
  * SoG 현장 실사 앱 디자인 토큰.
  * 미색 바탕, 검은 글자, 고정폭 대문자 캡션, 하늘색으로 채워지는 윤곽선 버튼.
- * 장갑을 낀 손으로도 누르기 쉽게 조작 요소는 최소 48px입니다. 본문 한글은 수트(화면 글자만 담은 작은 파일)이고,
- * 오프라인 실사를 위해 이 파일과 코드·수량용 IBM Plex Mono를 서비스 워커가 미리 받아 둡니다. 영문 본문은 운영체제 글꼴입니다.
+ * 장갑을 낀 손으로도 누르기 쉽게 조작 요소는 최소 48px입니다. 한글은 Do Hyeon(화면 글자만 담은 작은 파일), 영문·숫자는 Rethink Sans이고,
+ * 오프라인 실사를 위해 이 파일과 코드·수량용 IBM Plex Mono를 서비스 워커가 미리 받아 둡니다. 
  */
 
 /* 품목 코드·로케이션·수량은 0과 O, 1과 l이 또렷한 IBM Plex Mono(라틴 글자만, 작은 파일). 한글은 운영체제 글꼴로 이어집니다. */
 @import url('@fontsource/ibm-plex-mono/latin-400.css');
 @import url('@fontsource/ibm-plex-mono/latin-500.css');
 
-/* 한글: 수트(SUIT) 중 화면에 쓰는 글자만 담은 파일. OFL 예약 이름 때문에 줄인 파일 이름은 SoGSans(pnpm fonts로 만듦) */
-@import url('./fonts/sog-sans.css');
+/* 영문·숫자: Rethink Sans(가변 굵기, 앱과 함께 내보냄). 서비스 워커가 미리 받아 오프라인에서도 같은 모양 */
+@import url('@fontsource-variable/rethink-sans/wght.css');
+
+/* 한글: Do Hyeon(도현) 중 화면에 쓰는 글자만 담은 파일(pnpm fonts로 만듦) */
+@import url('./fonts/do-hyeon.css');
 
 :root {
   color-scheme: light;
@@ -31,10 +34,11 @@
   --line-strong: rgb(0 0 0 / 45%);
   --focus: #0b57d0;
 
-  /* 대체 글꼴: 업무 화면이라 운영체제 UI 글꼴과 한글 고딕을 그대로 쓰고, 안드로이드 이름(Noto Sans CJK KR)까지 잇습니다. */
+  /* 영문·숫자는 Rethink Sans, 한글은 Do Hyeon. 그 뒤는 대체 글꼴(운영체제 UI 글꼴, 안드로이드 이름 Noto Sans CJK KR까지)입니다. */
   --font-sans:
-    -apple-system, blinkmacsystemfont, 'Segoe UI', 'SoGSans', 'Apple SD Gothic Neo',
-    'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR', system-ui, sans-serif;
+    'Rethink Sans Variable', 'Do Hyeon', -apple-system, blinkmacsystemfont, 'Segoe UI',
+    'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR', system-ui,
+    sans-serif;
   --font-mono:
     'IBM Plex Mono', ui-monospace, 'SF Mono', 'SFMono-Regular', menlo, consolas, 'D2Coding',
     monospace;
@@ -60,6 +64,9 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
+
+  /* Do Hyeon은 굵기가 400 하나뿐이고 이미 굵어서 가짜 굵게를 쓰지 않습니다. */
+  font-synthesis-weight: none;
   font-size: 1rem;
   line-height: 1.5;
   letter-spacing: -0.01em;
