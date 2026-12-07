@@ -1,12 +1,23 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
 import { filter } from 'rxjs';
 import { OperatorSession } from '@/entities/operator';
 import { SyncStatus } from '@/features/sync-outbox';
-import { WmsHost } from '@/shared/api';
+import { focusPageTitleOnNavigation, WmsHost } from '@/shared/api';
 import { UnsavedWork } from '@/shared/lib';
+
+type Section = 'tasks' | 'picks' | 'settings' | null;
+
+/** 주소로 아래쪽 탭의 구역을 정합니다. 작업 목록·작업·품목 화면은 모두 실사 작업 탭, 시작 화면은 탭 없음입니다. */
+function sectionOf(url: string): Section {
+  if (url.startsWith('/settings')) return 'settings';
+  if (url.startsWith('/picks')) return 'picks';
+  if (url.startsWith('/start')) return null;
+  return 'tasks';
+}
 
 /** 현장 앱 틀: 본문 바로가기, 위쪽 상태 막대, 엄지로 닿는 아래쪽 탭 */
 @Component({
@@ -177,45 +188,25 @@ export class AppFrame {
   protected readonly host = inject(WmsHost);
   private readonly document = inject(DOCUMENT);
   /** 아래쪽 탭의 현재 구역. 작업 목록·작업·품목 화면은 모두 실사 작업 탭입니다. */
-  protected readonly section = signal<'tasks' | 'picks' | 'settings' | null>(null);
+  protected readonly section = signal<Section>(null);
   /** 서비스 워커가 새 버전을 받아 두었는지 */
   protected readonly updateReady = signal(false);
   private readonly updates = inject(SwUpdate);
   protected readonly unsaved = inject(UnsavedWork);
 
   constructor() {
-    let first = true;
-    const subscription = inject(Router)
-      .events.pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe((event) => {
-        const url = event.urlAfterRedirects;
-        this.section.set(
-          url.startsWith('/settings')
-            ? 'settings'
-            : url.startsWith('/picks')
-              ? 'picks'
-              : url.startsWith('/start')
-                ? null
-                : 'tasks',
-        );
-        if (first) {
-          first = false;
-          return;
-        }
-        // 화면이 바뀌면 새 화면의 제목으로 초점을 옮깁니다.
-        setTimeout(() =>
-          this.document.getElementById('page-title')?.focus({ preventScroll: false }),
-        );
-      });
-    const updates = this.updates.isEnabled
-      ? this.updates.versionUpdates
-          .pipe(filter((event) => event.type === 'VERSION_READY'))
-          .subscribe(() => this.updateReady.set(true))
-      : null;
-    inject(DestroyRef).onDestroy(() => {
-      subscription.unsubscribe();
-      updates?.unsubscribe();
+    // 화면이 바뀌면 아래쪽 탭의 현재 구역을 고치고, 새 화면의 제목으로 초점을 옮깁니다.
+    focusPageTitleOnNavigation({
+      scroll: true,
+      onNavigate: (url) => this.section.set(sectionOf(url)),
     });
+    if (this.updates.isEnabled)
+      this.updates.versionUpdates
+        .pipe(
+          filter((event) => event.type === 'VERSION_READY'),
+          takeUntilDestroyed(),
+        )
+        .subscribe(() => this.updateReady.set(true));
   }
 
   protected skip(event: Event): void {

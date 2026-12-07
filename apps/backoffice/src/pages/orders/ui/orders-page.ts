@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
+  entriesOf,
   ORDER_STATUS_LABEL,
   type OrderStatus,
   type OrderSummary,
@@ -37,10 +38,7 @@ export class OrdersPage {
   private readonly router = inject(Router);
   protected readonly filters: { value: Filter; label: string }[] = [
     { value: 'open', label: '진행 중' },
-    ...(Object.entries(ORDER_STATUS_LABEL) as [OrderStatus, string][]).map(([value, label]) => ({
-      value,
-      label,
-    })),
+    ...entriesOf(ORDER_STATUS_LABEL).map(([value, label]) => ({ value, label })),
     { value: 'all', label: '전체' },
   ];
   protected readonly filter = signal<Filter>('open');

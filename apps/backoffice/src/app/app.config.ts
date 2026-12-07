@@ -1,15 +1,13 @@
 import { type ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import {
   provideRouter,
-  TitleStrategy,
   withComponentInputBinding,
   withInMemoryScrolling,
   withNavigationErrorHandler,
 } from '@angular/router';
 import { provideMonitoring } from '@sog/monitoring';
-import { provideWmsClient, reloadOnStaleChunk } from '@/shared/api';
+import { providePageTitles, provideWmsClient, reloadOnStaleChunk } from '@/shared/api';
 import { routes } from './app.routes';
-import { PageTitleStrategy } from './title-strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -26,7 +24,7 @@ export const appConfig: ApplicationConfig = {
       // 배포 뒤 열어 둔 탭이 사라진 화면 조각을 못 받으면 그 주소를 새로 엽니다.
       withNavigationErrorHandler(reloadOnStaleChunk),
     ),
-    { provide: TitleStrategy, useClass: PageTitleStrategy },
+    providePageTitles('SoG 백오피스'),
     provideWmsClient({ latency: [120, 380] }, '백오피스', 'session'),
   ],
 };

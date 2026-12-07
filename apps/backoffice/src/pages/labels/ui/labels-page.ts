@@ -144,10 +144,6 @@ export class LabelsPage {
     input.value = String(this.copiesChoice());
   }
 
-  protected value(event: Event): string {
-    return (event.target as HTMLSelectElement).value;
-  }
-
   protected print(): void {
     window.print();
   }

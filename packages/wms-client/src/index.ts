@@ -8,9 +8,16 @@ import { PRESENCE_APP } from './presence';
 
 export { AUTH_STORAGE, AuthSession, seedTestSession } from './auth';
 export { isChunkLoadError, reloadOnStaleChunk } from './deploy';
+export { attachRestFonts } from './fonts';
 export { WMS_SERVER_OPTIONS, WmsHost, type WmsMode } from './host';
 export { idempotencyKey, ifMatch, isVersionConflict, SubmitLock, toApiError } from './http';
 export { wmsInterceptor } from './interceptor';
+export {
+  APP_TITLE,
+  focusPageTitleOnNavigation,
+  PageTitleStrategy,
+  providePageTitles,
+} from './navigation';
 export { NetworkState } from './network';
 export { type Peer, Presence, PRESENCE_APP, type PresenceState } from './presence';
 export { readStored } from './stored';

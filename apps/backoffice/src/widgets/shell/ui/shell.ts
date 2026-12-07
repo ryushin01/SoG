@@ -1,8 +1,7 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { filter } from 'rxjs';
-import { AuthSession, WmsHost } from '@/shared/api';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthSession, focusPageTitleOnNavigation, WmsHost } from '@/shared/api';
 import { ToastOutlet } from '@/shared/ui';
 import { RemoteChangeNotifier } from '@/features/notify-changes';
 import { ResetDemoButton } from '@/features/reset-demo';
@@ -42,21 +41,8 @@ export class Shell {
 
   constructor() {
     void this.host.ready();
-    let first = true;
-    const subscription = inject(Router)
-      .events.pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe(() => {
-        this.menuOpen.set(false);
-        // 처음 열 때를 빼고, 화면이 바뀌면 새 화면의 제목으로 초점을 옮겨 스크린 리더가 바뀐 화면을 읽게 합니다.
-        if (first) {
-          first = false;
-          return;
-        }
-        setTimeout(() =>
-          this.document.getElementById('page-title')?.focus({ preventScroll: true }),
-        );
-      });
-    inject(DestroyRef).onDestroy(() => subscription.unsubscribe());
+    // 화면이 바뀌면 메뉴를 닫고 새 화면의 제목으로 초점을 옮깁니다.
+    focusPageTitleOnNavigation({ onNavigate: () => this.menuOpen.set(false) });
   }
 
   protected skipToMain(event: Event): void {

@@ -5,16 +5,14 @@ import {
 } from '@angular/core';
 import {
   provideRouter,
-  TitleStrategy,
   withComponentInputBinding,
   withInMemoryScrolling,
   withNavigationErrorHandler,
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideMonitoring } from '@sog/monitoring';
-import { provideWmsClient, reloadOnStaleChunk } from '@/shared/api';
+import { providePageTitles, provideWmsClient, reloadOnStaleChunk } from '@/shared/api';
 import { routes } from './app.routes';
-import { PageTitleStrategy } from './title-strategy';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -31,7 +29,7 @@ export const appConfig: ApplicationConfig = {
       // 배포 뒤 열어 둔 탭이 사라진 화면 조각을 못 받으면 그 주소를 새로 엽니다.
       withNavigationErrorHandler(reloadOnStaleChunk),
     ),
-    { provide: TitleStrategy, useClass: PageTitleStrategy },
+    providePageTitles('SoG 재고 실사'),
     provideWmsClient({ latency: [150, 450] }, '현장 앱', 'local'),
     // 앱 파일을 기기에 두어 창고 안 음영 지역에서도 화면이 열리게 합니다.
     provideServiceWorker('ngsw-worker.js', {

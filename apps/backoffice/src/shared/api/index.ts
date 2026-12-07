@@ -1,9 +1,12 @@
 export {
+  attachRestFonts,
   AuthSession,
+  focusPageTitleOnNavigation,
   idempotencyKey,
   ifMatch,
   isVersionConflict,
   Presence,
+  providePageTitles,
   provideWmsClient,
   reloadOnStaleChunk,
   seedTestSession,

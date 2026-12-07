@@ -1,5 +1,14 @@
 # 버전 기록
 
+## 1.7.0 - 2026-12-08
+
+두 앱에 복사돼 있던 코드를 공유 패키지로 모으고 최신 문법으로 정리했습니다. 화면 동작과 디자인은 그대로입니다.
+
+- 공통화: 폰트 미리 받기(`rest-fonts`)와 제목 전략(`title-strategy`)을 `@sog/wms-client`로 옮기고, 화면 전환 시 제목으로 초점 이동(`focusPageTitleOnNavigation`)·`providePageTitles`를 `navigation.ts`에 둠
+- 최신 문법: `Router.events` 구독 정리를 `takeUntilDestroyed`로 교체. 화면 전환 효과(View Transitions)는 화면 동작을 바꾸고 E2E에서 페이지 이동을 끊어 넣지 않음
+- 타입: `as` 단언·`$any` 약 14곳 제거(`@sog/domain`에 `isKeyOf`·`entriesOf`·`keyOrEmpty` 추가). 쿼리로 들어온 엉뚱한 값은 "전체"로 처리
+- 테스트: 실사 앱 `app-frame`·`format`·`operator-session`, 도메인 `records` 테스트 추가
+
 ## 1.6.6 - 2026-12-06
 
 화면별 폰트를 적용했습니다. 모두 앱과 함께 내보내 외부 글꼴 서버에 연결하지 않고, 오프라인에서도 같은 모양입니다.

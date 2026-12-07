@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from
 import { Router, RouterLink } from '@angular/router';
 import {
   COUNT_STATUS_LABEL,
+  entriesOf,
   type CountTask,
   type CountTaskStatus,
   type CountTaskSummary,
@@ -36,9 +37,7 @@ export class CountsPage {
   private readonly router = inject(Router);
   protected readonly filters: { value: Filter; label: string }[] = [
     { value: 'all', label: '전체' },
-    ...(Object.entries(COUNT_STATUS_LABEL) as [CountTaskStatus, string][]).map(
-      ([value, label]) => ({ value, label }),
-    ),
+    ...entriesOf(COUNT_STATUS_LABEL).map(([value, label]) => ({ value, label })),
   ];
   protected readonly filter = signal<Filter>('all');
   protected readonly createOpen = signal(false);

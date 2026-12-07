@@ -9,7 +9,7 @@
   <h2 class="visually-hidden">활동 기록 거르기</h2>
   <div class="field">
     <label class="field__label" for="act-kind">종류</label>
-    <select id="act-kind" class="select" (change)="kindFilter.set(value($event))">
+    <select #kindSelect id="act-kind" class="select" (change)="kindFilter.set(kindSelect.value)">
       <option value="" [selected]="!kindFilter()">전체</option>
       @for (group of groups; track group.value) {
         <option [value]="group.value" [selected]="kindFilter() === group.value">
@@ -20,7 +20,7 @@
   </div>
   <div class="field">
     <label class="field__label" for="act-by">사람</label>
-    <select id="act-by" class="select" (change)="byFilter.set(value($event))">
+    <select #bySelect id="act-by" class="select" (change)="byFilter.set(bySelect.value)">
       <option value="" [selected]="!byFilter()">전체</option>
       @for (user of session.users(); track user.id) {
         <option [value]="user.id" [selected]="byFilter() === user.id">

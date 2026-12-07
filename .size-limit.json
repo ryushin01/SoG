@@ -3,13 +3,13 @@
     "name": "백오피스 첫 화면 main(데모 서버·폼 제외, 저장값 확인 zod 포함)",
     "path": "apps/backoffice/dist/browser/main-*.js",
     "gzip": true,
-    "limit": "63 kB"
+    "limit": "64 kB"
   },
   {
     "name": "백오피스 전체 JS(tRPC 클라이언트 조각 포함)",
     "path": "apps/backoffice/dist/browser/*.js",
     "gzip": true,
-    "limit": "290 kB"
+    "limit": "291 kB"
   },
   {
     "name": "백오피스 CSS",

@@ -30,12 +30,18 @@
       placeholder="품목명, 코드, 바코드"
       autocomplete="off"
       [value]="qFilter()"
-      (input)="qFilter.set(value($event))"
+      #search
+      (input)="qFilter.set(search.value)"
     />
   </div>
   <div class="field">
     <label class="field__label" for="inv-category">분류</label>
-    <select id="inv-category" class="select" (change)="categoryFilter.set($any(value($event)))">
+    <select
+      #categorySelect
+      id="inv-category"
+      class="select"
+      (change)="setCategory(categorySelect.value)"
+    >
       <option value="" [selected]="!categoryFilter()">전체</option>
       @for (entry of categories; track entry[0]) {
         <option [value]="entry[0]" [selected]="categoryFilter() === entry[0]">
@@ -46,7 +52,7 @@
   </div>
   <div class="field">
     <label class="field__label" for="inv-status">상태</label>
-    <select id="inv-status" class="select" (change)="statusFilter.set($any(value($event)))">
+    <select #statusSelect id="inv-status" class="select" (change)="setStatus(statusSelect.value)">
       <option value="" [selected]="!statusFilter()">전체</option>
       @for (entry of statuses; track entry[0]) {
         <option [value]="entry[0]" [selected]="statusFilter() === entry[0]">{{ entry[1] }}</option>
@@ -55,7 +61,7 @@
   </div>
   <div class="field">
     <label class="field__label" for="inv-zone">구역</label>
-    <select id="inv-zone" class="select" (change)="zoneFilter.set($any(value($event)))">
+    <select #zoneSelect id="inv-zone" class="select" (change)="setZone(zoneSelect.value)">
       <option value="" [selected]="!zoneFilter()">전체</option>
       @for (z of directory.zones(); track z.code) {
         <option [value]="z.code" [selected]="zoneFilter() === z.code">{{ z.name }}</option>
