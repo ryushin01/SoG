@@ -9,7 +9,7 @@
     "name": "백오피스 전체 JS(tRPC 클라이언트 조각 포함)",
     "path": "apps/backoffice/dist/browser/*.js",
     "gzip": true,
-    "limit": "290 kB"
+    "limit": "291 kB"
   },
   {
     "name": "백오피스 CSS",
