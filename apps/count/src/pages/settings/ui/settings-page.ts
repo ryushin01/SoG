@@ -19,10 +19,6 @@ export class SettingsPage {
   protected readonly session = inject(OperatorSession);
   private readonly router = inject(Router);
 
-  protected toggleOffline(event: Event): void {
-    this.network.simulatedOffline.set((event.target as HTMLInputElement).checked);
-  }
-
   protected switchOperator(): void {
     this.session.signOut();
     void this.router.navigateByUrl('/start');

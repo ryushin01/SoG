@@ -13,6 +13,9 @@ function tomorrow(): string {
 }
 
 /** 실사 작업 만들기. 구역의 재고를 지금 수량으로 찍어 두고 작업자에게 배정합니다. */
+/** 새 실사를 만들 때 먼저 골라 두는 구역 */
+const FIRST_ZONE: ZoneCode = 'A';
+
 @Component({
   selector: 'sog-create-count-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -108,7 +111,7 @@ export class CreateCountForm {
 
   protected readonly model = signal({
     title: '순환 실사',
-    zone: 'A' as ZoneCode,
+    zone: FIRST_ZONE,
     assigneeId: '',
     dueAt: tomorrow(),
     blind: true,

@@ -162,8 +162,7 @@ export class WarehouseMapPage {
     });
   }
 
-  protected findSku(event: Event): void {
-    const id = (event.target as HTMLSelectElement).value;
+  protected findSku(id: string): void {
     this.skuId.set(id);
     void this.router.navigate([], {
       queryParams: { sku: id || null },

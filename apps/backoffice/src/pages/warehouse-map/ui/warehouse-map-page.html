@@ -9,7 +9,7 @@
   <h2 class="visually-hidden">도면에서 품목 찾기</h2>
   <div class="field finder__field">
     <label class="field__label" for="map-sku">품목 찾기</label>
-    <select id="map-sku" class="select" (change)="findSku($event)">
+    <select #skuSelect id="map-sku" class="select" (change)="findSku(skuSelect.value)">
       <option value="" [selected]="!skuId()">고르지 않음</option>
       @for (option of skuOptions.hasValue() ? skuOptions.value().items : []; track option.id) {
         <option [value]="option.id" [selected]="skuId() === option.id">

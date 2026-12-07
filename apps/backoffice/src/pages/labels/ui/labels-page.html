@@ -30,7 +30,7 @@
   <h2 id="label-settings" class="visually-hidden">라벨 설정</h2>
   <div class="field settings__layout">
     <label class="field__label" for="label-layout">라벨 크기</label>
-    <select id="label-layout" class="select" (change)="setLayout(value($event))">
+    <select #layoutSelect id="label-layout" class="select" (change)="setLayout(layoutSelect.value)">
       @for (layout of layouts; track layout.value) {
         <option [value]="layout.value" [selected]="layout.value === layoutChoice()">
           {{ layout.label }}

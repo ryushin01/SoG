@@ -1,10 +1,13 @@
 export {
+  attachRestFonts,
   AuthSession,
+  focusPageTitleOnNavigation,
   idempotencyKey,
   ifMatch,
   isVersionConflict,
   NetworkState,
   Presence,
+  providePageTitles,
   provideWmsClient,
   readStored,
   reloadOnStaleChunk,

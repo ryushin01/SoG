@@ -211,10 +211,6 @@ export class ActivityPage {
     });
   }
 
-  protected value(event: Event): string {
-    return (event.target as HTMLSelectElement).value;
-  }
-
   protected nameOfUser(id: string): string {
     return this.nameOf(id);
   }

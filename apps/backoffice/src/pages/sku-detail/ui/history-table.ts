@@ -101,6 +101,13 @@ const LABELS: Record<string, string> = {
  * 품목 정보 기록은 그때의 값을 수정 폼에 불러올 수 있습니다. 다른 탭의 변경으로 이력을 다시 받으면
  * 표가 바로 바뀌고 정렬·거르기·페이지는 그대로입니다.
  */
+/** 실사 품목 상태를 사람이 읽는 말로 */
+const LINE_STATUS_LABEL: Record<string, string> = {
+  pending: '미실사',
+  counted: '완료',
+  recount: '재실사 요청',
+};
+
 @Component({
   selector: 'sog-history-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -371,12 +378,7 @@ export class HistoryTable {
     if (value === null || value === '') return '(비어 있음)';
     if (change.field === 'unitCost' && typeof value === 'number') return `${formatNumber(value)}원`;
     if (typeof value === 'number') return formatNumber(value);
-    if (change.field === 'status')
-      return (
-        ({ pending: '미실사', counted: '완료', recount: '재실사 요청' } as Record<string, string>)[
-          value
-        ] ?? value
-      );
+    if (change.field === 'status') return LINE_STATUS_LABEL[value] ?? value;
     return value.length > 40 ? `${value.slice(0, 40)}…` : value;
   }
 

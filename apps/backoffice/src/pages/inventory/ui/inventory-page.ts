@@ -27,13 +27,14 @@ import {
 } from '@tanstack/angular-table';
 import {
   CATEGORY_LABEL,
+  entriesOf,
+  keyOrEmpty,
   type Page,
   type SkuCategory,
   type SkuSort,
   type SkuSummary,
   STOCK_STATUS_LABEL,
-  type StockStatus,
-  type ZoneCode,
+  ZONE_LABEL,
 } from '@sog/domain';
 import { firstValueFrom } from 'rxjs';
 import { SubmitLock, toApiError, WmsHost } from '@/shared/api';
@@ -122,15 +123,18 @@ export class InventoryPage {
   private readonly toaster = inject(Toaster);
   protected readonly exportLock = new SubmitLock();
   protected readonly directory = inject(LocationDirectory);
-  protected readonly categories = Object.entries(CATEGORY_LABEL) as [SkuCategory, string][];
-  protected readonly statuses = Object.entries(STOCK_STATUS_LABEL) as [StockStatus, string][];
+  protected readonly categories = entriesOf(CATEGORY_LABEL);
+  protected readonly statuses = entriesOf(STOCK_STATUS_LABEL);
 
   protected readonly qFilter = linkedSignal(() => this.q() ?? '');
-  protected readonly statusFilter = linkedSignal(() => (this.status() ?? '') as StockStatus | '');
-  protected readonly categoryFilter = linkedSignal(
-    () => (this.category() ?? '') as SkuCategory | '',
+  // 주소의 쿼리는 아무 글자나 올 수 있으므로, 표에 있는 값만 받고 나머지는 전체('')로 봅니다.
+  protected readonly statusFilter = linkedSignal(() =>
+    keyOrEmpty(STOCK_STATUS_LABEL, this.status()),
   );
-  protected readonly zoneFilter = linkedSignal(() => (this.zone() ?? '') as ZoneCode | '');
+  protected readonly categoryFilter = linkedSignal(() =>
+    keyOrEmpty(CATEGORY_LABEL, this.category()),
+  );
+  protected readonly zoneFilter = linkedSignal(() => keyOrEmpty(ZONE_LABEL, this.zone()));
   protected readonly sort = signal<SkuSort>('code');
   protected readonly dir = signal<'asc' | 'desc'>('asc');
   protected readonly page = signal(1);
@@ -306,8 +310,16 @@ export class InventoryPage {
     this.table.getColumn(id)?.toggleVisibility();
   }
 
-  protected value(event: Event): string {
-    return (event.target as HTMLInputElement | HTMLSelectElement).value;
+  protected setCategory(value: string): void {
+    this.categoryFilter.set(keyOrEmpty(CATEGORY_LABEL, value));
+  }
+
+  protected setStatus(value: string): void {
+    this.statusFilter.set(keyOrEmpty(STOCK_STATUS_LABEL, value));
+  }
+
+  protected setZone(value: string): void {
+    this.zoneFilter.set(keyOrEmpty(ZONE_LABEL, value));
   }
 
   protected reset(): void {

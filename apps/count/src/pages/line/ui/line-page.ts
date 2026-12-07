@@ -117,8 +117,11 @@ export class LinePage {
 
   protected showView(index: number, gallery: HTMLElement): void {
     this.activeView.set(index);
-    const slide = gallery.children[index] as HTMLElement | undefined;
-    gallery.scrollTo({ left: slide?.offsetLeft ?? 0, behavior: 'smooth' });
+    const slide = gallery.children.item(index);
+    gallery.scrollTo({
+      left: slide instanceof HTMLElement ? slide.offsetLeft : 0,
+      behavior: 'smooth',
+    });
   }
 
   protected onScroll(gallery: HTMLElement): void {

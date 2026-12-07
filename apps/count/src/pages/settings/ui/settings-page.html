@@ -14,10 +14,11 @@
     </p>
     <label class="switch">
       <input
+        #offline
         type="checkbox"
         role="switch"
         [checked]="network.simulatedOffline()"
-        (change)="toggleOffline($event)"
+        (change)="network.simulatedOffline.set(offline.checked)"
         aria-describedby="offline-hint"
       />
       <span>오프라인 모의</span>

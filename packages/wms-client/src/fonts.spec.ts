@@ -1,4 +1,5 @@
-import { attachRestFonts } from './rest-fonts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { attachRestFonts } from './fonts';
 
 const restLink = () =>
   document.head.querySelector<HTMLLinkElement>('link[rel="stylesheet"][href$="/fonts/rest.css"]');
