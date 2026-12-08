@@ -18,8 +18,9 @@
       <div class="kpi">
         <dt>보유 수량</dt>
         <dd>
-          <span class="display kpi__value">{{ k.totalUnits | num }}</span
-          ><span class="kpi__unit">개</span><span class="kpi__sub">{{ k.skuCount }}종 품목</span>
+          <span class="display kpi__value">{{ k.totalUnits | num }}</span><span class="kpi__unit"
+            >개</span
+          ><span class="kpi__sub">{{ k.skuCount }}종 품목</span>
         </dd>
       </div>
       <div class="kpi">
@@ -35,8 +36,7 @@
       <div class="kpi">
         <dt>진행 중 실사</dt>
         <dd>
-          <span class="display kpi__value">{{ k.openCounts }}</span
-          ><span class="kpi__unit">건</span
+          <span class="display kpi__value">{{ k.openCounts }}</span><span class="kpi__unit">건</span
           ><span class="kpi__sub">검토 대기 {{ k.pendingReview }}건</span>
         </dd>
       </div>
@@ -44,8 +44,9 @@
         <dt>출고 지시</dt>
         <dd>
           <a class="kpi__link" routerLink="/orders">
-            <span class="display kpi__value">{{ k.pendingOrders }}</span
-            ><span class="kpi__unit">건</span>
+            <span class="display kpi__value">{{ k.pendingOrders }}</span><span class="kpi__unit"
+              >건</span
+            >
             <span class="kpi__sub">피킹·출고 대기</span>
           </a>
         </dd>
@@ -53,8 +54,9 @@
       <div class="kpi">
         <dt>재고 정확도</dt>
         <dd>
-          <span class="display kpi__value">{{ k.accuracy ?? '—' }}</span
-          ><span class="kpi__unit">%</span><span class="kpi__sub">최근 승인한 실사 기준</span>
+          <span class="display kpi__value">{{ k.accuracy ?? '—' }}</span><span class="kpi__unit"
+            >%</span
+          ><span class="kpi__sub">최근 승인한 실사 기준</span>
         </dd>
       </div>
     </dl>

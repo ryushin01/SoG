@@ -56,8 +56,7 @@ import { Session } from '@/entities/user';
       @if (conflictBy(); as by) {
         <div class="conflict" role="alert">
           <p>
-            <strong>{{ by }}</strong
-            >님이 그사이 이 재고를 바꿔 장부 수량이
+            <strong>{{ by }}</strong>님이 그사이 이 재고를 바꿔 장부 수량이
             <strong>{{ base().onHand }}{{ sku().unit }}</strong
             >이 되었습니다. 입력한 수량이 맞는지 확인한 뒤 다시 저장해 주세요.
           </p>
