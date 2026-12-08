@@ -15,8 +15,7 @@ import { OperatorSession } from '@/entities/operator';
           @for (peer of people(); track peer.tabId) {
             <li [class.same]="peer.same">
               <span class="dot" aria-hidden="true"></span>
-              <strong>{{ peer.name }}</strong
-              >님이
+              <strong>{{ peer.name }}</strong>님이
               {{
                 peer.same
                   ? '이 품목을 보고 있습니다'

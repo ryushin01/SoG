@@ -56,8 +56,7 @@ import { FieldErrors } from '@/shared/ui';
           aria-describedby="login-password-hint login-password-error"
         />
         <p id="login-password-hint" class="field__hint">
-          데모 계정의 비밀번호는 모두 <strong class="mono">{{ demoPassword }}</strong
-          >입니다.
+          데모 계정의 비밀번호는 모두 <strong class="mono">{{ demoPassword }}</strong>입니다.
         </p>
         <sog-field-errors [state]="form.password()" id="login-password-error" />
       </div>

@@ -7,8 +7,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   template: `
     <header class="head">
       <p class="eyebrow">
-        <span>{{ index() }}</span
-        ><span>{{ label() }}</span>
+        <span>{{ index() }}</span><span>{{ label() }}</span>
       </p>
       <div class="head__row">
         <div class="head__text">

@@ -4,8 +4,8 @@
   @if (incoming(); as latest) {
     <div class="notice" role="status">
       <p>
-        <strong>{{ session.nameOf(latest.updatedBy) }}</strong
-        >님이 이 품목을 방금 수정했습니다. 저장하면 충돌이 날 수 있습니다.
+        <strong>{{ session.nameOf(latest.updatedBy) }}</strong>님이 이 품목을 방금 수정했습니다.
+        저장하면 충돌이 날 수 있습니다.
       </p>
       <button type="button" class="btn btn--small" (click)="load(latest)">
         최신 내용 불러오기
