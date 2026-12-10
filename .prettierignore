@@ -22,3 +22,6 @@ apps/*/public/fonts/
 # 생성 스크립트가 만드는 데모 시드(문서 한 건을 한 줄로 둠)
 packages/wms-server/seed/
 apps/*/public/demo-seed.json
+# 로컬 도구가 만드는 파일(저장소에 올리지 않음)
+.impeccable
+.playwright-mcp
