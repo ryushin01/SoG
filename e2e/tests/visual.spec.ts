@@ -7,7 +7,7 @@ import { loginBackoffice, loginCount, resetDemo } from './helpers';
  *   다른 운영체제에서는 건너뜁니다(VISUAL=1이면 그 운영체제의 기준 이미지로 돌림).
  * - 데모 시드는 지금 시각을 기준으로 날짜를 만들므로 시작 시각을 고정하고(page.clock), 움직임은 끕니다.
  * - 화면을 일부러 바꿨으면 CI 실패 리포트의 실제 이미지를 확인한 뒤 `visual.spec.ts-snapshots/`의 파일을 그
- *   이미지로 바꿉니다(docs/development.md).
+ *   이미지로 바꿉니다(docs/DEVELOPMENT.md).
  */
 const FIXED_NOW = new Date('2026-11-20T10:00:00+09:00');
 

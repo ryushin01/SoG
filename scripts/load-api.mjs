@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Worker API 부하 측정. **로컬 `wrangler dev`에만** 씁니다(운영 주소는 막음: 무료 한도·운영 DB 보호).
- * 준비와 실행은 docs/development.md의 "Worker API 부하(로컬)"에 있습니다.
+ * 준비와 실행은 docs/DEVELOPMENT.md의 "Worker API 부하(로컬)"에 있습니다.
  *
  *   node scripts/load-api.mjs [--url=http://localhost:8787] [--seconds=20] [--concurrency=8]
  *

@@ -63,7 +63,7 @@ CSS 린트(Stylelint)와 운영 문서를 더했습니다. 화면·데이터·Wo
 - 접근성: Storybook a11y는 지금처럼 위반을 실패로(`a11y.test: 'error'`), 모든 화면·상태 axe는 1.6.1의 오프라인 E2E와 기존 E2E가 검사
 - Worker API 부하: `scripts/load-api.mjs`(로컬 `wrangler dev` 전용, localhost 밖 주소는 막음). PGlite 소켓 서버로 DB를 대신해 동시 1, 20초에 577건·오류 0·p95 114~218ms
 - 수정(#45): `@sog/wms-api`의 전체 커버리지가 PGlite 테스트 시간에 따라 두 값(문장 86.22·85.96%, 분기 87.3·86.8%)으로 나와 main CI가 실패함. 낮은 쪽을 하한으로(85·86%)
-- 문서: `docs/ci-deploy.md`(작업 구성·캐시·리포트), `docs/development.md`(check·커버리지·시각 회귀·부하), AGENTS.md
+- 문서: `docs/ci-deploy.md`(작업 구성·캐시·리포트), `docs/DEVELOPMENT.md`(check·커버리지·시각 회귀·부하), AGENTS.md
 
 ## 1.6.1 - 2026-11-27
 
@@ -74,7 +74,7 @@ CSS 린트(Stylelint)와 운영 문서를 더했습니다. 화면·데이터·Wo
 - 오프라인 E2E(`e2e/tests/offline.spec.ts`): 외부 요청을 막은 상태에서 백오피스 로그인과 모든 화면 11곳(품목 상세·바코드 라벨·실사 작업·출고 상세·없는 주소 포함), 새 출고 지시 대화상자·검색 결과 없음·안전 재고 알림, 실사 앱 작업자 선택과 모든 화면(바코드 스캔으로 품목 찾기, 피킹 목록·동선, 보낼함·설정, 없는 주소). 브라우저 연결을 끊은 보낼함 동기화, 서비스 워커가 맡은 뒤 연결 없이 다시 열기. DB 끊김 때 두 앱 모든 화면과 쓰던 중 끊김(실제 서버 모드). 모든 화면에서 axe·가로 넘침 검사
 - 접근성 수정(#43): 백오피스 표의 열 보기 확인란을 20 → 24px로 키움. 모바일에서 목록이 표 위에 겹치면 axe target-size 위반이 났음(E2E로 24×24px 이상 확인)
 - 테스트: `WmsHost.recheck`(서버 오류 뒤 DB 끊김이면 다시 열고 로그인 지움, 실시간 반영 실패, 오프라인·일시 오류는 유지, 잇따른 실패에도 한 번만 묻기)
-- 문서: `docs/backend.md`(쓰던 중 DB 끊김), `docs/development.md`(오프라인 E2E 범위)
+- 문서: `docs/backend.md`(쓰던 중 DB 끊김), `docs/DEVELOPMENT.md`(오프라인 E2E 범위)
 
 ## 1.6.0 - 2026-11-27
 
@@ -121,7 +121,7 @@ CSS 린트(Stylelint)와 운영 문서를 더했습니다. 화면·데이터·Wo
 - 안내: 백오피스·실사 앱 모두 화면 위에 "서버 DB에 연결되지 않아 데모 데이터로 보여 드립니다" 안내(`role="status"`, 처음부터 DOM에 있는 영역). DB를 붙이지 않은 배포(503, 본문 없음)는 안내하지 않음
 - 오프라인 E2E(`e2e/tests/offline.spec.ts`): localhost 밖 요청을 모두 막고 백오피스(운영 현황·재고·실사·출고·도면)와 실사 앱(작업 목록·작업)이 데이터와 함께 열리는지, axe 위반과 외부 요청이 없는지 확인. 상태 확인이 `DB_UNAVAILABLE`일 때 두 앱이 데모 데이터와 안내로 넘어가는지 확인
 - 테스트: Worker 상태 확인(운영·데모·DB 끊김), `WmsHost.fallback`
-- 문서: README·`docs/development.md`·`docs/backend.md`에 `.env` 없이 로컬·오프라인으로 도는 방법과 DB 끊김 대체
+- 문서: README·`docs/DEVELOPMENT.md`·`docs/backend.md`에 `.env` 없이 로컬·오프라인으로 도는 방법과 DB 끊김 대체
 
 ## 1.4.0 - 2026-11-20
 
