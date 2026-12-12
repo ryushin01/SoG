@@ -7,7 +7,7 @@
 - 화면 축: 백오피스(웹, `apps/backoffice`, 주소 `/`) · 창고 실사 앱(작업자용 PWA, `apps/count`, 주소 `/count/`)
 - 운영: 백오피스 https://sog.ryushin01.workers.dev/ · 실사 앱 https://sog.ryushin01.workers.dev/count/ · Storybook https://sog.ryushin01.workers.dev/storybook/backoffice/, `/storybook/count/`
 - 데모 계정 비밀번호는 모두 `sog-demo`(관리자는 백오피스, 작업자는 실사 앱). 데이터는 매일 03:00(KST) 처음 상태로 돌아갑니다.
-- 자세한 내용: `docs/development.md`, `docs/backend.md`, `docs/ci-deploy.md`, `docs/concurrency.md`, `docs/design.md`, `docs/ARCHITECTURE.md`, `docs/RUNBOOK.md`, `docs/adr/`, `SECURITY.md`, `ROADMAP.md`
+- 자세한 내용: `docs/DEVELOPMENT.md`, `docs/backend.md`, `docs/ci-deploy.md`, `docs/concurrency.md`, `docs/design.md`, `docs/ARCHITECTURE.md`, `docs/RUNBOOK.md`, `docs/adr/`, `SECURITY.md`, `ROADMAP.md`
 
 ## 2. 기술 스택과 구조
 
@@ -48,7 +48,7 @@ pnpm check e2e           # 배포 구조로 합쳐 데모 모드(데스크톱·�
 pnpm check perf          # 번들 예산(.size-limit.json), Lighthouse(성능 90·접근성 100, 결과는 .lighthouseci/에만)
 ```
 
-- 커버리지: 로직 계층(정산 규칙·재고 예약·낙관적 잠금·tRPC 라우터·시드 생성기)은 파일마다 80%, 전체는 1.6.2 값이 하한(`vitest.config.ts`, 앱은 `angular.json`). 시각 회귀 기준 이미지는 Linux CI 결과물(`e2e/tests/visual.spec.ts-snapshots/`)이고 로컬 Docker는 쓰지 않습니다. Worker API 부하는 로컬 `wrangler dev`에서만(`scripts/load-api.mjs`). 자세히: `docs/development.md`.
+- 커버리지: 로직 계층(정산 규칙·재고 예약·낙관적 잠금·tRPC 라우터·시드 생성기)은 파일마다 80%, 전체는 1.6.2 값이 하한(`vitest.config.ts`, 앱은 `angular.json`). 시각 회귀 기준 이미지는 Linux CI 결과물(`e2e/tests/visual.spec.ts-snapshots/`)이고 로컬 Docker는 쓰지 않습니다. Worker API 부하는 로컬 `wrangler dev`에서만(`scripts/load-api.mjs`). 자세히: `docs/DEVELOPMENT.md`.
 - **Testing Library 원칙:** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)이나 레이블(`getByLabelText`)로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 도구는 단위·컴포넌트 Vitest + `@testing-library/angular`(+ `user-event`, jsdom, fake-indexeddb), 화면 흐름 Playwright E2E, 접근성 `@axe-core/playwright`와 Storybook `addon-a11y`입니다.
 - `e2e/tests/offline.spec.ts`는 localhost 밖 요청을 모두 막고 두 앱의 모든 화면·주요 상태가 데이터와 함께, axe 위반·외부 요청 없이 열리는지, 브라우저 연결을 끊어도 보낼함·서비스 워커로 실사 앱이 뜨는지, `DB_UNAVAILABLE`(처음 열 때·쓰던 중) 때 데모 데이터·안내로 넘어가는지 봅니다.
 - 컴포넌트 테스트는 가짜 HTTP 대신 진짜 데모 서버를 fake-indexeddb 위에 띄웁니다. 로그인이 필요하면 `seedTestSession(user)`를 씁니다.
@@ -60,7 +60,7 @@ pnpm check perf          # 번들 예산(.size-limit.json), Lighthouse(성능 90
 - 서식은 Prettier(`.prettierrc.json`: `printWidth: 100`, `singleQuote`, `semi`, `trailingComma: all`, HTML은 `angular` 파서)와 `.editorconfig`, 린트는 ESLint(`--max-warnings 0`, `simple-import-sort`)와 CSS는 Stylelint(`.stylelintrc.json`, `stylelint-config-standard`, 클래스 이름은 BEM 허용)를 따릅니다.
 - Angular 규칙: NgModule·`*ngIf` 없음, 상태는 `signal`·`computed`, 입력은 `input()`·`model()`, 출력은 `output()`, 모든 컴포넌트 `OnPush`. 오류 상태인 `resource`는 `hasValue()`를 먼저 확인합니다.
 - 브라우저 안 데모 서버(`@sog/wms-server`)는 앱 코드에서 정적으로 가져오지 않습니다(`import()`로만, 테스트 제외).
-- 접근성(**WCAG 2.2·KWCAG 2.2**): axe 통과만으로 끝내지 않고 `docs/development.md`의 KWCAG 점검표를 지킵니다. 공통 규칙에 더해 화면 전환 시 제목으로 초점 이동, 조작 크기 백오피스 40px·실사 앱 48px 이상(최소 24px). 자동 검사는 angular-eslint `templateAccessibility`(React용 eslint-plugin-jsx-a11y 대신), Storybook·Playwright의 axe, Lighthouse 접근성 100점 하한입니다.
+- 접근성(**WCAG 2.2·KWCAG 2.2**): axe 통과만으로 끝내지 않고 `docs/DEVELOPMENT.md`의 KWCAG 점검표를 지킵니다. 공통 규칙에 더해 화면 전환 시 제목으로 초점 이동, 조작 크기 백오피스 40px·실사 앱 48px 이상(최소 24px). 자동 검사는 angular-eslint `templateAccessibility`(React용 eslint-plugin-jsx-a11y 대신), Storybook·Playwright의 axe, Lighthouse 접근성 100점 하한입니다.
 
 ## 6. Git·PR
 

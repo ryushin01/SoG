@@ -9,7 +9,7 @@
 
 **[백오피스 보기](https://sog.ryushin01.workers.dev/)** · **[현장 실사 앱 보기](https://sog.ryushin01.workers.dev/count/)** · **[Storybook](https://sog.ryushin01.workers.dev/storybook/backoffice/)** · 데모 계정의 비밀번호는 모두 `sog-demo`입니다. 데이터는 서버(Postgres)에 있어서, 휴대폰으로 실사 앱을 열고 PC로 백오피스를 열면 센 수량과 피킹이 바로 나타납니다.
 
-> **프로젝트 상태:** 실제 창고에 쓰지 않는 **포트폴리오 프로젝트**입니다. 운영 사이트는 Cloudflare Workers와 Neon(Postgres) 위의 실제 서버로, 개발 서버와 `pnpm preview`는 같은 코드를 브라우저 안(IndexedDB)에서 돌리는 데모 서버로 동작합니다. 품목·작업자·재고는 모두 가상 데이터(6개 구역 132칸, 10개 분류 120개 품목, 관리자 3명·작업자 6명, 60일치 입출고 기록, [구성](docs/development.md#개발-서버))이고, 매일 03:00(KST)에 처음 상태로 돌아갑니다.
+> **프로젝트 상태:** 실제 창고에 쓰지 않는 **포트폴리오 프로젝트**입니다. 운영 사이트는 Cloudflare Workers와 Neon(Postgres) 위의 실제 서버로, 개발 서버와 `pnpm preview`는 같은 코드를 브라우저 안(IndexedDB)에서 돌리는 데모 서버로 동작합니다. 품목·작업자·재고는 모두 가상 데이터(6개 구역 132칸, 10개 분류 120개 품목, 관리자 3명·작업자 6명, 60일치 입출고 기록, [구성](docs/DEVELOPMENT.md#개발-서버))이고, 매일 03:00(KST)에 처음 상태로 돌아갑니다.
 
 ## 목차
 
@@ -134,7 +134,7 @@ docs/            문서와 스크린샷
 |---|---|
 | [실제 서버](docs/backend.md) | 두 가지 실행 모드, 로그인과 권한, Postgres 저장 구조, 변경 피드, 배포 |
 | [동시성 제어](docs/concurrency.md) | 낙관적 잠금, 쓰기 직렬화, 멱등 키, 실사 정산, 접속 표시, 화면 쪽 경쟁, 오프라인 |
-| [개발 가이드](docs/development.md) | 구조, Angular 사용 방식, FSD, 개발 서버, 테스트, 접근성 점검 |
+| [개발 가이드](docs/DEVELOPMENT.md) | 구조, Angular 사용 방식, FSD, 개발 서버, 테스트, 접근성 점검 |
 | [디자인](docs/design.md) | 참고 사이트, 두 앱의 디자인 토큰, 품목 그림 |
 | [CI · 배포](docs/ci-deploy.md) | GitHub Actions, Cloudflare Workers, 배포된 사이트 검사, Dependabot |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | 낙관적 잠금 충돌, 현장 실사 보낼함과 실시간 반영, 출고 지시 재고 예약, 실사 승인 정산 |
