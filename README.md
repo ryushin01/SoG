@@ -32,15 +32,15 @@
 
 | 출고 지시 | 현장 앱 피킹 |
 |---|---|
-| ![한빛리테일 출고 지시의 피킹 동선 표, 위에 현장 앱의 이서준이 A-04-02-2 절연 장갑 L 앞에 있다는 접속 표시](docs/images/backoffice-order.jpg) | ![휴대폰 화면의 피킹 동선, 첫 로케이션은 8/8 집음이고 다음 로케이션이 펼쳐져 수량 4와 집음 확인 버튼이 보임](docs/images/count-pick.jpg) |
+| ![한빛리테일 출고 지시의 피킹 동선 표, 위에 현장 앱의 이서준이 A-01-04-3 케이블 타이 300mm 앞에 있다는 접속 표시](docs/images/backoffice-order.jpg) | ![휴대폰 화면의 피킹 동선, 첫 로케이션이 펼쳐져 수량 4와 집음 확인 버튼이 보이고 다음 로케이션은 8/8 집음](docs/images/count-pick.jpg) |
 
 | 변경 이력 | 백오피스 로그인 |
 |---|---|
-| ![품목의 변경 이력. 박도윤이 안전 재고를 60에서 40으로 바꾼 v2 기록 위에, 김하늘의 25 입력이 버전 충돌로 막힌 기록과 이 값으로 다시 버튼](docs/images/backoffice-history.jpg) | ![김하늘·박도윤·서예린 관리자 계정 선택, 비밀번호 칸과 데모 비밀번호 sog-demo 안내가 있는 로그인 화면](docs/images/backoffice-login.jpg) |
+| ![품목의 변경 이력 표. 박도윤이 안전 재고를 60에서 40으로 바꾼 v2 기록 위에, 김하늘의 25 입력이 버전 충돌로 막힌 기록과 이 값으로 다시 버튼](docs/images/backoffice-history.jpg) | ![김하늘·박도윤·서예린 관리자 계정 선택, 비밀번호 칸과 데모 비밀번호 sog-demo 안내가 있는 로그인 화면](docs/images/backoffice-login.jpg) |
 
 | 현장 앱 품목 실사 | 오프라인 보낼함 |
 |---|---|
-| ![휴대폰 화면의 큰 품목 그림, 로케이션 스와치, 빼기·더하기 버튼이 있는 수량 입력](docs/images/count-item.jpg) | ![오프라인 모의 스위치가 켜져 있고 보내기를 기다리는 실사 기록 한 건이 있는 보낼함](docs/images/count-outbox.jpg) |
+| ![휴대폰 화면의 품목 실사. 큰 품목 그림과 다른 각도 그림 세 장, 실사 순서(1 OF 23)와 품목 번호](docs/images/count-item.jpg) | ![오프라인 모의 스위치가 켜져 있고 보내기를 기다리는 실사 기록 한 건이 있는 보낼함](docs/images/count-outbox.jpg) |
 
 ## 주요 기능
 
