@@ -73,3 +73,27 @@ test('실사 검토 화면에서 승인하면 재고에 반영된다', async ({ 
   await expect(page.getByText('승인', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: '승인하고 재고 반영' })).toHaveCount(0);
 });
+
+test('운영 현황의 핵심 지표 숫자가 칸을 넘거나 줄바꿈되지 않는다', async ({ page }) => {
+  // README 스크린샷과 같은 1440×900에서 "24,988"이 옆 칸과 겹치고 재고 금액이 두 줄로 꺾였습니다.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const kpis = page.getByRole('region', { name: '핵심 지표' });
+  await expect(kpis.getByRole('term').filter({ hasText: '보유 수량' })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  // 숫자는 꾸밈용 span이라 역할로 찾을 수 없어, 칸(.kpi) 안쪽 너비와 숫자 상자를 직접 비교합니다.
+  const problems = await kpis.locator('.kpi').evaluateAll((cells) =>
+    cells.flatMap((cell) => {
+      const value = cell.querySelector('.kpi__value');
+      if (!value) return [];
+      const inner =
+        cell.getBoundingClientRect().right - parseFloat(getComputedStyle(cell).paddingRight);
+      const overflow = Math.round(value.getBoundingClientRect().right - inner);
+      const lines = value.getClientRects().length;
+      return overflow > 0 || lines > 1
+        ? [`${value.textContent?.trim()}: 넘침 ${overflow}px, ${lines}줄`]
+        : [];
+    }),
+  );
+  expect(problems).toEqual([]);
+});
