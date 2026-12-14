@@ -45,7 +45,8 @@
 }
 
 .kpi__value {
-  font-size: clamp(2.5rem, 5vw, 4rem);
+  /* 칸 너비는 화면의 1/8쯤(11rem 이상)이라 4rem이면 다섯 자리 수("24,988")가 옆 칸을 덮고 재고 금액이 두 줄로 꺾였습니다. */
+  font-size: clamp(2.5rem, 2.9vw, 2.625rem);
 }
 
 .kpi__unit {

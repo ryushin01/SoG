@@ -21,7 +21,8 @@ env:
 # 검사는 `pnpm check <단계>`(scripts/check.mjs)로 돌려 로컬의 `pnpm check`와 같습니다.
 # static·storybook·build는 동시에, e2e(4개 샤드)·perf는 build의 결과(dist·storybook-static)를 받아 다시 씁니다.
 jobs:
-  # 문서만 바뀌었으면(docs/, *.md 등) 검사를 건너뜁니다. 필수 검사(check)는 그래도 결과를 남깁니다.
+  # 문서만 바뀌었으면(docs/, *.md 등) 무거운 검사를 건너뜁니다. 필수 검사(check)는 그래도 결과를 남깁니다.
+  # 단, 서식(Prettier)은 문서에도 걸리므로 static 작업은 늘 돌고 문서만 바뀌면 format:check만 봅니다.
   changes:
     name: 바뀐 파일 확인
     runs-on: ubuntu-latest
@@ -46,7 +47,7 @@ jobs:
             changed=$(git diff --name-only "$from" HEAD)
             if [ -n "$changed" ] && ! echo "$changed" | grep -qvE '(^docs/|\.md$|^\.vscode/|^\.editorconfig$)'; then
               code=false
-              echo "::notice::문서만 바뀌어 검사를 건너뜁니다."
+              echo "::notice::문서만 바뀌어 서식 검사만 합니다."
             fi
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
@@ -54,7 +55,6 @@ jobs:
   static:
     name: Lint · Format · Typecheck · Test(커버리지)
     needs: changes
-    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -66,11 +66,15 @@ jobs:
         with:
           job: static
       # PR은 main과 비교해 바뀐 패키지(와 그것에 기대는 패키지)만 검사합니다(Turborepo affected).
-      - run: pnpm check static ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+      - if: needs.changes.outputs.code == 'true'
+        run: pnpm check static ${{ github.event_name == 'pull_request' && '--affected' || '' }}
         env:
           TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+      # 문서만 바뀐 PR: 서식에 맞지 않는 문서가 병합되어 main이 깨지지 않게 Prettier만 돌립니다.
+      - if: needs.changes.outputs.code != 'true'
+        run: pnpm format:check
       - name: 커버리지 표
-        if: always()
+        if: always() && needs.changes.outputs.code == 'true'
         run: node scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
 
   storybook:
