@@ -27,7 +27,7 @@ import {
   tableFeatures,
 } from '@tanstack/angular-table';
 import { WmsHost } from '@/shared/api';
-import { AgoPipe, DateTimePipe } from '@/shared/lib';
+import { AgoPipe, DateTimePipe, downloadCsv, today } from '@/shared/lib';
 import {
   applyUpdater,
   ariaSort,
@@ -37,7 +37,7 @@ import {
   resolveUpdater,
   sortIcon,
 } from '@/shared/table';
-import { PageHeader, Pagination, StateMessage } from '@/shared/ui';
+import { PageHeader, Pagination, StateMessage, Toaster } from '@/shared/ui';
 import { Session } from '@/entities/user';
 
 /** 한 번에 더 받는 건수 */
@@ -92,6 +92,7 @@ export class ActivityPage {
   readonly by = input<string>('');
 
   private readonly router = inject(Router);
+  private readonly toaster = inject(Toaster);
   protected readonly session = inject(Session);
   protected readonly groups = GROUPS;
   protected readonly kindFilter = linkedSignal(() => this.kind() ?? '');
@@ -133,6 +134,8 @@ export class ActivityPage {
     ...(this.byFilter() ? [{ id: 'by', value: this.byFilter() }] : []),
   ]);
   private readonly items = computed(() => this.rows()?.items ?? []);
+  // 받아 둔 기록이 없으면 내보낼 것이 없어 버튼을 잠급니다(설명을 템플릿에 두면 화면 글꼴 글자로 세어져 여기에 둡니다).
+  protected readonly canExport = computed(() => this.items().length > 0);
   private readonly nameOf = (id: string) =>
     this.session.users().find((user) => user.id === id)?.name ?? id;
 
@@ -231,5 +234,18 @@ export class ActivityPage {
   protected reset(): void {
     this.kindFilter.set('');
     this.byFilter.set('');
+  }
+
+  /** 지금 필터로 받아 둔 기록을 표의 정렬 순서 그대로 CSV로 내려받습니다(감사·보고용). */
+  protected exportCsv(): void {
+    // 페이지로 나누기 전의 정렬된 전체 행. 화면에 보이는 25건이 아니라 받아 둔 기록 모두를 내보냅니다.
+    const rows = this.table.getPrePaginatedRowModel().rows.map((row) => row.original);
+    downloadCsv(
+      `sog-활동기록-${today()}.csv`,
+      ['시각', '종류', '사람', '내용'],
+      // 시각은 기계가 읽는 ISO 8601 그대로 두어 표 계산 프로그램이 날짜로 알아보게 합니다.
+      rows.map((item) => [item.at, this.groupLabel(item), this.nameOf(item.by), item.message]),
+    );
+    this.toaster.show(`활동 기록 ${rows.length}건을 CSV로 내보냈습니다.`, 'success');
   }
 }
