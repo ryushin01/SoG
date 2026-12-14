@@ -68,7 +68,7 @@ pnpm check perf          # 번들 예산(.size-limit.json), Lighthouse(성능 90
 - **브랜치 이름:** `feat/…`, `fix/…`, `refactor/…`, `docs/…`, `test/…`, `chore/…`, `release/…`. 이 저장소는 버전을 브랜치에도 넣습니다(예: `feat/v1.4.0-labels-alerts`, `perf/v1.1.1-batch-reads`).
 - **커밋 메시지: Conventional Commits.** `<타입>: <한국어 요약>`, 타입은 `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `style`, `chore`, `ci`, `build`. 이 저장소는 버전을 끝의 `(x.y.z)` 대신 앞에 `v`와 줄표로 붙입니다(표준과 다른 점). 예: `feat: v1.4.0 — 바코드 라벨 인쇄와 안전 재고 알림`, `perf: v1.1.1 — 같은 순간에 읽는 여러 저장소를 쿼리 하나로 묶기`. PR 안의 후속 커밋은 버전 없이 씁니다(`fix: 두 앱 의존성에 zod 명시 — …`). 호환이 깨지면 본문에 `BREAKING CHANGE:`.
 - 본문은 한국어 목록으로 적습니다.
-- **작성자:** 커밋 작성자는 항상 ryushin01(`ryushin0 <141554987+ryushin01@users.noreply.github.com>`)입니다(기여자는 ryushin01만 남김). 백엔드 코드가 있는 저장소라 공동 작성자 줄은 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` 하나만 넣습니다.
+- **작성자:** 커밋 작성자는 항상 ryushin01(`ryushin0 <141554987+ryushin01@users.noreply.github.com>`)입니다(기여자는 ryushin01만 남김). 백엔드 코드가 있는 저장소라 공동 작성자 줄은 `Co-Authored-By: <실제로 작업한 모델> <noreply@anthropic.com>`(모델 이름은 고정하지 않고 그 커밋을 만든 모델로 적음, 예: `Claude Fable 5.2`) 하나만 넣습니다.
 - GitHub Actions가 커밋하는 워크플로는 작성자를 ryushin01로 설정합니다(`github-actions[bot]` 금지). Dependabot PR은 그대로 병합하지 말고 같은 변경을 ryushin01 커밋으로 다시 만들어 병합합니다.
 - **버전: Semantic Versioning.** 모든 앱·패키지의 `package.json` `version`(`apps/*`, `packages/*`, `e2e`)과 README 버전 배지를 한 번에 맞춥니다(루트 `package.json`에는 버전이 없음).
 - **변경 기록: Keep a Changelog 기반.** `CHANGELOG.md`(제목 `# 버전 기록`)에 최신 버전을 위에 두고 `## x.y.z - YYYY-MM-DD` 아래 요약 한 줄과 `- 주제: 내용` 목록으로 적습니다. `[Unreleased]` 절과 추가·변경·수정·제거 소제목은 쓰지 않습니다(표준과 다른 점).
