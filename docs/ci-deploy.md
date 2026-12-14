@@ -6,8 +6,8 @@
 
 | 작업 | 하는 일 | 앞 작업 |
 |---|---|---|
-| `changes` | 바뀐 파일 확인. 문서만(`docs/`, `*.md`, `.vscode/`, `.editorconfig`) 바뀌었으면 아래 검사를 건너뜀 | - |
-| `static` | `pnpm check static`: lint(angular-eslint·템플릿 접근성·Steiger) · format:check · typecheck · test(Vitest + 커버리지 하한). PR은 `--affected`(main과 비교해 바뀐 패키지와 그것에 기대는 패키지만). 커버리지 표를 실행 요약(`$GITHUB_STEP_SUMMARY`)에 씀 | changes |
+| `changes` | 바뀐 파일 확인. 문서만(`docs/`, `*.md`, `.vscode/`, `.editorconfig`) 바뀌었으면 아래 검사를 건너뜀(`static`은 서식 검사만) | - |
+| `static` | `pnpm check static`: lint(angular-eslint·템플릿 접근성·Steiger) · format:check · typecheck · test(Vitest + 커버리지 하한). PR은 `--affected`(main과 비교해 바뀐 패키지와 그것에 기대는 패키지만). 커버리지 표를 실행 요약(`$GITHUB_STEP_SUMMARY`)에 씀. 문서만 바뀐 PR은 `pnpm format:check`만 | changes |
 | `storybook` | `pnpm check storybook`: 모든 스토리를 Chromium에서 렌더링 + axe(위반은 실패) | changes |
 | `build` | `pnpm check build`: 두 앱 프로덕션 빌드 + Storybook 빌드. 결과(`dist`, `storybook-static`)를 아티팩트로 올림(1일) | changes |
 | `e2e` 1~4 | build 결과를 받아 `pnpm check e2e --shard=N/4`: 데모 모드 데스크톱·모바일, 실제 서버 모드, 오프라인, 시각 회귀 | build |
@@ -16,7 +16,7 @@
 | `deploy` | `main`이면 Cloudflare Workers에 배포(아래, 1.6.1과 같은 단계·순서) | check |
 
 - 캐시(원격 캐시는 쓰지 않음): pnpm 저장소(`actions/setup-node`), Turborepo 로컬 캐시(`.turbo/cache`), Angular 빌드 캐시(`apps/*/.angular/cache`, CI에서도 켜도록 `NG_PERSISTENT_BUILD_CACHE=1`), Playwright 브라우저(버전별). 준비 단계는 `.github/actions/setup`에 모았습니다.
-- 실행 정리: 같은 브랜치에 새 커밋이 오면 이전 실행을 취소(`concurrency`)하고, 문서만 바뀌면 검사를 건너뜁니다(`changes`).
+- 실행 정리: 같은 브랜치에 새 커밋이 오면 이전 실행을 취소(`concurrency`)하고, 문서만 바뀌면 서식 검사(`pnpm format:check`)만 하고 나머지를 건너뜁니다(`changes`).
 - 작업마다 시간 제한을 둡니다. Playwright 설치가 멈추면 6분 뒤 끊고 최대 3번 다시 시도합니다(러너의 apt 설치가 멈춰 35분을 넘긴 일이 있었습니다).
 - 리포트: 실패할 때만 올립니다(7일 보관). E2E 샤드마다 Playwright 보고서·기록과 시각 회귀의 기대·실제·차이 이미지(`e2e-report-N`), perf는 `.lighthouseci/`(`lighthouse`). Lighthouse 결과는 밖(임시 공개 저장소)에 올리지 않습니다(`--upload.target=filesystem`).
 
