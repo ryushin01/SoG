@@ -1,7 +1,7 @@
 # SoG - System of Goods
 
 [![CI](https://github.com/ryushin01/SoG/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/SoG/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.7.2-911a46)
+![version](https://img.shields.io/badge/version-1.8.0-911a46)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
@@ -58,7 +58,7 @@
 | 출고 지시 | 만들 때 가용 재고를 로케이션별로 예약(동시에 같은 재고를 잡으면 한쪽만 성공), 피킹 진행 실시간 확인, 출고 확정(덜 집은 예약은 해제), 취소 |
 | 창고 도면 | 구역·통로·랙·단을 실제 배치대로 펼친 격자. 칸마다 보유 수량, 부족·품절, 실사 중 표시, 칸을 고르면 보관 품목. 품목 찾기(그 품목이 있는 칸 표시, 품목 상세에서 바로 감) |
 | 함께 보는 사람 | 같은 품목·실사 작업을 지금 보고 있는 관리자와 작업자, 수정 중 여부, 작업자가 세고 있는 품목 |
-| 활동 기록 | 입출고, 실사, 정보 수정, 재고 알림, 막아 낸 동시 수정 충돌. 종류·사람으로 거르기(주소에 남음), 표 정렬·페이지·열 숨김, 더 보기 |
+| 활동 기록 | 입출고, 실사, 정보 수정, 재고 알림, 막아 낸 동시 수정 충돌. 종류·사람으로 거르기(주소에 남음), 표 정렬·페이지·열 숨김, 더 보기, 필터 그대로 CSV 내보내기 |
 
 **현장 실사 앱** (`apps/count`, 주소 `/count/`, PWA)
 
