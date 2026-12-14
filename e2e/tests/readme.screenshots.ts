@@ -84,7 +84,8 @@ test('백오피스: 함께 보는 사람, 동시 수정 충돌, 변경 이력', 
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await shoot(page, 'backoffice-conflict');
 
-  const log = page.getByRole('region', { name: '변경 이력' });
+  // 표를 감싼 스크롤 영역의 이름("변경 이력, 열 제목 버튼으로 정렬")도 부분 일치로 잡히므로 구역 제목과 정확히 같은 것만 찾습니다.
+  const log = page.getByRole('region', { name: '변경 이력', exact: true });
   await expect(log.getByText('막힘 · 버전 충돌')).toBeVisible();
   await log.scrollIntoViewIfNeeded();
   await shoot(page, 'backoffice-history');
