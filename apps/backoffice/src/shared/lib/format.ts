@@ -1,5 +1,5 @@
 import { Pipe, type PipeTransform } from '@angular/core';
-import { formatDelta, formatNumber, formatWon } from '@sog/domain';
+import { formatDelta, formatNumber, formatWon, relativeTime } from '@sog/domain';
 
 const dateTime = new Intl.DateTimeFormat('ko-KR', {
   month: 'numeric',
@@ -13,18 +13,6 @@ const date = new Intl.DateTimeFormat('ko-KR', {
   month: 'numeric',
   day: 'numeric',
 });
-const relative = new Intl.RelativeTimeFormat('ko-KR', { numeric: 'auto' });
-
-function relativeTime(iso: string, now = Date.now()): string {
-  const diff = (new Date(iso).getTime() - now) / 1000;
-  const abs = Math.abs(diff);
-  if (abs < 45) return '방금';
-  if (abs < 3600) return relative.format(Math.round(diff / 60), 'minute');
-  if (abs < 86_400) return relative.format(Math.round(diff / 3600), 'hour');
-  if (abs < 86_400 * 30) return relative.format(Math.round(diff / 86_400), 'day');
-  return date.format(new Date(iso));
-}
-
 @Pipe({ name: 'num' })
 export class NumPipe implements PipeTransform {
   transform(value: number | null | undefined): string {
@@ -63,6 +51,12 @@ export class DatePipe implements PipeTransform {
 @Pipe({ name: 'ago' })
 export class AgoPipe implements PipeTransform {
   transform(value: string | null | undefined): string {
-    return value ? relativeTime(value) : '—';
+    // 30일이 넘으면 "45일 전"보다 날짜가 읽기 쉬워 날짜로 바꿉니다.
+    return value
+      ? relativeTime(value, Date.now(), {
+          olderThanDays: 30,
+          older: (old) => date.format(old),
+        })
+      : '—';
   }
 }

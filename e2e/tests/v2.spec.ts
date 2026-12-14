@@ -81,6 +81,24 @@ test('재고 목록을 지금 필터 그대로 CSV로 내려받는다', async ({
   expect(lines.slice(1).every((line) => line.includes(',상온식품,'))).toBe(true);
 });
 
+test('활동 기록을 지금 필터 그대로 CSV로 내려받는다', async ({ page }) => {
+  await page.goto('/activity?kind=movement');
+  await expect(page.locator('tbody tr').first()).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'CSV 내보내기' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^sog-활동기록-\d{4}-\d{2}-\d{2}\.csv$/);
+  const text = readFileSync((await download.path())!, 'utf8');
+  expect(text.charCodeAt(0)).toBe(0xfeff);
+  const lines = text.slice(1).split('\r\n');
+  expect(lines[0]).toBe('시각,종류,사람,내용');
+  expect(lines.length).toBeGreaterThan(1);
+  // 필터가 입출고이므로 모든 행의 종류가 입출고이고, 시각은 ISO 8601입니다.
+  expect(lines.slice(1).every((line) => /^\d{4}-\d{2}-\d{2}T[^,]+,입출고,/.test(line))).toBe(true);
+  await expect(page.getByRole('status').filter({ hasText: 'CSV로 내보냈습니다' })).toBeVisible();
+});
+
 test('실사 차이 보고서를 CSV로 내려받는다', async ({ page }) => {
   await page.goto('/counts/ct-002');
   await expect(page.locator('tbody tr').first()).toBeVisible();
