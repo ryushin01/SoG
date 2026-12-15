@@ -1,5 +1,14 @@
 # 버전 기록
 
+## 1.8.2 - 2026-12-15
+
+Dependabot이 올린 의존성 묶음을 ryushin01 커밋으로 다시 만들어 넣고, Angular 22.3에서 바뀐 조각 구성에 맞춰 번들 예산 기준을 정리했습니다.
+
+- Angular: `@angular/*` 13건을 22.3으로, `angular-eslint`를 22.8.0으로 올림(#53 대체)
+- 번들 예산: `@angular/build` 22.3이 첫 화면에 필요한 모듈을 모두 `main` 하나로 합치도록 바뀌어 `main-*.js`가 곧 첫 화면 JS 전체가 됨. 업데이트 전 첫 화면 JS 전체(백오피스 122.46 kB·현장 앱 110.97 kB, gzip)보다 줄어든 값(120.36 kB·110.82 kB)에 맞춰 예산을 121 kB·111 kB로 고치고 항목 이름을 "첫 화면 JS"로 바꿈(전체 JS·CSS 예산은 그대로)
+- Storybook: `storybook`·`@storybook/*`·`eslint-plugin-storybook` 6건을 10.6.9로(#54 대체)
+- 테스트 도구: `@axe-core/playwright` 4.14.1, `@testing-library/user-event` 14.6.13, `@vitest/browser` 5.1.2(#65~#67 대체)
+
 ## 1.8.1 - 2026-12-14
 
 개발 도구의 하위 의존성 보안 경고에 대응했습니다.
