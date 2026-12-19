@@ -132,13 +132,13 @@ docs/            문서와 스크린샷
 
 | 문서 | 내용 |
 |---|---|
+| [개발 가이드](docs/DEVELOPMENT.md) | 구조, Angular 사용 방식, FSD, 개발 서버, 테스트, 접근성 점검 |
+| [아키텍처](docs/ARCHITECTURE.md) | 구성 요소, 두 실행 모드, 데이터 흐름, 배포 구조, [ADR](docs/adr/001-angular-cloudflare-workers.md) |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md) | 낙관적 잠금 충돌, 현장 실사 보낼함과 실시간 반영, 출고 지시 재고 예약, 실사 승인 정산 |
+| [디자인](docs/design.md) | 참고 사이트, 두 앱의 디자인 토큰, 품목 그림 |
 | [실제 서버](docs/backend.md) | 두 가지 실행 모드, 로그인과 권한, Postgres 저장 구조, 변경 피드, 배포 |
 | [동시성 제어](docs/concurrency.md) | 낙관적 잠금, 쓰기 직렬화, 멱등 키, 실사 정산, 접속 표시, 화면 쪽 경쟁, 오프라인 |
-| [개발 가이드](docs/DEVELOPMENT.md) | 구조, Angular 사용 방식, FSD, 개발 서버, 테스트, 접근성 점검 |
-| [디자인](docs/design.md) | 참고 사이트, 두 앱의 디자인 토큰, 품목 그림 |
 | [CI · 배포](docs/ci-deploy.md) | GitHub Actions, Cloudflare Workers, 배포된 사이트 검사, Dependabot |
-| [시퀀스 다이어그램](docs/sequence-diagrams.md) | 낙관적 잠금 충돌, 현장 실사 보낼함과 실시간 반영, 출고 지시 재고 예약, 실사 승인 정산 |
-| [아키텍처](docs/ARCHITECTURE.md) | 구성 요소, 두 실행 모드, 데이터 흐름, 배포 구조, [ADR](docs/adr/001-angular-cloudflare-workers.md) |
 | [운영 런북](docs/RUNBOOK.md) | 로그 보는 곳, 되돌리기, DB 끊김·무료 한도 같은 문제별 조치 |
 | [보안 정책](SECURITY.md) · [로드맵](ROADMAP.md) | 제보 방법·비밀값·헤더, 버전별 흐름과 다음 후보 |
 | [버전 기록](CHANGELOG.md) | 버전별 변경 내용 |
