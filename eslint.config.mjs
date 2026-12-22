@@ -50,22 +50,9 @@ export default tseslint.config(
     },
   },
   {
-    // 타입 단언 예외(2026-12-23 유신 결정으로 단언 금지를 켜며 남긴 좁은 예외):
-    // - 테스트·스토리·E2E: 가짜 응답·DOM 요소를 만드는 단언이 많아 다음 정리에서 다룹니다.
-    // - 저장 계층(IndexedDB·Postgres·기기 사본): 저장소 이름으로 문서 타입을 정하는 제네릭 경계라,
-    //   저장소별 스키마로 바꾸기 전까지 여기서만 `as`를 허용합니다.
-    files: [
-      '**/*.spec.ts',
-      '**/*.test.ts',
-      '**/*.stories.ts',
-      'e2e/**/*.ts',
-      'packages/wms-server/src/idb.ts',
-      'packages/wms-api/src/pg-backend.ts',
-      'packages/wms-api/src/sql.ts',
-      'apps/count/src/shared/lib/kv.ts',
-      'apps/count/src/entities/count-task/api/task-repository.ts',
-      'apps/count/src/entities/pick-order/api/pick-api.ts',
-    ],
+    // 타입 단언 예외(2026-12-23 유신 결정): 테스트·스토리·E2E만. 가짜 응답·DOM 요소를 만드는 단언이 많아 그대로 둡니다.
+    // 저장 계층(IndexedDB·Postgres·기기 사본)은 1.9.3부터 저장소별 zod 스키마로 확인해 예외가 없습니다.
+    files: ['**/*.spec.ts', '**/*.test.ts', '**/*.stories.ts', 'e2e/**/*.ts'],
     rules: { '@typescript-eslint/consistent-type-assertions': 'off' },
   },
   {

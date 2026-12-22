@@ -6,7 +6,6 @@ import {
   type CountLine,
   type CountTask,
   type Movement,
-  type Sku,
 } from '@sog/domain';
 import { createCountRequestSchema, submitCountLineRequestSchema } from '@sog/domain/requests';
 import { json, parseBody, row } from '../core/http';
@@ -148,7 +147,7 @@ export function countRoutes(scope: ServerScope, views: Views, mutate: Mutate): R
     guard?: (task: CountTask) => Promise<void>,
   ): Promise<ServerResponse> {
     return mutate(ctx, `${to}:${id}`, async () => {
-      const task = await mustGet<CountTask>('counts', id, '실사 작업');
+      const task = await mustGet('counts', id, '실사 작업');
       if (to === 'in_progress' || to === 'submitted') requireAssignee(ctx, task.assigneeId);
       await requireVersion(ctx, task, () => taskDetail(id));
       if (!from.includes(task.status)) {
@@ -183,12 +182,12 @@ export function countRoutes(scope: ServerScope, views: Views, mutate: Mutate): R
     lineId: string,
     body: unknown,
   ): Promise<MutationResult> {
-    const task = await mustGet<CountTask>('counts', taskId, '실사 작업');
-    const line = await mustGet<CountLine>('countLines', lineId, '실사 항목');
+    const task = await mustGet('counts', taskId, '실사 작업');
+    const line = await mustGet('countLines', lineId, '실사 항목');
     if (line.taskId !== taskId)
       throw new HttpError(404, 'NOT_FOUND', '실사 항목을 찾을 수 없습니다.');
     requireAssignee(ctx, task.assigneeId);
-    const current = async () => lineView((await db.get<CountLine>('countLines', lineId))!);
+    const current = async () => lineView((await db.get('countLines', lineId))!);
     if (!['open', 'in_progress'].includes(task.status)) {
       throw new HttpError(
         409,
@@ -215,7 +214,7 @@ export function countRoutes(scope: ServerScope, views: Views, mutate: Mutate): R
     if (task.status === 'open') {
       ops.push({ store: 'counts', put: touch({ ...task, status: 'in_progress' }, ctx.user) });
     }
-    const sku = (await db.get<Sku>('skus', line.skuId))!;
+    const sku = (await db.get('skus', line.skuId))!;
     return {
       body: await lineView(next),
       etag: next.version,
@@ -236,8 +235,8 @@ export function countRoutes(scope: ServerScope, views: Views, mutate: Mutate): R
     taskId: string,
     lineId: string,
   ): Promise<MutationResult> {
-    const task = await mustGet<CountTask>('counts', taskId, '실사 작업');
-    const line = await mustGet<CountLine>('countLines', lineId, '실사 항목');
+    const task = await mustGet('counts', taskId, '실사 작업');
+    const line = await mustGet('countLines', lineId, '실사 항목');
     // 주소의 작업에 속한 항목만 바꿉니다. 다른 작업(이미 승인된 작업 등)의 항목을 건드리지 않게 합니다.
     if (line.taskId !== taskId)
       throw new HttpError(404, 'NOT_FOUND', '실사 항목을 찾을 수 없습니다.');
@@ -253,7 +252,7 @@ export function countRoutes(scope: ServerScope, views: Views, mutate: Mutate): R
         put: touch({ ...task, status: 'in_progress', submittedAt: null }, ctx.user),
       });
     }
-    const sku = (await db.get<Sku>('skus', line.skuId))!;
+    const sku = (await db.get('skus', line.skuId))!;
     return {
       body: await lineView(next),
       etag: next.version,
@@ -270,7 +269,7 @@ export function countRoutes(scope: ServerScope, views: Views, mutate: Mutate): R
   }
 
   async function approveCount(ctx: Context, id: string): Promise<MutationResult> {
-    const task = await mustGet<CountTask>('counts', id, '실사 작업');
+    const task = await mustGet('counts', id, '실사 작업');
     await requireVersion(ctx, task, () => taskDetail(id));
     if (task.status !== 'submitted') {
       throw new HttpError(

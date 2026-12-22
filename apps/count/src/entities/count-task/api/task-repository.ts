@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, type ResourceStreamItem, type Signal, signal } from '@angular/core';
-import type { CountTask, CountTaskDetail, CountTaskSummary } from '@sog/domain';
+import type { CountTask, CountTaskDetail, CountTaskSummary, Schema } from '@sog/domain';
 import { firstValueFrom } from 'rxjs';
 import { ifMatch, toApiError } from '@/shared/api';
 import { KeyValueStore, LOCAL_DB_NAME } from '@/shared/lib';
@@ -25,12 +25,18 @@ interface CacheEntry {
 @Injectable({ providedIn: 'root' })
 export class TaskRepository {
   private readonly http = inject(HttpClient);
-  private readonly cache = new KeyValueStore<CacheEntry>(inject(LOCAL_DB_NAME), 'cache');
+  private readonly cache = new KeyValueStore<CacheEntry>(inject(LOCAL_DB_NAME), 'cache', () =>
+    stores().then((m) => m.cacheEntrySchema()),
+  );
   /** 이번에 연 앱에서 받은 사본. IndexedDB까지 가지 않고 바로 보여 줍니다. */
   private readonly memory = new Map<string, CacheEntry>();
 
   async list(assigneeId: string): Promise<Cached<CountTaskSummary[]>> {
-    const result = await this.networkFirst(`list:${assigneeId}`, () => this.fetchList(assigneeId));
+    const result = await this.networkFirst(
+      `list:${assigneeId}`,
+      () => this.fetchList(assigneeId),
+      listSchema,
+    );
     if (!result.fromCache) void this.prefetch(result.data);
     return result;
   }
@@ -43,7 +49,7 @@ export class TaskRepository {
   }
 
   detail(taskId: string): Promise<Cached<CountTaskDetail>> {
-    return this.networkFirst(`task:${taskId}`, () => this.fetchDetail(taskId));
+    return this.networkFirst(`task:${taskId}`, () => this.fetchDetail(taskId), detailSchema);
   }
 
   /** 작업 목록: 사본을 먼저 내보내고 새로 받습니다(resource의 stream으로 씀). */
@@ -51,13 +57,14 @@ export class TaskRepository {
     return this.revalidate(
       `list:${assigneeId}`,
       () => this.fetchList(assigneeId),
+      listSchema,
       (tasks) => void this.prefetch(tasks),
     );
   }
 
   /** 작업 상세: 사본을 먼저 내보내고 새로 받습니다(resource의 stream으로 씀). */
   watchDetail(taskId: string): Promise<Signal<ResourceStreamItem<Cached<CountTaskDetail>>>> {
-    return this.revalidate(`task:${taskId}`, () => this.fetchDetail(taskId));
+    return this.revalidate(`task:${taskId}`, () => this.fetchDetail(taskId), detailSchema);
   }
 
   private async fetchList(assigneeId: string): Promise<CountTaskSummary[]> {
@@ -79,14 +86,18 @@ export class TaskRepository {
     );
   }
 
-  private async networkFirst<T>(key: string, fetcher: () => Promise<T>): Promise<Cached<T>> {
+  private async networkFirst<T>(
+    key: string,
+    fetcher: () => Promise<T>,
+    schema: () => Promise<Schema<T>>,
+  ): Promise<Cached<T>> {
     try {
       return await this.fetchAndKeep(key, fetcher);
     } catch (error) {
       if (toApiError(error).code !== 'NETWORK') throw error;
-      const cached = await this.saved(key);
+      const cached = await this.saved(key, schema);
       if (!cached) throw error;
-      return { data: cached.data as T, fromCache: true, savedAt: cached.savedAt };
+      return { ...cached, fromCache: true };
     }
   }
 
@@ -98,6 +109,7 @@ export class TaskRepository {
   private async revalidate<T>(
     key: string,
     fetcher: () => Promise<T>,
+    schema: () => Promise<Schema<T>>,
     onFresh?: (data: T) => void,
   ): Promise<Signal<ResourceStreamItem<Cached<T>>>> {
     const fresh = this.fetchAndKeep(key, fetcher).then((result) => {
@@ -106,29 +118,25 @@ export class TaskRepository {
     });
     // 사본을 읽는 사이 먼저 실패해도(오프라인이면 바로 실패) 처리하지 않은 거부로 잡히지 않게 합니다.
     void fresh.catch(() => undefined);
-    const cached = await this.saved(key);
+    const cached = await this.saved(key, schema);
     if (!cached) {
       try {
         return signal({ value: await fresh });
       } catch (error) {
         const offline = toApiError(error).code === 'NETWORK';
-        const late = offline ? await this.saved(key) : undefined;
-        return signal(
-          late
-            ? { value: { data: late.data as T, fromCache: true, savedAt: late.savedAt } }
-            : { error: asError(error) },
-        );
+        const late = offline ? await this.saved(key, schema) : undefined;
+        return signal(late ? { value: { ...late, fromCache: true } } : { error: asError(error) });
       }
     }
     const stream = signal<ResourceStreamItem<Cached<T>>>({
-      value: { data: cached.data as T, fromCache: false, savedAt: cached.savedAt },
+      value: { ...cached, fromCache: false },
     });
     fresh.then(
       (value) => stream.set({ value }),
       (error: unknown) =>
         stream.set(
           toApiError(error).code === 'NETWORK'
-            ? { value: { data: cached.data as T, fromCache: true, savedAt: cached.savedAt } }
+            ? { value: { ...cached, fromCache: true } }
             : { error: asError(error) },
         ),
     );
@@ -143,11 +151,25 @@ export class TaskRepository {
     return { data, fromCache: false, savedAt };
   }
 
-  /** 기기 사본(이번에 받은 것이 있으면 그것, 없으면 IndexedDB) */
-  private async saved(key: string): Promise<CacheEntry | undefined> {
-    return this.memory.get(key) ?? (await this.cache.get(key).catch(() => undefined));
+  /**
+   * 기기 사본(이번에 받은 것이 있으면 그것, 없으면 IndexedDB). 사본의 데이터는 키에 맞는 스키마로 확인하고,
+   * 깨졌거나 옛 형식이면 없는 것으로 봅니다.
+   */
+  private async saved<T>(
+    key: string,
+    schema: () => Promise<Schema<T>>,
+  ): Promise<{ data: T; savedAt: string } | undefined> {
+    const entry = this.memory.get(key) ?? (await this.cache.get(key).catch(() => undefined));
+    if (!entry) return undefined;
+    const result = (await schema()).safeParse(entry.data);
+    return result.success ? { data: result.data, savedAt: entry.savedAt } : undefined;
   }
 }
+
+// 저장 문서 스키마는 기기 사본을 읽을 때만 받습니다(첫 화면 묶음에 넣지 않음).
+const stores = () => import('@sog/domain/copies');
+const listSchema = () => stores().then((m) => m.countTaskListSchema());
+const detailSchema = () => stores().then((m) => m.countTaskDetailSchema());
 
 function asError(error: unknown): Error {
   if (error instanceof Error) return error;

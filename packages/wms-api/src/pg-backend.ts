@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { ChangeEvent } from '@sog/domain';
 import type { ChangePublisher, Lock, Storage, StoreName, WriteOp } from '@sog/wms-server';
+import { parseDoc } from '@sog/wms-server';
 import type { SqlDatabase, SqlExecutor } from './sql';
 
 /**
@@ -125,23 +126,26 @@ export function createPgBackend(db: SqlDatabase): PgBackend {
   }
 
   const storage: Storage = {
-    async get<T>(store: StoreName, id: string) {
-      const { rows } = await exec().query<{ data: T }>(
+    // 읽은 jsonb 문서는 저장소 스키마로 확인해 저장소에 맞는 타입으로 돌려줍니다(`@sog/wms-server`의 parseDoc).
+    async get(store, id) {
+      const { rows } = await exec().query<{ data: unknown }>(
         'select data from docs where store = $1 and id = $2',
         [store, id],
       );
-      return rows[0]?.data;
+      const doc = rows[0]?.data;
+      return doc === undefined ? undefined : parseDoc(store, doc);
     },
-    async getMany<T extends { id: string }>(store: StoreName, ids: readonly string[]) {
+    async getMany(store, ids) {
       if (ids.length === 0) return [];
-      const { rows } = await exec().query<{ data: T }>(
+      const { rows } = await exec().query<{ data: unknown }>(
         'select data from docs where store = $1 and id = any($2::text[])',
         [store, [...new Set(ids)]],
       );
-      return rows.map((row) => row.data);
+      return rows.map((row) => parseDoc(store, row.data));
     },
-    all<T>(store: StoreName) {
-      return readAll(exec(), store) as Promise<T[]>;
+    async all(store) {
+      const docs = await readAll(exec(), store);
+      return docs.map((doc) => parseDoc(store, doc));
     },
     async write(ops) {
       if (ops.length === 0) return;

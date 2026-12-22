@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { OrderDetail, OrderSummary, PickRequest, ShipmentOrder } from '@sog/domain';
+import type { OrderDetail, OrderSummary, PickRequest, Schema, ShipmentOrder } from '@sog/domain';
 import { firstValueFrom } from 'rxjs';
 import { ifMatch, toApiError } from '@/shared/api';
 import { KeyValueStore, LOCAL_DB_NAME } from '@/shared/lib';
@@ -25,23 +25,30 @@ interface CacheEntry {
 @Injectable({ providedIn: 'root' })
 export class PickApi {
   private readonly http = inject(HttpClient);
-  private readonly cache = new KeyValueStore<CacheEntry>(inject(LOCAL_DB_NAME), 'cache');
+  private readonly cache = new KeyValueStore<CacheEntry>(inject(LOCAL_DB_NAME), 'cache', () =>
+    stores().then((m) => m.cacheEntrySchema()),
+  );
 
   async list(assigneeId: string): Promise<PickCopy<OrderSummary[]>> {
-    const result = await this.networkFirst(`picks:${assigneeId}`, () =>
-      firstValueFrom(
-        this.http.get<{ items: OrderSummary[] }>('/api/orders', {
-          params: { assigneeId, status: 'reserved,picking,picked' },
-        }),
-      ).then((page) => page.items),
+    const result = await this.networkFirst(
+      `picks:${assigneeId}`,
+      () =>
+        firstValueFrom(
+          this.http.get<{ items: OrderSummary[] }>('/api/orders', {
+            params: { assigneeId, status: 'reserved,picking,picked' },
+          }),
+        ).then((page) => page.items),
+      () => stores().then((m) => m.orderListSchema()),
     );
     if (!result.fromCache) void this.prefetch(result.data);
     return result;
   }
 
   detail(id: string): Promise<PickCopy<OrderDetail>> {
-    return this.networkFirst(`pick:${id}`, () =>
-      firstValueFrom(this.http.get<OrderDetail>(`/api/orders/${encodeURIComponent(id)}`)),
+    return this.networkFirst(
+      `pick:${id}`,
+      () => firstValueFrom(this.http.get<OrderDetail>(`/api/orders/${encodeURIComponent(id)}`)),
+      () => stores().then((m) => m.orderDetailSchema()),
     );
   }
 
@@ -66,7 +73,11 @@ export class PickApi {
     }
   }
 
-  private async networkFirst<T>(key: string, fetcher: () => Promise<T>): Promise<PickCopy<T>> {
+  private async networkFirst<T>(
+    key: string,
+    fetcher: () => Promise<T>,
+    schema: () => Promise<Schema<T>>,
+  ): Promise<PickCopy<T>> {
     try {
       const data = await fetcher();
       const savedAt = new Date().toISOString();
@@ -76,7 +87,13 @@ export class PickApi {
       if (toApiError(error).code !== 'NETWORK') throw error;
       const cached = await this.cache.get(key).catch(() => undefined);
       if (!cached) throw error;
-      return { data: cached.data as T, fromCache: true, savedAt: cached.savedAt };
+      // 사본의 데이터는 키에 맞는 스키마로 확인합니다. 깨졌거나 옛 형식이면 사본이 없을 때처럼 오류로 알립니다.
+      const result = (await schema()).safeParse(cached.data);
+      if (!result.success) throw error;
+      return { data: result.data, fromCache: true, savedAt: cached.savedAt };
     }
   }
 }
+
+// 저장 문서 스키마는 기기 사본을 읽을 때만 받습니다(첫 화면 묶음에 넣지 않음).
+const stores = () => import('@sog/domain/copies');

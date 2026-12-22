@@ -56,7 +56,7 @@ export function createViews(scope: ServerScope) {
   }
 
   async function skuDetail(id: string): Promise<SkuDetail> {
-    const sku = await mustGet<Sku>('skus', id, '품목');
+    const sku = await mustGet('skus', id, '품목');
     const [stocks, locations, movements] = await Promise.all([
       load.stocks(),
       load.locations(),
@@ -130,7 +130,7 @@ export function createViews(scope: ServerScope) {
   }
 
   async function taskDetail(id: string): Promise<CountTaskDetail> {
-    const task = await mustGet<CountTask>('counts', id, '실사 작업');
+    const task = await mustGet('counts', id, '실사 작업');
     const [lines, skus, locations, movements] = await Promise.all([
       load.lines(),
       load.skus(),
@@ -253,7 +253,7 @@ export function createViews(scope: ServerScope) {
   }
 
   async function locationDetail(id: string): Promise<LocationDetail> {
-    await mustGet<Location>('locations', id, '로케이션');
+    await mustGet('locations', id, '로케이션');
     const overview = (await locationOverview()).find((item) => item.location.id === id)!;
     const [stocks, skus] = await Promise.all([load.stocks(), load.skus()]);
     const items = stocks
@@ -286,7 +286,7 @@ export function createViews(scope: ServerScope) {
   }
 
   async function orderDetail(id: string): Promise<OrderDetail> {
-    const order = await mustGet<ShipmentOrder>('orders', id, '출고 지시');
+    const order = await mustGet('orders', id, '출고 지시');
     const [users, skus, locations] = await Promise.all([
       load.users(),
       load.skus(),

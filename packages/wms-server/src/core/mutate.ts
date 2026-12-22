@@ -18,7 +18,7 @@ export function createMutate(scope: ServerScope) {
     return lock(async () => {
       const idemId = ctx.idempotencyKey ? `${ctx.user.id}:${scope}:${ctx.idempotencyKey}` : null;
       if (idemId) {
-        const replay = await db.get<IdempotencyRecord>('idempotency', idemId);
+        const replay = await db.get('idempotency', idemId);
         if (replay) {
           return json(replay.status, replay.body, replay.etag, { 'Idempotent-Replayed': 'true' });
         }
@@ -37,8 +37,8 @@ export function createMutate(scope: ServerScope) {
       const previous = new Map<string, Record<string, unknown>>();
       for (const store of new Set(tracked.map((op) => op.store))) {
         const ids = tracked.filter((op) => op.store === store).map((op) => op.put.id);
-        for (const doc of await db.getMany<{ id: string }>(store, ids)) {
-          previous.set(`${store}/${doc.id}`, doc);
+        for (const doc of await db.getMany(store, ids)) {
+          previous.set(`${store}/${doc.id}`, { ...doc });
         }
       }
       const locations = tracked.some((op) => op.store !== 'skus') ? await load.locations() : [];

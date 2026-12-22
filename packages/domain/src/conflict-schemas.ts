@@ -4,52 +4,8 @@
  */
 import * as z from 'zod/mini';
 import type { Schema } from './schemas';
+import { skuSchema, stockLevelSchema } from './store-schemas';
 import type { Sku, StockLevel } from './types';
-
-function versioned() {
-  return { version: z.number(), updatedAt: z.string(), updatedBy: z.string() };
-}
-
-function sku(): Schema<Sku> {
-  return z.object({
-    ...versioned(),
-    id: z.string(),
-    code: z.string(),
-    barcode: z.string(),
-    name: z.string(),
-    category: z.enum([
-      'electronics',
-      'packaging',
-      'tools',
-      'household',
-      'food',
-      'apparel',
-      'chilled',
-      'frozen',
-      'beauty',
-      'pet',
-    ]),
-    unit: z.string(),
-    unitCost: z.number(),
-    safetyStock: z.number(),
-    weight: z.number(),
-    dimensions: z.tuple([z.number(), z.number(), z.number()]),
-    shape: z.enum(['box', 'bottle', 'can', 'pouch', 'tube', 'roll']),
-    hue: z.number(),
-    description: z.string(),
-  });
-}
-
-function stockLevel(): Schema<StockLevel> {
-  return z.object({
-    ...versioned(),
-    id: z.string(),
-    skuId: z.string(),
-    locationId: z.string(),
-    onHand: z.number(),
-    reserved: z.number(),
-  });
-}
 
 let skuConflict: Schema<{ sku: Sku; stocks: StockLevel[] }> | undefined;
 /**
@@ -57,5 +13,5 @@ let skuConflict: Schema<{ sku: Sku; stocks: StockLevel[] }> | undefined;
  * 오류 본문은 외부 입력이라 모양을 확인한 뒤 씁니다(다른 칸은 버림).
  */
 export function skuConflictSchema(): Schema<{ sku: Sku; stocks: StockLevel[] }> {
-  return (skuConflict ??= z.object({ sku: sku(), stocks: z.array(stockLevel()) }));
+  return (skuConflict ??= z.object({ sku: skuSchema(), stocks: z.array(stockLevelSchema()) }));
 }

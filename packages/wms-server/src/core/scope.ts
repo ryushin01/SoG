@@ -10,6 +10,7 @@ import type {
   StockLevel,
   User,
 } from '@sog/domain';
+import type { StoreDocs } from '../docs';
 import type { StoreName } from '../idb';
 import type { Lock } from '../lock';
 import type { Storage } from '../storage';
@@ -44,7 +45,7 @@ export interface ScopeBase {
 }
 
 export interface ServerScope extends ScopeBase {
-  mustGet<T>(store: StoreName, id: string, label: string): Promise<T>;
+  mustGet<K extends StoreName>(store: K, id: string, label: string): Promise<StoreDocs[K]>;
   requireVersion(
     ctx: Context,
     resource: { version: number },
@@ -60,8 +61,12 @@ export interface ServerScope extends ScopeBase {
 export function createScope(base: ScopeBase): ServerScope {
   const { db, now } = base;
 
-  async function mustGet<T>(store: StoreName, id: string, label: string): Promise<T> {
-    const value = await db.get<T>(store, id);
+  async function mustGet<K extends StoreName>(
+    store: K,
+    id: string,
+    label: string,
+  ): Promise<StoreDocs[K]> {
+    const value = await db.get(store, id);
     if (!value) throw new HttpError(404, 'NOT_FOUND', `${label}을(를) 찾을 수 없습니다.`);
     return value;
   }

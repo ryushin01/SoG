@@ -1,12 +1,14 @@
 {
   "name": "@sog/domain",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./requests": "./src/request-schemas.ts",
-    "./conflict": "./src/conflict-schemas.ts"
+    "./conflict": "./src/conflict-schemas.ts",
+    "./stores": "./src/store-schemas.ts",
+    "./copies": "./src/copy-schemas.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

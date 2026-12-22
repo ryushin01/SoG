@@ -1,5 +1,5 @@
 /** 기준 정보·로그인·운영 현황·창고 도면·활동 기록·데모 초기화 */
-import { check, type Activity, type LoginResponse } from '@sog/domain';
+import { check, type LoginResponse } from '@sog/domain';
 import { loginRequestSchema } from '@sog/domain/requests';
 import { DEMO_PASSWORD, issueToken } from '../auth';
 import { intParam, json, MAX_LIST_LIMIT } from '../core/http';
@@ -47,7 +47,7 @@ export function systemRoutes(scope: ServerScope, views: Views): Route[] {
         // 종류는 묶음으로 거릅니다: count는 count.created·count.line …, order는 order.* 모두.
         const kind = ctx.query.get('kind');
         const by = ctx.query.get('by');
-        const matched = (await db.all<Activity>('activity'))
+        const matched = (await db.all('activity'))
           .filter(
             (item) =>
               (!kind || item.kind === kind || item.kind.startsWith(`${kind}.`)) &&
