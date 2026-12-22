@@ -47,4 +47,15 @@ describe('HTTP 도우미', () => {
     expect(toApiError(conflict).code).toBe('VERSION_CONFLICT');
     expect(toApiError(new HttpErrorResponse({ status: 0, error: null })).code).toBe('NETWORK');
   });
+
+  it('오류 본문이 ApiError 모양이 아니면 상태 코드로 정하고, HTTP 오류가 아니면 그 문구를 쓴다', () => {
+    // code가 글자가 아닌 본문, 글자 본문은 서버 오류 본문으로 보지 않습니다.
+    expect(toApiError(new HttpErrorResponse({ status: 0, error: { code: 412 } })).code).toBe(
+      'NETWORK',
+    );
+    expect(toApiError(new HttpErrorResponse({ status: 500, error: '오류' })).code).toBe(
+      'VALIDATION',
+    );
+    expect(toApiError(new Error('끊김')).message).toBe('끊김');
+  });
 });

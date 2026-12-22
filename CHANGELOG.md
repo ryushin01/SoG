@@ -1,5 +1,14 @@
 # 버전 기록
 
+## 1.9.2 - 2026-12-23
+
+앱·서버 코드의 타입 단언(`as`)을 없애고, 다시 늘지 않게 린트로 막았습니다. 화면 동작은 바뀌지 않습니다.
+
+- 린트: `@typescript-eslint/consistent-type-assertions`(`assertionStyle: 'never'`, `as const`는 허용)를 켬. 테스트·스토리·E2E와 저장 계층(IndexedDB·Postgres·기기 사본의 제네릭 경계 6개 파일)만 `eslint.config.mjs`에서 좁게 예외로 둠
+- 외부 입력: 버전 충돌(412) 응답의 최신 품목·재고(`ApiError.current`)를 zod 스키마(`@sog/domain/conflict`의 `skuConflictSchema`)로 확인한 뒤 품목 수정·재고 조정 폼에 씀. 모양이 다르면 비교 없이 오류 문구로 알림. 지연 조각에만 들어가도록 하위 경로로 나눠 첫 화면 JS는 예산 안(백오피스 120.87/121 kB, 현장 앱 110.98/111 kB)
+- 타입 가드·정확한 타입: 오류 본문(`toApiError`), 다른 탭 접속 표시 메시지, 막힌 시도 이력(`blockedHistory`), 재고 알림의 쓰기 문서, 품목 목록 쿼리(분류·상태·구역은 정해진 키만, 모르는 값은 전체), 토큰 분해, 바코드 감지기, 요청 본문(`JSON.parse`는 `unknown`), 시드·보관 기간 표(`entriesOf`), 변경 이력 복원 값
+- 테스트: 충돌 스키마(`schemas.test.ts`), 막힌 시도 이력(`core/history.test.ts`), 오류 본문 변환·잘못된 접속 표시 메시지 경우를 더함
+
 ## 1.9.1 - 2026-12-23
 
 Dependabot이 올린 개발 도구 수 버전 갱신 5건(#77~#81)을 ryushin01 커밋으로 다시 만들어 한 번에 반영했습니다. 앱 동작은 바뀌지 않습니다.

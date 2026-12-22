@@ -9,6 +9,7 @@ import { fakerKO as faker } from '@faker-js/faker';
 import {
   allocate,
   ean13CheckDigit,
+  entriesOf,
   stockStatus,
   type Activity,
   type CountLine,
@@ -327,10 +328,7 @@ function pad(n: number, size = 2): string {
 
 function buildLocations(): Location[] {
   const locations: Location[] = [];
-  for (const [zone, [aisles, racks, levels]] of Object.entries(LAYOUT) as [
-    ZoneCode,
-    [number, number, number],
-  ][]) {
+  for (const [zone, [aisles, racks, levels]] of entriesOf(LAYOUT)) {
     for (let aisle = 1; aisle <= aisles; aisle++) {
       for (let rack = 1; rack <= racks; rack++) {
         for (let level = 1; level <= levels; level++) {
@@ -395,10 +393,7 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
   const skus: Sku[] = [];
   const stocks: StockLevel[] = [];
   let serial = 10201;
-  for (const [category, group] of Object.entries(CATALOG) as [
-    SkuCategory,
-    (typeof CATALOG)[SkuCategory],
-  ][]) {
+  for (const [category, group] of entriesOf(CATALOG)) {
     group.items.forEach(([name, shape, unit, cost], index) => {
       const id = `sku-${serial}`;
       const first12 = `880${pad(serial, 6)}${pad(index, 3)}`;

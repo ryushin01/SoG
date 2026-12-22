@@ -56,7 +56,7 @@ pnpm check perf          # 번들 예산(.size-limit.json), Lighthouse(성능 90
 
 ## 5. 코드 스타일
 
-- TypeScript strict(`tsconfig.base.json`, `tsconfig.angular.json`), `any`·`as` 단언·`@ts-ignore` 금지. 외부 입력(요청 본문, 기기 저장값, 로그인 응답)은 zod 스키마(`@sog/domain`)로 확인합니다.
+- TypeScript strict(`tsconfig.base.json`, `tsconfig.angular.json`), `any`·`as` 단언·`@ts-ignore` 금지. `as` 단언은 ESLint `consistent-type-assertions`(`never`)가 막고, 예외는 테스트·스토리·E2E와 저장 계층 6개 파일뿐입니다(`eslint.config.mjs`, 2026-12-23 결정). 외부 입력(요청 본문, 기기 저장값, 로그인 응답)은 zod 스키마(`@sog/domain`)로 확인합니다.
 - 서식은 Prettier(`.prettierrc.json`: `printWidth: 100`, `singleQuote`, `semi`, `trailingComma: all`, HTML은 `angular` 파서)와 `.editorconfig`, 린트는 ESLint(`--max-warnings 0`, `simple-import-sort`)와 CSS는 Stylelint(`.stylelintrc.json`, `stylelint-config-standard`, 클래스 이름은 BEM 허용)를 따릅니다.
 - Angular 규칙: NgModule·`*ngIf` 없음, 상태는 `signal`·`computed`, 입력은 `input()`·`model()`, 출력은 `output()`, 모든 컴포넌트 `OnPush`. 오류 상태인 `resource`는 `hasValue()`를 먼저 확인합니다.
 - 브라우저 안 데모 서버(`@sog/wms-server`)는 앱 코드에서 정적으로 가져오지 않습니다(`import()`로만, 테스트 제외).

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { form, FormField, maxLength, min, required, submit } from '@angular/forms/signals';
 import { formatNumber, type Sku, type SkuDetail } from '@sog/domain';
+import { skuConflictSchema } from '@sog/domain/conflict';
 import { isVersionConflict, Presence, SubmitLock, toApiError } from '@/shared/api';
 import { FieldErrors, Toaster } from '@/shared/ui';
 import { SkuApi } from '@/entities/sku';
@@ -184,7 +185,13 @@ export class EditSkuForm {
         } catch (error) {
           const apiError = toApiError(error);
           if (isVersionConflict(apiError)) {
-            this.conflict.set((apiError.current as SkuDetail).sku);
+            // 충돌 응답의 최신 품목은 외부 입력이라 스키마로 확인합니다. 모양이 다르면 비교 없이 오류로 알립니다.
+            const parsed = skuConflictSchema().safeParse(apiError.current);
+            if (!parsed.success) {
+              this.serverError.set(apiError.message);
+              return;
+            }
+            this.conflict.set(parsed.data.sku);
             this.incoming.set(null);
             this.conflicted.emit();
           } else {

@@ -14,10 +14,15 @@ export function idempotencyKey(): string {
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
 
+/** 서버 오류 본문({ code, message, current? })인지 확인합니다. 예전과 같이 code 글자만 보고 판단합니다. */
+function isApiError(body: unknown): body is ApiError {
+  // Object(…)는 null·글자도 객체로 바꿔 줘, code 칸이 글자인지만 짧게 확인합니다.
+  return typeof Object(body).code === 'string';
+}
+
 export function toApiError(error: unknown): ApiError {
   if (error instanceof HttpErrorResponse) {
-    const body = error.error as Partial<ApiError> | null;
-    if (body && typeof body === 'object' && typeof body.code === 'string') return body as ApiError;
+    if (isApiError(error.error)) return error.error;
     if (error.status === 0)
       return { code: 'NETWORK', message: '네트워크에 연결되어 있지 않습니다.' };
     return { code: 'VALIDATION', message: error.message };

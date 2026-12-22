@@ -66,9 +66,9 @@ export async function verifyToken(
   token: string,
   nowSeconds: number,
 ): Promise<string | null> {
-  const parts = token.split('.');
-  if (parts.length !== 3) return null;
-  const [user, exp, sig] = parts as [string, string, string];
+  const [user, exp, sig, ...rest] = token.split('.');
+  // 점으로 나눈 세 조각(사용자.만료.서명)이 아니면 잘못된 토큰입니다.
+  if (user === undefined || exp === undefined || sig === undefined || rest.length > 0) return null;
   const expiresAt = Number(exp);
   if (!Number.isInteger(expiresAt) || expiresAt <= nowSeconds) return null;
   const signature = fromBase64url(sig);

@@ -101,7 +101,10 @@ export class Database {
     cursor.onsuccess = () => {
       const current = cursor.result;
       if (!current) return;
-      const at = (current.value as { at?: unknown }).at;
+      // 커서 값은 저장된 문서(any)라 unknown으로 받아 시각 칸만 꺼냅니다.
+      const value: unknown = current.value;
+      const at =
+        typeof value === 'object' && value !== null && 'at' in value ? value.at : undefined;
       if (typeof at === 'string' && at < before) {
         current.delete();
         deleted++;

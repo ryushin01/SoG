@@ -227,18 +227,22 @@ function newTabId(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
+/** 다른 탭이 보낸 메시지(외부 입력)가 키로 값을 꺼낼 수 있는 객체인지 */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
 function parseMessage(raw: unknown): Message | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const value = raw as Record<string, unknown>;
+  if (!isRecord(raw)) return null;
+  const value = raw;
   if (value['type'] === 'ping') return { type: 'ping' };
   if (value['type'] === 'leave' && typeof value['tabId'] === 'string') {
     return { type: 'leave', tabId: value['tabId'] };
   }
-  const peer = value['peer'] as Record<string, unknown> | undefined;
+  const peer = value['peer'];
   if (
     value['type'] === 'here' &&
-    peer &&
-    typeof peer === 'object' &&
+    isRecord(peer) &&
     typeof peer['tabId'] === 'string' &&
     typeof peer['userId'] === 'string' &&
     typeof peer['resource'] === 'string'
