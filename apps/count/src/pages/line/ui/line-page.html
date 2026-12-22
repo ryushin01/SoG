@@ -156,6 +156,7 @@
           </p>
         </details>
       </div>
+      <cnt-pull-to-refresh [refresh]="refresh" />
     </div>
   </article>
   <p class="visually-hidden" role="status">{{ savedMessage() }}</p>
@@ -166,6 +167,7 @@
       message="품목을 불러오지 못했습니다."
       (retry)="detail.reload()"
     />
+    <cnt-pull-to-refresh [refresh]="refresh" />
   </div>
 } @else if (detail.isLoading()) {
   <div class="page"><cnt-state-message message="품목을 불러오는 중입니다." /></div>

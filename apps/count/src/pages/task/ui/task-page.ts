@@ -11,7 +11,7 @@ import { Router, RouterLink } from '@angular/router';
 import { type CountLineView, skuArtUrl, ZONE_LABEL } from '@sog/domain';
 import { NetworkState, Presence, SubmitLock, toApiError, WmsHost } from '@/shared/api';
 import { AgoPipe, DayPipe } from '@/shared/lib';
-import { StateMessage } from '@/shared/ui';
+import { offlineNote, PullToRefresh, StateMessage } from '@/shared/ui';
 import {
   LINE_STATE_LABEL,
   LINE_STATE_TONE,
@@ -32,6 +32,7 @@ import { Outbox } from '@/entities/outbox';
     AgoPipe,
     DayPipe,
     StateMessage,
+    PullToRefresh,
     Progress,
     TaskStatusPill,
     ScanField,
@@ -102,6 +103,15 @@ export class TaskPage {
         this.detail.reload();
     });
   }
+
+  /** 당겨서 새로 고침·"다시 불러오기": 작업을 새로 받아 올 때까지 기다립니다. 보낼함의 기록은 지우지 않습니다. */
+  protected readonly refresh = async (): Promise<string | undefined> => {
+    // 보낼함에 남은 실사를 먼저 보내 새로 받은 내용에 반영되게 합니다. 오프라인이면 보내지 않고 기기에 그대로 둡니다.
+    await this.outbox.flush();
+    const result = await this.repo.detail(this.taskId());
+    this.detail.set(result);
+    return offlineNote(result);
+  };
 
   protected open(line: CountLineView): void {
     void this.router.navigate(['/tasks', line.taskId, 'lines', line.id]);

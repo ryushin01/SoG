@@ -13,7 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 import { type ArtView, CATEGORY_LABEL, skuArtUrl, ZONE_LABEL } from '@sog/domain';
 import { Presence, WmsHost } from '@/shared/api';
 import { AgoPipe } from '@/shared/lib';
-import { StateMessage } from '@/shared/ui';
+import { offlineNote, PullToRefresh, StateMessage } from '@/shared/ui';
 import {
   LINE_STATE_LABEL,
   LINE_STATE_TONE,
@@ -35,7 +35,7 @@ const VIEWS: { view: ArtView; label: string }[] = [
 @Component({
   selector: 'cnt-line-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, AgoPipe, StateMessage, CountForm, PeerNotice],
+  imports: [RouterLink, AgoPipe, StateMessage, PullToRefresh, CountForm, PeerNotice],
   templateUrl: './line-page.html',
   styleUrl: './line-page.css',
 })
@@ -114,6 +114,18 @@ export class LinePage {
         this.detail.reload();
     });
   }
+
+  /**
+   * 당겨서 새로 고침·"다시 불러오기": 작업을 새로 받아 올 때까지 기다립니다. 보낼함의 기록은 지우지 않고,
+   * 품목 버전이 그대로면 입력 중인 수량도 남습니다(폼은 품목·버전이 바뀔 때만 새로 만듦).
+   */
+  protected readonly refresh = async (): Promise<string | undefined> => {
+    // 보낼함에 남은 실사를 먼저 보내 새로 받은 내용에 반영되게 합니다. 오프라인이면 보내지 않고 기기에 그대로 둡니다.
+    await this.outbox.flush();
+    const result = await this.repo.detail(this.taskId());
+    this.detail.set(result);
+    return offlineNote(result);
+  };
 
   protected showView(index: number, gallery: HTMLElement): void {
     this.activeView.set(index);
