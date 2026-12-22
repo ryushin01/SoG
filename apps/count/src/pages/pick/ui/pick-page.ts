@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
 import { ORDER_STATUS_LABEL, skuArtUrl } from '@sog/domain';
 import { NetworkState, Presence, WmsHost } from '@/shared/api';
 import { AgoPipe } from '@/shared/lib';
-import { StateMessage } from '@/shared/ui';
+import { offlineNote, PullToRefresh, StateMessage } from '@/shared/ui';
 import { Progress } from '@/entities/count-task';
 import { PickApi } from '@/entities/pick-order';
 import { PickForm } from '@/features/pick-item';
@@ -23,7 +23,7 @@ import { PeerNotice } from '@/features/show-presence';
 @Component({
   selector: 'cnt-pick-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, AgoPipe, StateMessage, Progress, PickForm, PeerNotice],
+  imports: [RouterLink, AgoPipe, StateMessage, PullToRefresh, Progress, PickForm, PeerNotice],
   templateUrl: './pick-page.html',
   styleUrl: './pick-page.css',
 })
@@ -76,6 +76,13 @@ export class PickPage {
         this.detail.reload();
     });
   }
+
+  /** 당겨서 새로 고침·"다시 불러오기": 동선을 새로 받아 올 때까지 기다립니다. */
+  protected readonly refresh = async (): Promise<string | undefined> => {
+    const result = await this.api.detail(this.orderId());
+    this.detail.set(result);
+    return offlineNote(result);
+  };
 
   protected toggle(id: string): void {
     this.open.set(this.open() === id ? '' : id);

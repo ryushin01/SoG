@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ORDER_STATUS_LABEL } from '@sog/domain';
 import { NetworkState, WmsHost } from '@/shared/api';
 import { AgoPipe, DayPipe } from '@/shared/lib';
-import { StateMessage } from '@/shared/ui';
+import { offlineNote, PullToRefresh, StateMessage } from '@/shared/ui';
 import { Progress } from '@/entities/count-task';
 import { OperatorSession } from '@/entities/operator';
 import { PickApi } from '@/entities/pick-order';
@@ -11,7 +11,7 @@ import { PickApi } from '@/entities/pick-order';
 @Component({
   selector: 'cnt-picks-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, AgoPipe, DayPipe, StateMessage, Progress],
+  imports: [RouterLink, AgoPipe, DayPipe, StateMessage, PullToRefresh, Progress],
   template: `
     <div class="page">
       <p class="caption">{{ session.operator()?.team }}</p>
@@ -64,6 +64,7 @@ import { PickApi } from '@/entities/pick-order';
       } @else {
         <cnt-state-message message="출고 지시를 불러오는 중입니다." />
       }
+      <cnt-pull-to-refresh [refresh]="refresh" />
     </div>
   `,
   styles: `
@@ -130,6 +131,15 @@ export class PicksPage {
     },
     loader: ({ params }) => this.api.list(params.id),
   });
+
+  /** 당겨서 새로 고침·"다시 불러오기": 목록을 새로 받아 올 때까지 기다립니다. */
+  protected readonly refresh = async (): Promise<string | undefined> => {
+    const id = this.session.operatorId();
+    if (!id) return undefined;
+    const result = await this.api.list(id);
+    this.orders.set(result);
+    return offlineNote(result);
+  };
 
   constructor() {
     inject(WmsHost).onChange(['*', 'orders'], () => this.orders.reload());

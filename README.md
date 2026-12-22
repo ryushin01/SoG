@@ -1,7 +1,7 @@
 # SoG - System of Goods
 
 [![CI](https://github.com/ryushin01/SoG/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/SoG/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.8.3-911a46)
+![version](https://img.shields.io/badge/version-1.9.0-911a46)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
@@ -70,6 +70,7 @@
 | 바코드 | 현장 스캐너(키보드 입력)나 카메라(BarcodeDetector 지원 기기)로 찍으면 해당 품목으로 이동, 진동으로 결과 알림 |
 | 함께 세기 | 다른 작업자가 같은 품목 앞에 있으면 알려 이중 실사를 막음 |
 | 오프라인 | 센 수량은 기기 보낼함에 먼저 저장, 연결되면 자동으로 보냄. 진행 중 작업은 미리 받아 둠 |
+| 당겨서 새로 고침 | 작업 목록·작업·품목·피킹 목록·피킹 화면 맨 위에서 아래로 당기거나 화면 끝의 **다시 불러오기**를 누르면 새로 받음. 보낼함의 미전송 실사는 지우지 않고(연결되어 있으면 먼저 보냄), 오프라인이면 기기에 받아 둔 내용으로 안내 |
 | 설치 | 서비스 워커와 앱 매니페스트로 홈 화면에 설치, 연결이 끊긴 곳에서도 열림, 새 버전 알림 |
 
 **동시성 제어**: 서명 토큰 로그인과 역할 검사, ETag·If-Match 낙관적 잠금(412 충돌 비교), 쓰기 직렬화(브라우저는 Web Locks, 서버는 Postgres 트랜잭션 잠금), 재고 예약, 멱등 키, 실사 중 이동을 반영하는 정산 규칙, 중복 제출 잠금, BroadcastChannel 실시간 반영, 충돌 전에 알려 주는 접속 표시(presence). 자세한 내용은 [동시성 제어](docs/concurrency.md)에 있습니다.

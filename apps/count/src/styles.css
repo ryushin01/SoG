@@ -55,6 +55,8 @@
 }
 
 html {
+  /* 앱이 직접 당겨서 새로 고침을 하므로 브라우저 기본 당김(페이지 전체 다시 열기)은 끕니다. */
+  overscroll-behavior-y: contain;
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
