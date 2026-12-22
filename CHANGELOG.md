@@ -1,5 +1,13 @@
 # 버전 기록
 
+## 1.9.1 - 2026-12-23
+
+Dependabot이 올린 개발 도구 수 버전 갱신 5건(#77~#81)을 ryushin01 커밋으로 다시 만들어 한 번에 반영했습니다. 앱 동작은 바뀌지 않습니다.
+
+- Storybook: `storybook`·`@storybook/addon-a11y`·`addon-docs`·`addon-vitest`·`angular-vite`·`eslint-plugin-storybook` 10.6.9 → 10.6.10(#77)
+- 테스트 도구: `@playwright/test` 1.65.1 → 1.65.2(#78, 잠금 파일도 1.65.2로 두어 1.66으로 넘어가지 않게 함), `fake-indexeddb` 6.2.8 → 6.2.9(#81)
+- 빌드 도구: `@analogjs/vite-plugin-angular` 2.9.6 → 2.9.8(#79), `fontverter` 2.0.0 → 2.1.0(#80)
+
 ## 1.9.0 - 2026-12-22
 
 현장 실사 앱의 데이터 화면에 당겨서 새로 고침을 넣었습니다. 보낼함에 남은 미전송 실사는 새로 고쳐도 그대로 남습니다.

@@ -1,6 +1,6 @@
 {
   "name": "@sog/e2e",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@sog/backoffice": "workspace:*",
     "@sog/count": "workspace:*",
     "@types/node": "^24",
