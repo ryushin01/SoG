@@ -8,8 +8,8 @@
 | 업무 서버 | 브라우저 안 | Cloudflare Worker(`/api`, Hyperdrive로 싱가포르 Neon에 연결) |
 | 저장 | IndexedDB(`sog-wms`) | Neon Postgres(싱가포르), 로컬은 PGlite |
 | 쓰기 직렬화 | Web Locks(같은 브라우저의 탭 사이) | 트랜잭션 + `pg_advisory_xact_lock`(Worker 실행 환경 사이) |
-| 변경 알림 | BroadcastChannel | `events` 테이블 + `/api/live` 폴링 |
-| 접속 표시 | BroadcastChannel | `presence` 테이블 + `/api/live`(같은 요청) |
+| 변경 알림 | BroadcastChannel | `events` 테이블 + tRPC `live`(`POST /api/trpc/live`) 폴링 |
+| 접속 표시 | BroadcastChannel | `presence` 테이블 + tRPC `live`(같은 요청) |
 | 데이터를 보는 범위 | 이 브라우저만 | 모든 기기 |
 
 ## 모드 고르기

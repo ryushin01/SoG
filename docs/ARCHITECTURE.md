@@ -37,7 +37,7 @@ pnpm + Turborepo 모노레포입니다. 화면 두 개(백오피스, 현장 실�
 ## 데이터 흐름과 동시성
 
 - 쓰기는 `mutate(ctx, 멱등 범위, 처리기)`로 감싸 버전 검사(412), 멱등 키, 직렬화, 변경 이력을 한곳에서 처리합니다. 자세한 규칙과 화면 쪽 처리는 [docs/concurrency.md](concurrency.md), 흐름도는 [docs/sequence-diagrams.md](sequence-diagrams.md).
-- 변경 알림과 접속 표시는 `POST /api/live` 한 요청(쿼리 하나)으로 폴링합니다(tRPC `live`, 묶음 요청 없음).
+- 변경 알림과 접속 표시는 tRPC `live` 한 요청(`POST /api/trpc/live`, 쿼리 하나)으로 폴링합니다(묶음 요청 없음). 옛 `POST /api/live`는 1.5.0까지의 화면을 위해서만 남겨 둡니다.
 - 저장은 저장소별 jsonb 문서(`docs`), 변경 피드(`events`), 접속 표시(`presence`) 세 테이블입니다.
 
 ## 배포 구조
