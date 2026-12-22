@@ -1,12 +1,5 @@
 /** 품목(목록·상세·변경 이력·수정), 재고 조정, 입출고 */
-import {
-  available,
-  type HistoryEntry,
-  type Location,
-  type Movement,
-  type Sku,
-  type StockLevel,
-} from '@sog/domain';
+import { available, type Movement, type StockLevel } from '@sog/domain';
 import { adjustRequestSchema, movementRequestSchema, skuPatchSchema } from '@sog/domain/requests';
 import { intParam, json, MAX_LIST_LIMIT, parseBody } from '../core/http';
 import type { Mutate } from '../core/mutate';
@@ -21,7 +14,7 @@ export function skuRoutes(scope: ServerScope, views: Views, mutate: Mutate): Rou
 
   async function createMovement(ctx: Context, body: unknown): Promise<MutationResult> {
     const request = parseBody(movementRequestSchema(), body);
-    const sku = await mustGet<Sku>('skus', request.skuId, '품목');
+    const sku = await mustGet('skus', request.skuId, '품목');
     const { qty, reason } = request;
     const stocks = (await load.stocks()).filter((stock) => stock.skuId === sku.id);
     const locations = await load.locations();
@@ -111,8 +104,8 @@ export function skuRoutes(scope: ServerScope, views: Views, mutate: Mutate): Rou
       'GET',
       '/api/skus/:id/history',
       async (_ctx, { id }) => {
-        await mustGet<Sku>('skus', id!, '품목');
-        const items = (await db.all<HistoryEntry>('history'))
+        await mustGet('skus', id!, '품목');
+        const items = (await db.all('history'))
           .filter((entry) => entry.skuId === id)
           .sort((a, b) => b.at.localeCompare(a.at))
           .slice(0, 60);
@@ -133,7 +126,7 @@ export function skuRoutes(scope: ServerScope, views: Views, mutate: Mutate): Rou
       '/api/skus/:id',
       (ctx, { id }) =>
         mutate(ctx, `sku:${id}`, async () => {
-          const sku = await mustGet<Sku>('skus', id!, '품목');
+          const sku = await mustGet('skus', id!, '품목');
           await requireVersion(ctx, sku, () => skuDetail(id!));
           const patch = parseBody(skuPatchSchema(), ctx.body);
           const next = touch(
@@ -166,7 +159,7 @@ export function skuRoutes(scope: ServerScope, views: Views, mutate: Mutate): Rou
       '/api/stocks/:id/adjust',
       (ctx, { id }) =>
         mutate(ctx, `adjust:${id}`, async () => {
-          const stock = await mustGet<StockLevel>('stocks', id!, '재고');
+          const stock = await mustGet('stocks', id!, '재고');
           await requireVersion(ctx, stock, () => skuDetail(stock.skuId));
           const { onHand, reason } = parseBody(adjustRequestSchema(), ctx.body);
           const delta = onHand - stock.onHand;
@@ -179,8 +172,8 @@ export function skuRoutes(scope: ServerScope, views: Views, mutate: Mutate): Rou
             );
           }
           const next = touch({ ...stock, onHand }, ctx.user);
-          const sku = (await db.get<Sku>('skus', stock.skuId))!;
-          const location = (await db.get<Location>('locations', stock.locationId))!;
+          const sku = (await db.get('skus', stock.skuId))!;
+          const location = (await db.get('locations', stock.locationId))!;
           const movement: Movement = {
             id: newId('mv'),
             type: 'adjustment',

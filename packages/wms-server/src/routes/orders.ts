@@ -5,7 +5,6 @@ import {
   ORDER_STATUS_LABEL,
   type Movement,
   type ShipmentOrder,
-  type Sku,
   type StockLevel,
 } from '@sog/domain';
 import { createOrderRequestSchema, pickRequestSchema } from '@sog/domain/requests';
@@ -132,7 +131,7 @@ export function orderRoutes(scope: ServerScope, views: Views, mutate: Mutate): R
     allocationId: string,
     body: unknown,
   ): Promise<MutationResult> {
-    const order = await mustGet<ShipmentOrder>('orders', orderId, '출고 지시');
+    const order = await mustGet('orders', orderId, '출고 지시');
     requireAssignee(ctx, order.assigneeId);
     await requireVersion(ctx, order, () => orderDetail(orderId));
     if (order.status !== 'reserved' && order.status !== 'picking') {
@@ -170,7 +169,7 @@ export function orderRoutes(scope: ServerScope, views: Views, mutate: Mutate): R
       { ...order, lines, status: done ? ('picked' as const) : ('picking' as const) },
       ctx.user,
     );
-    const sku = (await db.get<Sku>('skus', line.skuId))!;
+    const sku = (await db.get('skus', line.skuId))!;
     return {
       body: next,
       etag: next.version,
@@ -195,7 +194,7 @@ export function orderRoutes(scope: ServerScope, views: Views, mutate: Mutate): R
   }
 
   async function shipOrder(ctx: Context, id: string): Promise<MutationResult> {
-    const order = await mustGet<ShipmentOrder>('orders', id, '출고 지시');
+    const order = await mustGet('orders', id, '출고 지시');
     await requireVersion(ctx, order, () => orderDetail(id));
     if (order.status !== 'picked') {
       throw new HttpError(
@@ -272,7 +271,7 @@ export function orderRoutes(scope: ServerScope, views: Views, mutate: Mutate): R
   }
 
   async function cancelOrder(ctx: Context, id: string): Promise<MutationResult> {
-    const order = await mustGet<ShipmentOrder>('orders', id, '출고 지시');
+    const order = await mustGet('orders', id, '출고 지시');
     await requireVersion(ctx, order, () => orderDetail(id));
     if (order.status === 'shipped' || order.status === 'cancelled') {
       throw new HttpError(

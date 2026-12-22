@@ -5,6 +5,7 @@ export {
   TOKEN_TTL_SECONDS,
   verifyToken,
 } from './auth';
+export { parseDoc, type StoreDocs } from './docs';
 export { DB_VERSION, type StoreName, STORES, type WriteOp } from './idb';
 export { createLock, type Lock } from './lock';
 export { materializeSeed, setDefaultSeedLoader, USERS, ZONES } from './seed';

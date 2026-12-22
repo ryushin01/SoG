@@ -1,4 +1,5 @@
 import type { ChangeEvent } from '@sog/domain';
+import type { StoreDocs } from './docs';
 import type { StoreName, WriteOp } from './idb';
 
 /**
@@ -6,10 +7,11 @@ import type { StoreName, WriteOp } from './idb';
  * 쓰기는 한 번의 write 호출 안에서 모두 반영되거나 모두 취소되어야 합니다.
  */
 export interface Storage {
-  get<T>(store: StoreName, id: string): Promise<T | undefined>;
+  /** 읽은 문서는 저장소 스키마(`docs.ts`)로 확인해 저장소에 맞는 타입으로 돌려줍니다. */
+  get<K extends StoreName>(store: K, id: string): Promise<StoreDocs[K] | undefined>;
   /** 여러 문서를 한 번에 읽습니다(Postgres는 쿼리 하나). 없는 ID는 빠지고 순서는 정하지 않습니다. */
-  getMany<T extends { id: string }>(store: StoreName, ids: readonly string[]): Promise<T[]>;
-  all<T>(store: StoreName): Promise<T[]>;
+  getMany<K extends StoreName>(store: K, ids: readonly string[]): Promise<StoreDocs[K][]>;
+  all<K extends StoreName>(store: K): Promise<StoreDocs[K][]>;
   write(ops: WriteOp[]): Promise<void>;
   /**
    * 기록 시각(`at`, ISO 문자열)이 before보다 이른 문서를 지우고 지운 수를 돌려줍니다.

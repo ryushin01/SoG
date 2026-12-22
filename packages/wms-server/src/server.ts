@@ -6,19 +6,7 @@
  * - core/: 공통 타입·HTTP 도우미, 공통 범위(scope), 조회 모델(views), 쓰기 공통 처리(mutate), 변경 이력
  * - routes/: 시스템(기준 정보·로그인·운영 현황·도면·활동 기록·초기화), 품목·입출고, 재고 실사, 출고 지시
  */
-import type {
-  Activity,
-  ApiError,
-  ChangeEvent,
-  CountLine,
-  CountTask,
-  Location,
-  Movement,
-  ShipmentOrder,
-  Sku,
-  StockLevel,
-  User,
-} from '@sog/domain';
+import type { Activity, ApiError, ChangeEvent, User } from '@sog/domain';
 import { entriesOf } from '@sog/domain';
 import { SEED_STORES } from '@sog/domain/requests';
 import { LOCAL_AUTH_SECRET, verifyToken } from './auth';
@@ -86,7 +74,7 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
   async function ensureSeed(): Promise<void> {
     if (seedKnown) return;
     const seeded = async () => {
-      const meta = await db.get<{ version?: number }>('meta', SEED_KEY);
+      const meta = await db.get('meta', SEED_KEY);
       return reseedOnVersionChange
         ? meta?.version === SEED_VERSION
         : meta !== undefined && meta !== null;
@@ -122,7 +110,7 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
   function cachedUsers(): Promise<User[]> {
     const at = Date.now();
     if (!usersCache || at - usersCache.at > USERS_CACHE_MS) {
-      const users = db.all<User>('users');
+      const users = db.all('users');
       usersCache = { at, users };
       // 읽기에 실패하면 기억하지 않고 다음 요청에서 다시 읽습니다.
       users.catch(() => {
@@ -137,13 +125,13 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
   // ---------- 읽기 도우미 ----------
   const load: Loaders = {
     users: cachedUsers,
-    locations: () => db.all<Location>('locations'),
-    skus: () => db.all<Sku>('skus'),
-    stocks: () => db.all<StockLevel>('stocks'),
-    movements: () => db.all<Movement>('movements'),
-    counts: () => db.all<CountTask>('counts'),
-    lines: () => db.all<CountLine>('countLines'),
-    orders: () => db.all<ShipmentOrder>('orders'),
+    locations: () => db.all('locations'),
+    skus: () => db.all('skus'),
+    stocks: () => db.all('stocks'),
+    movements: () => db.all('movements'),
+    counts: () => db.all('counts'),
+    lines: () => db.all('countLines'),
+    orders: () => db.all('orders'),
   };
 
   function emit(event: ChangeEvent): void | Promise<void> {

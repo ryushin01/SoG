@@ -23,7 +23,8 @@ interface PgPool extends SqlExecutor {
 /** node-postgres Pool을 SqlDatabase로 감쌉니다. */
 export function fromPgPool(pool: PgPool): SqlDatabase {
   return {
-    query: (text, params) => pool.query(text, params) as never,
+    // 행 타입(R)은 부르는 쪽이 정하고 그대로 넘깁니다. 저장 문서는 pg-backend가 스키마로 확인합니다.
+    query: <R>(text: string, params?: unknown[]) => pool.query<R>(text, params),
     async transaction(work) {
       const client = await pool.connect();
       try {

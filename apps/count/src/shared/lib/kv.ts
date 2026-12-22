@@ -1,6 +1,10 @@
+import type { Schema } from '@sog/domain';
+
 /**
  * 작은 IndexedDB 키-값 저장소. 현장 앱의 보낼함과 오프라인용 작업 사본을 둡니다.
  * 데모 서버의 DB와 따로 두어, 서버 데이터를 초기화해도 보내지 못한 실사 기록은 남습니다.
+ * 기기에 남은 값은 외부 입력처럼 다룹니다. 읽을 때 스키마로 확인하고, 깨졌거나 옛 형식이면 없는 것으로 봅니다.
+ * 스키마는 첫 화면 묶음을 늘리지 않도록 처음 읽을 때 받습니다(`schema`가 `import()`를 감쌈).
  */
 export class KeyValueStore<T> {
   private dbPromise: Promise<IDBDatabase> | null = null;
@@ -8,6 +12,7 @@ export class KeyValueStore<T> {
   constructor(
     private readonly dbName: string,
     private readonly storeName: string,
+    private readonly schema: () => Promise<Schema<T>>,
   ) {}
 
   private db(): Promise<IDBDatabase> {
@@ -25,10 +30,11 @@ export class KeyValueStore<T> {
     return this.dbPromise;
   }
 
-  private async run<R>(
+  // 저장된 값은 any로 오므로 unknown으로 돌려 스키마로 확인하게 합니다.
+  private async run(
     mode: IDBTransactionMode,
-    work: (store: IDBObjectStore) => IDBRequest<R>,
-  ): Promise<R> {
+    work: (store: IDBObjectStore) => IDBRequest,
+  ): Promise<unknown> {
     const db = await this.db();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(this.storeName, mode);
@@ -41,12 +47,22 @@ export class KeyValueStore<T> {
     });
   }
 
-  get(key: string): Promise<T | undefined> {
-    return this.run('readonly', (store) => store.get(key) as IDBRequest<T | undefined>);
+  async get(key: string): Promise<T | undefined> {
+    const value = await this.run('readonly', (store) => store.get(key));
+    if (value === undefined) return undefined;
+    const result = (await this.schema()).safeParse(value);
+    return result.success ? result.data : undefined;
   }
 
   async all(): Promise<T[]> {
-    return this.run('readonly', (store) => store.getAll() as IDBRequest<T[]>);
+    const values = await this.run('readonly', (store) => store.getAll());
+    if (!Array.isArray(values)) return [];
+    const schema = await this.schema();
+    // 모양이 맞는 값만 돌려줍니다(깨진 기록 하나 때문에 나머지를 잃지 않게).
+    return values.flatMap((value) => {
+      const result = schema.safeParse(value);
+      return result.success ? [result.data] : [];
+    });
   }
 
   async set(key: string, value: T): Promise<void> {

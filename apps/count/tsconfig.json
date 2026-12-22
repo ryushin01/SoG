@@ -4,6 +4,8 @@
     "paths": {
       "@sog/domain": ["../../packages/domain/src/index.ts"],
       "@sog/domain/requests": ["../../packages/domain/src/request-schemas.ts"],
+      "@sog/domain/stores": ["../../packages/domain/src/store-schemas.ts"],
+      "@sog/domain/copies": ["../../packages/domain/src/copy-schemas.ts"],
       "@sog/wms-server": ["../../packages/wms-server/src/index.ts"],
       "@sog/wms-server/demo-seed": ["../../packages/wms-server/src/demo-seed.ts"],
       "@/*": ["./src/*"],

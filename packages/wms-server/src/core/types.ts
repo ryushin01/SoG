@@ -1,5 +1,6 @@
 /** 업무 서버의 요청·응답과 공통 타입 */
 import type { ActivityKind, ApiError, ChangeEvent, User } from '@sog/domain';
+import type { StoredIdempotency } from '@sog/domain/stores';
 import type { WriteOp } from '../idb';
 import type { Lock } from '../lock';
 import type { ChangePublisher, Storage } from '../storage';
@@ -101,13 +102,8 @@ export interface MutationResult {
   activity: { kind: ActivityKind; message: string; target: string | null }[];
 }
 
-export interface IdempotencyRecord {
-  id: string;
-  status: number;
-  body: unknown;
-  etag?: number;
-  at: string;
-}
+/** 멱등 기록. 저장 문서 스키마(`@sog/domain/stores`)와 같은 모양을 씁니다. */
+export type IdempotencyRecord = StoredIdempotency;
 
 export type Handler = (ctx: Context, params: Record<string, string>) => Promise<ServerResponse>;
 

@@ -41,7 +41,9 @@ export class Outbox {
   private readonly http = inject(HttpClient);
   private readonly network = inject(NetworkState);
   private readonly auth = inject(AuthSession);
-  private readonly store = new KeyValueStore<OutboxItem>(inject(LOCAL_DB_NAME), 'outbox');
+  private readonly store = new KeyValueStore<OutboxItem>(inject(LOCAL_DB_NAME), 'outbox', () =>
+    import('./outbox-schema').then((m) => m.outboxItemSchema()),
+  );
   private flushing = false;
 
   readonly items = signal<OutboxItem[]>([]);

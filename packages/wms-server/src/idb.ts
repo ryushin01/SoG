@@ -1,4 +1,5 @@
 /** IndexedDB를 Promise로 감싼 작은 저장소. 같은 출처의 모든 탭이 이 데이터를 함께 씁니다. */
+import { parseDoc, type StoreDocs } from './docs';
 
 export const STORES = [
   'meta',
@@ -25,7 +26,8 @@ export type WriteOp =
   | { store: StoreName; delete: string }
   | { store: StoreName; clear: true };
 
-function promisify<T>(request: IDBRequest<T>): Promise<T> {
+/** IndexedDB 요청을 Promise로. 저장된 값은 any로 오므로 unknown으로 돌려 스키마로 확인하게 합니다. */
+function promisify(request: IDBRequest): Promise<unknown> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -55,24 +57,26 @@ export class Database {
     });
   }
 
-  all<T>(store: StoreName): Promise<T[]> {
+  async all<K extends StoreName>(store: K): Promise<StoreDocs[K][]> {
     const tx = this.db.transaction(store, 'readonly');
-    return promisify(tx.objectStore(store).getAll()) as Promise<T[]>;
+    const docs = await promisify(tx.objectStore(store).getAll());
+    // getAll은 배열을 돌려주지만 값은 unknown이라 문서마다 스키마로 확인합니다.
+    return Array.isArray(docs) ? docs.map((doc) => parseDoc(store, doc)) : [];
   }
 
-  get<T>(store: StoreName, id: string): Promise<T | undefined> {
+  async get<K extends StoreName>(store: K, id: string): Promise<StoreDocs[K] | undefined> {
     const tx = this.db.transaction(store, 'readonly');
-    return promisify(tx.objectStore(store).get(id)) as Promise<T | undefined>;
+    const doc = await promisify(tx.objectStore(store).get(id));
+    return doc === undefined ? undefined : parseDoc(store, doc);
   }
 
   /** 한 트랜잭션에서 여러 문서를 읽습니다. */
-  async getMany<T extends { id: string }>(store: StoreName, ids: readonly string[]): Promise<T[]> {
+  async getMany<K extends StoreName>(store: K, ids: readonly string[]): Promise<StoreDocs[K][]> {
     if (ids.length === 0) return [];
     const objects = this.db.transaction(store, 'readonly').objectStore(store);
-    const found: (T | undefined)[] = await Promise.all(
-      [...new Set(ids)].map((id) => promisify(objects.get(id) as IDBRequest<T | undefined>)),
-    );
-    return found.filter((value): value is T => value !== undefined);
+    const found = await Promise.all([...new Set(ids)].map((id) => promisify(objects.get(id))));
+    // 없는 ID(undefined)는 빼고 나머지를 확인합니다.
+    return found.filter((value) => value !== undefined).map((doc) => parseDoc(store, doc));
   }
 
   /** 여러 저장소의 쓰기를 한 트랜잭션으로 처리합니다. 하나라도 실패하면 모두 되돌립니다. */
