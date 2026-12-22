@@ -19,6 +19,7 @@ import type {
   StockLevel,
   User,
 } from '@sog/domain';
+import { entriesOf } from '@sog/domain';
 import { SEED_STORES } from '@sog/domain/requests';
 import { LOCAL_AUTH_SECRET, verifyToken } from './auth';
 import { blockedHistory } from './core/history';
@@ -106,10 +107,9 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
     for (const store of SEED_STORES) {
       for (const row of seed[store]) ops.push({ store, put: row });
     }
-    ops.push({
-      store: 'meta',
-      put: { id: SEED_KEY, version: SEED_VERSION, at: now().toISOString() } as { id: string },
-    });
+    // 시드 표시 문서. 변수로 따로 두어 put 타입({ id })보다 많은 칸을 그대로 담습니다.
+    const meta = { id: SEED_KEY, version: SEED_VERSION, at: now().toISOString() };
+    ops.push({ store: 'meta', put: meta });
     await db.write(ops);
     usersCache = null;
   }
@@ -284,8 +284,9 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
     async prune() {
       // 오래된 기록만 지우므로 쓰기 잠금이나 변경 알림이 필요 없습니다(열린 화면의 최근 기록은 그대로).
       const cutoff = (days: number) => new Date(now().getTime() - days * 86_400_000).toISOString();
-      const result = {} as PruneResult;
-      for (const [store, days] of Object.entries(RETENTION_DAYS) as [keyof PruneResult, number][]) {
+      // 저장소마다 차례로 지웁니다(한 연결로 순서대로).
+      const result: PruneResult = { idempotency: 0, activity: 0, history: 0 };
+      for (const [store, days] of entriesOf(RETENTION_DAYS)) {
         result[store] = await db.deleteOlderThan(store, cutoff(days));
       }
       return result;

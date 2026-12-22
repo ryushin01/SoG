@@ -27,6 +27,28 @@ export function alertMessage(
 }
 
 /** 이번 쓰기(ops)가 바꾼 품목마다 쓰기 전(stocks, skus)과 뒤의 상태를 비교합니다. */
+/** 쓰기 문서({ id })가 재고 문서인지. 알림 계산에 쓰는 칸(품목·보유 수량)을 확인합니다. */
+function isStockLevel(doc: { id: string }): doc is StockLevel {
+  return (
+    'skuId' in doc &&
+    typeof doc.skuId === 'string' &&
+    'onHand' in doc &&
+    typeof doc.onHand === 'number'
+  );
+}
+
+/** 쓰기 문서({ id })가 품목 문서인지. 알림 계산에 쓰는 칸(이름·단위·안전 재고)을 확인합니다. */
+function isSku(doc: { id: string }): doc is Sku {
+  return (
+    'name' in doc &&
+    typeof doc.name === 'string' &&
+    'unit' in doc &&
+    typeof doc.unit === 'string' &&
+    'safetyStock' in doc &&
+    typeof doc.safetyStock === 'number'
+  );
+}
+
 export function stockAlerts(
   ops: readonly WriteOp[],
   stocks: readonly StockLevel[],
@@ -36,8 +58,8 @@ export function stockAlerts(
   const nextSkus = new Map<string, Sku>();
   for (const op of ops) {
     if (!('put' in op)) continue;
-    if (op.store === 'stocks') nextStocks.set(op.put.id, op.put as StockLevel);
-    else if (op.store === 'skus') nextSkus.set(op.put.id, op.put as Sku);
+    if (op.store === 'stocks' && isStockLevel(op.put)) nextStocks.set(op.put.id, op.put);
+    else if (op.store === 'skus' && isSku(op.put)) nextSkus.set(op.put.id, op.put);
   }
   const touched = new Set([
     ...[...nextStocks.values()].map((stock) => stock.skuId),

@@ -45,7 +45,28 @@ export default tseslint.config(
         { argsIgnorePattern: '^_', ignoreRestSiblings: true },
       ],
       'simple-import-sort/exports': 'error',
+      // 타입 단언(`as X`, `<X>`)을 막습니다. 외부 입력은 zod로 확인하고, 나머지는 타입 가드·정확한 타입을 씁니다(`as const`는 허용).
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
     },
+  },
+  {
+    // 타입 단언 예외(2026-12-23 유신 결정으로 단언 금지를 켜며 남긴 좁은 예외):
+    // - 테스트·스토리·E2E: 가짜 응답·DOM 요소를 만드는 단언이 많아 다음 정리에서 다룹니다.
+    // - 저장 계층(IndexedDB·Postgres·기기 사본): 저장소 이름으로 문서 타입을 정하는 제네릭 경계라,
+    //   저장소별 스키마로 바꾸기 전까지 여기서만 `as`를 허용합니다.
+    files: [
+      '**/*.spec.ts',
+      '**/*.test.ts',
+      '**/*.stories.ts',
+      'e2e/**/*.ts',
+      'packages/wms-server/src/idb.ts',
+      'packages/wms-api/src/pg-backend.ts',
+      'packages/wms-api/src/sql.ts',
+      'apps/count/src/shared/lib/kv.ts',
+      'apps/count/src/entities/count-task/api/task-repository.ts',
+      'apps/count/src/entities/pick-order/api/pick-api.ts',
+    ],
+    rules: { '@typescript-eslint/consistent-type-assertions': 'off' },
   },
   {
     files: ['apps/backoffice/**/*.ts'],

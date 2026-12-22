@@ -9,13 +9,8 @@ import {
   signal,
 } from '@angular/core';
 import { form, FormField, maxLength, min, required, submit } from '@angular/forms/signals';
-import {
-  formatDelta,
-  type Sku,
-  type SkuDetail,
-  type StockLevel,
-  type StockWithLocation,
-} from '@sog/domain';
+import { formatDelta, type Sku, type StockLevel, type StockWithLocation } from '@sog/domain';
+import { skuConflictSchema } from '@sog/domain/conflict';
 import { isVersionConflict, SubmitLock, toApiError } from '@/shared/api';
 import { FieldErrors, Toaster } from '@/shared/ui';
 import { SkuApi } from '@/entities/sku';
@@ -170,8 +165,11 @@ export class AdjustStockForm implements OnInit {
         } catch (error) {
           const apiError = toApiError(error);
           if (isVersionConflict(apiError)) {
-            const current =
-              (apiError.current as SkuDetail).stocks.find((s) => s.id === this.base().id) ?? null;
+            // 충돌 응답의 최신 품목 상세는 외부 입력이라 스키마로 확인한 뒤 이 재고를 찾습니다.
+            const parsed = skuConflictSchema().safeParse(apiError.current);
+            const current = parsed.success
+              ? (parsed.data.stocks.find((s) => s.id === this.base().id) ?? null)
+              : null;
             this.latest.set(current);
             this.conflictBy.set(this.session.nameOf(current?.updatedBy));
           } else {

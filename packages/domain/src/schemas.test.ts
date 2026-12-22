@@ -10,6 +10,7 @@ import {
   textInput,
 } from './request-schemas';
 import { check, loginResponseSchema, rpcErrorDataSchema, userListSchema } from './schemas';
+import { skuConflictSchema } from './conflict-schemas';
 
 const message = (result: ReturnType<typeof check>) => (result.ok ? null : result.message);
 
@@ -129,5 +130,52 @@ describe('실시간 반영(tRPC) 스키마', () => {
       check(rpcErrorDataSchema(), { httpStatus: 503, reason: 'DB_UNAVAILABLE', code: 'X' }),
     ).toEqual({ ok: true, value: { httpStatus: 503, reason: 'DB_UNAVAILABLE' } });
     expect(check(rpcErrorDataSchema(), undefined).ok).toBe(false);
+  });
+});
+
+describe('버전 충돌 응답', () => {
+  const versioned = { version: 4, updatedAt: '2026-12-23T00:00:00.000Z', updatedBy: 'u-park' };
+  const sku = {
+    ...versioned,
+    id: 'sku-10201',
+    code: 'SOG-10201',
+    barcode: '8800000102010',
+    name: '케이블 타이 300mm',
+    category: 'tools',
+    unit: '봉',
+    unitCost: 3200,
+    safetyStock: 40,
+    weight: 120,
+    dimensions: [300, 100, 20],
+    shape: 'pouch',
+    hue: 30,
+    description: '',
+  };
+  const stock = {
+    ...versioned,
+    id: 'st-1',
+    skuId: 'sku-10201',
+    locationId: 'loc-1',
+    onHand: 12,
+    reserved: 2,
+  };
+
+  it('최신 품목과 재고를 꺼내고, 위치 같은 다른 칸은 버린다', () => {
+    const result = check(skuConflictSchema(), {
+      sku,
+      stocks: [{ ...stock, location: { code: 'A-01-01-1' } }],
+      history: [],
+    });
+    expect(result).toEqual({ ok: true, value: { sku, stocks: [stock] } });
+  });
+
+  it('모양이 다른 응답(칸이 없거나 타입이 다름)은 거절한다', () => {
+    expect(check(skuConflictSchema(), undefined).ok).toBe(false);
+    expect(check(skuConflictSchema(), { sku: { ...sku, safetyStock: '40' }, stocks: [] }).ok).toBe(
+      false,
+    );
+    expect(check(skuConflictSchema(), { sku, stocks: [{ ...stock, onHand: null }] }).ok).toBe(
+      false,
+    );
   });
 });

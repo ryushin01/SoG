@@ -171,11 +171,12 @@ export class Outbox {
         return true;
       }
       if (apiError.code === 'VERSION_CONFLICT') {
-        const current = apiError.current as CountLineView | undefined;
-        const message =
-          current?.status === 'recount'
-            ? '관리자가 이 품목을 다시 세도록 요청했습니다. 다시 세어 저장해 주세요.'
-            : '다른 기기에서 먼저 저장했습니다. 수량을 확인하고 다시 저장해 주세요.';
+        // 충돌 응답의 최신 항목은 외부 입력이라 상태 칸만 꺼내 봅니다(재실사 요청이면 "recount").
+        // Object(…)는 null·undefined를 빈 객체로 바꿔, 모양을 몰라도 칸을 안전하게 읽습니다.
+        const recount = Object(apiError.current).status === 'recount';
+        const message = recount
+          ? '관리자가 이 품목을 다시 세도록 요청했습니다. 다시 세어 저장해 주세요.'
+          : '다른 기기에서 먼저 저장했습니다. 수량을 확인하고 다시 저장해 주세요.';
         await this.save({ ...item, state: 'conflict', message, attempts: item.attempts + 1 });
         return false;
       }
@@ -214,7 +215,7 @@ export class Outbox {
   }
 
   private async restore(): Promise<void> {
-    const saved = await this.store.all().catch(() => [] as OutboxItem[]);
+    const saved = await this.store.all().catch((): OutboxItem[] => []);
     // 보내던 중에 앱이 닫혔다면 다시 보낼 대상으로 돌립니다. 멱등 키 덕분에 두 번 반영되지 않습니다.
     this.items.set(
       saved.map((item) =>

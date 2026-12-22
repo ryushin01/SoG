@@ -149,7 +149,9 @@ export async function createApiHandler(db: SqlDatabase, options: ApiOptions): Pr
     const raw = await request.text();
     if (raw.length > MAX_BODY_BYTES) throw new RangeError('요청 본문이 너무 큽니다.');
     if (!raw) return undefined;
-    return JSON.parse(raw) as unknown;
+    // JSON.parse는 any를 돌려주므로 unknown으로 받아 처리기가 zod로 확인하게 합니다.
+    const body: unknown = JSON.parse(raw);
+    return body;
   }
 
   async function changes(url: URL): Promise<Response> {

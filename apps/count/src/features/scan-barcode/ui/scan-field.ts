@@ -21,13 +21,18 @@ interface BarcodeDetectorLike {
 
 type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => BarcodeDetectorLike;
 
+/** 전역에서 꺼낸 값이 BarcodeDetector 생성자(함수)인지 */
+function isDetectorClass(value: unknown): value is BarcodeDetectorConstructor {
+  return typeof value === 'function';
+}
+
 function detectorClass(): BarcodeDetectorConstructor | null {
-  const ctor = (globalThis as { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector;
-  const media =
-    typeof navigator !== 'undefined'
-      ? (navigator.mediaDevices as MediaDevices | undefined)
-      : undefined;
-  return ctor && typeof media?.getUserMedia === 'function' ? ctor : null;
+  // BarcodeDetector는 일부 브라우저에만 있어 전역에서 꺼내 함수인지 확인합니다.
+  const ctor: unknown = Reflect.get(globalThis, 'BarcodeDetector');
+  // 보안 연결(HTTPS)이 아니면 mediaDevices가 없으므로 undefined일 수 있는 타입으로 받습니다.
+  const media: MediaDevices | undefined =
+    typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
+  return isDetectorClass(ctor) && typeof media?.getUserMedia === 'function' ? ctor : null;
 }
 
 /**
@@ -179,7 +184,7 @@ export class ScanField {
       const detector = new Detector({ formats: ['ean_13', 'code_128', 'qr_code'] });
       const scan = async () => {
         if (!this.stream || stale()) return;
-        const [code] = await detector.detect(video).catch(() => [] as DetectedBarcode[]);
+        const [code] = await detector.detect(video).catch((): DetectedBarcode[] => []);
         // 인식하는 사이 닫혔거나 다시 열렸으면 이전 세션의 결과는 버립니다.
         if (stale()) return;
         if (code?.rawValue) {

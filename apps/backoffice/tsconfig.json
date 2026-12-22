@@ -4,6 +4,7 @@
     "paths": {
       "@sog/domain": ["../../packages/domain/src/index.ts"],
       "@sog/domain/requests": ["../../packages/domain/src/request-schemas.ts"],
+      "@sog/domain/conflict": ["../../packages/domain/src/conflict-schemas.ts"],
       "@sog/wms-server": ["../../packages/wms-server/src/index.ts"],
       "@sog/wms-server/demo-seed": ["../../packages/wms-server/src/demo-seed.ts"],
       "@/*": ["./src/*"],

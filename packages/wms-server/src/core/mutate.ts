@@ -38,13 +38,13 @@ export function createMutate(scope: ServerScope) {
       for (const store of new Set(tracked.map((op) => op.store))) {
         const ids = tracked.filter((op) => op.store === store).map((op) => op.put.id);
         for (const doc of await db.getMany<{ id: string }>(store, ids)) {
-          previous.set(`${store}/${doc.id}`, doc as Record<string, unknown>);
+          previous.set(`${store}/${doc.id}`, doc);
         }
       }
       const locations = tracked.some((op) => op.store !== 'skus') ? await load.locations() : [];
       for (const op of tracked) {
         const kind = STORE_KIND[op.store]!;
-        const after = op.put as Record<string, unknown> & { id: string; version?: number };
+        const after: Record<string, unknown> & { id: string; version?: number } = op.put;
         const before = previous.get(`${op.store}/${after.id}`);
         const changes = diff(kind, before, after);
         if (changes.length === 0) continue;

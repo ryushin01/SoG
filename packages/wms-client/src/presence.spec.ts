@@ -123,6 +123,9 @@ describe('Presence', () => {
     other.channel.postMessage({ type: 'here' });
     other.channel.postMessage({ type: 'here', peer: { tabId: 1, resource: null } });
     other.channel.postMessage('hello');
+    other.channel.postMessage(null);
+    other.channel.postMessage({ type: 'here', peer: null });
+    other.channel.postMessage({ type: 'leave', tabId: 3 });
     other.channel.postMessage({
       type: 'here',
       peer: {

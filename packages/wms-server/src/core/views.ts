@@ -2,10 +2,14 @@
 import {
   accuracyRate,
   available,
+  CATEGORY_LABEL,
+  keyOrEmpty,
   movementEffect,
   SKU_PAGE_MAX,
+  STOCK_STATUS_LABEL,
   stockStatus,
   variance,
+  ZONE_LABEL,
   type CountLine,
   type CountLineView,
   type CountTask,
@@ -29,7 +33,6 @@ import {
   type StockLevel,
   type User,
   type Zone,
-  type ZoneCode,
 } from '@sog/domain';
 import { ZONES } from '../seed';
 import { intParam } from './http';
@@ -146,14 +149,15 @@ export function createViews(scope: ServerScope) {
   }
 
   async function listSkus(query: URLSearchParams): Promise<Page<SkuSummary>> {
-    const sort = query.get('sort') as SkuSort | null;
+    const sort = query.get('sort');
     const q: SkuQuery = {
       q: query.get('q') ?? '',
-      category: (query.get('category') ?? '') as SkuQuery['category'],
-      status: (query.get('status') ?? '') as SkuQuery['status'],
-      zone: (query.get('zone') ?? '') as SkuQuery['zone'],
+      // 분류·상태·구역은 정해진 키만 받습니다. 모르는 값은 빈 값(전체)으로 봅니다.
+      category: keyOrEmpty(CATEGORY_LABEL, query.get('category')),
+      status: keyOrEmpty(STOCK_STATUS_LABEL, query.get('status')),
+      zone: keyOrEmpty(ZONE_LABEL, query.get('zone')),
       // 정렬은 정해진 열로만 합니다. 모르는 키는 코드순으로 돌립니다.
-      sort: sort && SKU_SORTS.includes(sort) ? sort : 'code',
+      sort: SKU_SORTS.find((key) => key === sort) ?? 'code',
       dir: query.get('dir') === 'desc' ? 'desc' : 'asc',
       page: intParam(query.get('page'), 1, 1, 10_000),
       size: intParam(query.get('size'), 20, 1, SKU_PAGE_MAX),
@@ -343,7 +347,7 @@ export function createViews(scope: ServerScope) {
     const zoneValue = zonesIn(locations).map(({ code }) => {
       const own = stocks.filter((stock) => zoneOf.get(stock.locationId) === code);
       return {
-        zone: code as ZoneCode,
+        zone: code,
         units: own.reduce((sum, stock) => sum + stock.onHand, 0),
         value: own.reduce((sum, stock) => sum + stock.onHand * (costOf.get(stock.skuId) ?? 0), 0),
       };
