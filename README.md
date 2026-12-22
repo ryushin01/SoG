@@ -91,7 +91,7 @@
 
 ## 시작하기
 
-Node.js 22 이상(`.nvmrc`)과 pnpm 12가 필요합니다.
+Node.js 22(`.nvmrc`, CI와 같은 버전)와 pnpm 12가 필요합니다. Node 26에서는 현장 앱의 일부 컴포넌트 테스트가 실패하므로 `.nvmrc`의 버전을 씁니다.
 
 ```bash
 corepack enable pnpm

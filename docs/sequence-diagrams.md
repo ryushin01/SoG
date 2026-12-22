@@ -60,7 +60,7 @@ sequenceDiagram
     else
         서버->>서버: 센 수량과 센 시각 기록
         서버-->>보낼함: 200
-        서버-->>백오피스: 변경 알림 (counts/ct-…)<br/>데모: BroadcastChannel, 실제 서버: /api/changes
+        서버-->>백오피스: 변경 알림 (counts/ct-…)<br/>데모: BroadcastChannel, 실제 서버: tRPC live 폴링
         백오피스-->>백오피스: 표 갱신, 바뀐 줄 강조
     end
 ```
