@@ -31,6 +31,10 @@ export class TaskRepository {
   /** 이번에 연 앱에서 받은 사본. IndexedDB까지 가지 않고 바로 보여 줍니다. */
   private readonly memory = new Map<string, CacheEntry>();
 
+  constructor() {
+    void stores();
+  }
+
   async list(assigneeId: string): Promise<Cached<CountTaskSummary[]>> {
     const result = await this.networkFirst(
       `list:${assigneeId}`,
@@ -166,8 +170,10 @@ export class TaskRepository {
   }
 }
 
-// 저장 문서 스키마는 기기 사본을 읽을 때만 받습니다(첫 화면 묶음에 넣지 않음).
-const stores = () => import('@sog/domain/copies');
+// 사본 스키마는 첫 화면 묶음에 넣지 않고 따로 받습니다. 한 번 받은 것을 다시 쓰고,
+// 저장소를 만들 때 미리 받기 시작해 사본을 먼저 보여 줄 때 스키마를 기다리느라 늦어지지 않게 합니다.
+let copies: Promise<typeof import('@sog/domain/copies')> | undefined;
+const stores = () => (copies ??= import('@sog/domain/copies'));
 const listSchema = () => stores().then((m) => m.countTaskListSchema());
 const detailSchema = () => stores().then((m) => m.countTaskDetailSchema());
 

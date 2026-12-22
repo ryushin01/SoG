@@ -95,5 +95,6 @@ export class PickApi {
   }
 }
 
-// 저장 문서 스키마는 기기 사본을 읽을 때만 받습니다(첫 화면 묶음에 넣지 않음).
-const stores = () => import('@sog/domain/copies');
+// 사본 스키마는 기기 사본을 읽을 때만 받고(첫 화면 묶음에 넣지 않음), 한 번 받은 것을 다시 씁니다.
+let copies: Promise<typeof import('@sog/domain/copies')> | undefined;
+const stores = () => (copies ??= import('@sog/domain/copies'));
