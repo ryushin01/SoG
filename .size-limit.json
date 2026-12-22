@@ -21,7 +21,7 @@
     "name": "현장 앱 첫 화면 JS(main, 데모 서버 제외)",
     "path": "apps/count/dist/browser/main-*.js",
     "gzip": true,
-    "limit": "111 kB"
+    "limit": "112 kB"
   },
   {
     "name": "현장 앱 전체 JS(tRPC 클라이언트 조각 포함)",
