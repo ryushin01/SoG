@@ -138,7 +138,7 @@ CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://postgres:p
 node scripts/load-api.mjs --url=http://127.0.0.1:8797 --concurrency=1
 ```
 
-PGlite 소켓 서버는 연결 하나를 나눠 쓰므로 동시 요청을 여러 개 보내면(`--concurrency` 2 이상) DB 쪽에서 `portal "" does not exist` 같은 오류가 납니다(Worker가 아니라 대신 쓰는 DB의 한계). 동시성은 1로 재고, 동시 요청의 정합성은 `packages/wms-api`의 PGlite 테스트와 E2E가 봅니다. 1.6.2 측정(이 Mac, 동시 1, 20초): 577건(초당 28.9건), 오류 0, p50 13~20ms·p95 114~218ms.
+PGlite 소켓 서버는 연결 하나를 나눠 쓰므로 동시 요청을 여러 개 보내면(`--concurrency` 2 이상) DB 쪽에서 `portal "" does not exist` 같은 오류가 납니다(Worker가 아니라 대신 쓰는 DB의 한계). 동시성은 1로 재고, 동시 요청의 정합성은 `packages/wms-api`의 PGlite 테스트와 E2E가 봅니다. 1.6.2 측정(이 Mac, 동시 1, 20초): 577건(초당 28.9건), 오류 0, p50 13\~20ms·p95 114\~218ms.
 
 컴포넌트 테스트는 가짜 HTTP 대신 진짜 데모 서버를 fake-indexeddb 위에 띄웁니다. 같은 DB를 여는 서버를 하나 더 만들면 "다른 탭의 사용자"가 되어 충돌을 재현할 수 있습니다. 로그인이 필요한 컴포넌트와 스토리는 `seedTestSession(user)`로 데모 서명 키의 토큰을 미리 넣고 시작합니다.
 
