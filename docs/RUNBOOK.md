@@ -23,7 +23,7 @@
 ## 되돌리기
 
 1. `gh run list --workflow ci.yml`로 직전 정상 배포를 찾습니다.
-2. 문제 커밋을 `git revert`한 PR을 만들어 병합하면 CI의 `deploy`가 다시 배포합니다. 급하면 Actions에서 CI를 수동 실행(`workflow_dispatch`)하거나 정상 커밋에서 `npx wrangler deploy`로 직접 배포합니다.
+2. 급하면 `wrangler rollback`으로 직전 정상 버전으로 바로 돌리고, 문제 커밋을 `git revert`한 PR을 만들어 병합합니다(CI의 `deploy`가 다시 배포). 명령과 순서는 [배포 문서](DEPLOYMENT.md#되돌리는-방법)에 있습니다.
 3. 배포 뒤 운영 주소와 `/count/`, `/storybook/backoffice/`가 200인지 확인합니다.
 
 ## 자주 생기는 문제

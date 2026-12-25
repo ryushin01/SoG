@@ -7,7 +7,7 @@
 - 화면 축: 백오피스(웹, `apps/backoffice`, 주소 `/`) · 창고 실사 앱(작업자용 PWA, `apps/count`, 주소 `/count/`)
 - 운영: 백오피스 https://sog.ryushin01.workers.dev/ · 실사 앱 https://sog.ryushin01.workers.dev/count/ · Storybook https://sog.ryushin01.workers.dev/storybook/backoffice/, `/storybook/count/`
 - 데모 계정 비밀번호는 모두 `sog-demo`(관리자는 백오피스, 작업자는 실사 앱). 데이터는 매일 03:00(KST) 처음 상태로 돌아갑니다.
-- 자세한 내용: `docs/DEVELOPMENT.md`, `docs/backend.md`, `docs/ci-deploy.md`, `docs/concurrency.md`, `docs/design.md`, `docs/ARCHITECTURE.md`, `docs/RUNBOOK.md`, `docs/adr/`, `SECURITY.md`, `ROADMAP.md`
+- 자세한 내용: `docs/DEVELOPMENT.md`, `docs/backend.md`, [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)(배포·되돌리는 방법), `docs/ci-deploy.md`, `docs/concurrency.md`, `docs/design.md`, `docs/ARCHITECTURE.md`, `docs/RUNBOOK.md`, `docs/adr/`, `SECURITY.md`, `ROADMAP.md`
 
 ## 2. 기술 스택과 구조
 
