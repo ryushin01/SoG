@@ -47,9 +47,10 @@
 
 - Worker Secret `AUTH_SECRET`(32자 이상)이 없는 경우입니다. `npx wrangler secret put AUTH_SECRET`으로 넣습니다.
 
-### 배포가 건너뛰어짐
+### 배포가 건너뛰어지거나 실패함
 
-- 저장소 Secret `CLOUDFLARE_API_TOKEN`이 없거나, 직전 푸시와 비교해 문서·E2E·테스트·스토리·CI 설정만 바뀐 경우입니다. 토큰이 없으면 `npx wrangler deploy`로 직접 배포합니다.
+- 건너뜀: 직전 푸시와 비교해 문서·E2E·테스트·스토리·CI 설정만 바뀐 경우입니다(정상).
+- 실패: 배포할 변경이 있는데 저장소 Secret `CLOUDFLARE_API_TOKEN`이 없거나, 배포 뒤 운영 주소(`/`, `/count/`)가 200으로 답하지 않은 경우입니다. 토큰이 없으면 Secret을 다시 넣거나 `npx wrangler deploy`로 직접 배포하고, 주소가 안 열리면 `npx wrangler tail sog`로 로그를 봅니다.
 
 ### 데모 데이터가 어긋남
 
