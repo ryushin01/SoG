@@ -81,7 +81,7 @@ pnpm check perf          # 번들 예산(.size-limit.json), Lighthouse(성능 90
 - 배포할 변경이 있는데 토큰이 없으면 `deploy` 작업이 실패합니다(Secret을 다시 넣거나 `npx wrangler deploy`로 직접 배포). 배포 뒤 운영 주소 `/`·`/count/`가 200인지도 작업이 확인합니다. 로그는 `npx wrangler tail sog`.
 - 운영이 곧 공개 데모입니다(`DEMO_RESET=on`, 매일 03:00 Cron이 초기화). 옛 Vercel 프로젝트 `sog`는 Neon 연동과 308 이동 때문에 지우지 않습니다.
 - 릴리스: 병합 뒤 `v1.4.0` 형식 태그로 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절)를 만들고 `bash ~/Documents/Archive/Backup/backup.sh`로 백업합니다.
-- 진행 기록: Obsidian 보관함 `SoG v1.0.0 고도화 계획.md`. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
+- 진행 기록: Obsidian 보관함 `01_Projects/SoG/SoG v1.0.0 고도화 계획.md`. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
 
 ## 8. 보안·주의사항
 

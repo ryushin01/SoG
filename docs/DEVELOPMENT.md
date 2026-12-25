@@ -10,9 +10,10 @@ packages/
 ├─ domain/       타입, 재고 규칙, 실사 정산, 품목 그림(SVG)
 ├─ wms-server/   업무 서버(규칙, ETag, 멱등 키, 예약). 저장 계층을 갈아 끼움(IndexedDB/Postgres)
 ├─ wms-api/      실제 서버(/api): Postgres 저장소, 변경 피드, 접속 표시, Cloudflare Worker 진입점
-└─ wms-client/   Angular 연결 (HttpClient 인터셉터, 변경 알림, 네트워크 상태, 중복 제출 잠금)
+├─ wms-client/   Angular 연결 (HttpClient 인터셉터, 변경 알림, 네트워크 상태, 중복 제출 잠금)
+└─ monitoring/   Sentry·Web Vitals(아래 모니터링)
 e2e/             프로덕션 빌드 E2E (Playwright + axe)
-scripts/         배포 구조 조립(Cloudflare 정적 자산), 정적 서버, API 번들
+scripts/         검사 실행(check.mjs), 배포 구조 조립(Cloudflare 정적 자산), 정적 서버, API 번들, 글꼴 조각
 ```
 
 ### 업무 서버(`packages/wms-server/src`)
@@ -37,9 +38,10 @@ routes/
 └─ index.ts       라우트 모음, 로그인 없이·관리자만 부를 수 있는 라우트
 ```
 
-새 라우트는 해당 `routes/*.ts`의 표에 더하고, 쓰기는 `mutate(ctx, 멱등 범위, 처리기)`로 감싸면 잠금·멱등·변경 이력·활동 기록·변경 알림이 함께 처리됩니다. 경로 길이와 고정 부분이 같은 라우트(`/api/locations/overview`와 `/:id`)는 먼저 놓인 것이 이기므로 한 모듈 안에서 순서를 지킵니다.
-
-공유 패키지는 빌드하지 않고 TypeScript 소스를 그대로 씁니다. 앱의 `tsconfig.json` `paths`가 `@sog/*`를 각 패키지의 `src/index.ts`로 연결해, Angular 컴파일러가 앱 코드와 함께 컴파일합니다(데코레이터가 있는 `wms-client`도 마찬가지). 두 앱이 함께 쓰는 컴파일러·Angular 옵션은 루트의 `tsconfig.angular.json`에 있고, 앱마다 다른 경로 별칭만 각 앱의 `tsconfig.json`에 둡니다.
+- 새 라우트는 해당 `routes/*.ts`의 표에 더하고, 쓰기는 `mutate(ctx, 멱등 범위, 처리기)`로 감쌉니다(잠금·멱등·변경 이력·활동 기록·변경 알림을 함께 처리).
+- 경로 길이와 고정 부분이 같은 라우트(`/api/locations/overview`와 `/:id`)는 먼저 놓인 것이 이기므로 한 모듈 안에서 순서를 지킵니다.
+- 공유 패키지는 빌드하지 않고 TypeScript 소스를 그대로 씁니다. 앱 `tsconfig.json`의 `paths`가 `@sog/*`를 각 패키지의 `src/index.ts`로 연결해 Angular 컴파일러가 앱 코드와 함께 컴파일합니다(데코레이터가 있는 `wms-client`도).
+- 두 앱 공통 컴파일러·Angular 옵션은 루트 `tsconfig.angular.json`, 앱마다 다른 경로 별칭만 각 앱의 `tsconfig.json`에 둡니다.
 
 ## Angular 사용 방식
 
@@ -56,11 +58,11 @@ routes/
 | 변경 감지 | 모든 컴포넌트 `OnPush`(ESLint로 강제) |
 | 라우팅 | 화면마다 지연 로딩, `withComponentInputBinding`으로 경로·쿼리를 입력으로 받음 |
 
-Angular 22에서 오류 상태인 `resource`의 `value()`를 읽으면 예외가 납니다. 값을 읽을 때는 `hasValue()`를 먼저 확인합니다.
+Angular 22에서 오류 상태인 `resource`의 `value()`를 읽으면 예외가 나므로 `hasValue()`를 먼저 확인합니다.
 
 ## FSD
 
-두 앱 모두 `src/` 아래를 Feature-Sliced Design v2.1 계층으로 나눕니다: `app` → `pages` → `widgets` → `features` → `entities` → `shared`. 슬라이스는 `index.ts`로만 가져오고, Steiger로 검사합니다(`pnpm lint`). 기능끼리 서로 가져다 쓰면 Steiger가 막으므로, 여러 기능이 쓰는 업무 개체(예: 실사 앱의 보낼함)는 `entities`에 둡니다.
+두 앱 모두 `src/` 아래를 Feature-Sliced Design v2.1 계층으로 나눕니다: `app` → `pages` → `widgets` → `features` → `entities` → `shared`. 슬라이스는 `index.ts`로만 가져오고 Steiger로 검사합니다(`pnpm lint`). 기능끼리는 서로 가져다 쓸 수 없으므로, 여러 기능이 쓰는 업무 개체(예: 실사 앱의 보낼함)는 `entities`에 둡니다.
 
 ## 개발 서버
 
@@ -72,19 +74,26 @@ pnpm dev
 - 백오피스 개발 서버가 `/count/`를 실사 앱 개발 서버(4201)로 넘겨(`apps/backoffice/proxy.conf.json`), 두 앱이 같은 출처에서 데이터를 공유합니다.
 - 실사 앱의 서비스 워커는 프로덕션 빌드에서만 켜집니다. 확인하려면 `pnpm preview`(빌드 후 http://localhost:4300).
 
-개발 서버는 데모 모드(브라우저 안 데모 서버)로 동작합니다. 실제 서버 모드는 `pnpm preview:api`로 확인합니다([실제 서버](backend.md)).
+- 개발 서버는 데모 모드(브라우저 안 데모 서버)입니다. 실제 서버 모드는 `pnpm preview:api`로 확인합니다([실제 서버](backend.md)).
+- `.env`나 비밀값 없이 `pnpm install` → `pnpm dev`(또는 `pnpm preview`)만으로 두 앱이 데모 데이터로 돌고, 인터넷이 끊겨도 됩니다. 글꼴은 저장소의 조각 파일(`pnpm fonts`)이고, Sentry는 `SENTRY_DSN`을 넣고 빌드했을 때만 켜지며 보내기에 실패해도 화면에 영향이 없습니다.
 
-`.env`나 비밀값 없이 `pnpm install` → `pnpm dev`(또는 `pnpm build` → `pnpm preview`)만으로 두 앱이 데모 데이터로 돌고, 인터넷이 끊겨도 됩니다. 글꼴은 저장소의 조각 파일(`pnpm fonts`)이고, Sentry는 `SENTRY_DSN`을 넣고 빌드했을 때만 켜지며 보내기에 실패해도 화면에 영향이 없습니다. `e2e/tests/offline.spec.ts`가 세 가지를 확인합니다. 모든 화면에서 axe 위반·가로 넘침이 없는지도 함께 봅니다.
+### 오프라인 확인(`e2e/tests/offline.spec.ts`)
 
-- 외부 요청 차단(데스크톱·모바일): localhost 밖 요청을 모두 막고 백오피스 로그인과 모든 화면(운영 현황, 재고, 품목 상세, 바코드 라벨, 재고 실사·실사 작업, 출고 지시·상세, 창고 도면, 활동 기록, 없는 주소), 새 출고 지시 대화상자, 검색 결과 없음, 안전 재고 알림, 실사 앱 작업자 선택과 모든 화면(작업 목록, 작업, 바코드 스캔으로 찾은 품목, 피킹 목록·동선, 보낼함·설정, 없는 주소)이 데이터와 함께 열리는지, 외부 요청이 없는지
-- 완전 오프라인(브라우저 연결 끊기): 실사 앱에서 센 수량이 보낼함에 남았다가 다시 연결되면 보내지는지, 서비스 워커가 맡은 뒤 연결 없이 다시 열어도 작업 목록·피킹·보낼함과 받아 둔 작업이 뜨는지
-- DB 끊김(공개 데모, 상태 확인 503·`DB_UNAVAILABLE`): 두 앱 모든 화면이 데모 데이터와 안내로 넘어가는지, 실제 서버 모드에서 쓰던 중에 DB가 끊기면 다시 확인해 데모 데이터로 바꾸는지
+세 가지를 확인하고, 모든 화면에서 axe 위반·가로 넘침이 없는지도 함께 봅니다.
 
-데모 데이터는 백오피스 머리글의 "데모 초기화"로 처음 상태로 되돌립니다. 시드는 생성 스크립트가 `@faker-js/faker`(한국어 로캘 `fakerKO`, 고정 seed `20261120`)로 미리 만들어 둔 파일(`packages/wms-server/seed/demo-seed.json`)이라 언제 초기화해도 구성이 같고, 날짜만 초기화 시점을 기준으로 합니다.
+- **외부 요청 차단**(데스크톱·모바일): localhost 밖 요청을 모두 막고 두 앱의 모든 화면과 주요 상태가 데이터와 함께, 외부 요청 없이 열리는지 봅니다.
+  - 백오피스: 로그인, 운영 현황, 재고, 품목 상세, 바코드 라벨, 재고 실사·실사 작업, 출고 지시·상세, 창고 도면, 활동 기록, 없는 주소, 새 출고 지시 대화상자, 검색 결과 없음, 안전 재고 알림
+  - 실사 앱: 작업자 선택, 작업 목록, 작업, 바코드 스캔으로 찾은 품목, 피킹 목록·동선, 보낼함·설정, 없는 주소
+- **완전 오프라인**(브라우저 연결 끊기): 실사 앱에서 센 수량이 보낼함에 남았다가 다시 연결되면 보내지는지, 서비스 워커가 맡은 뒤 연결 없이 다시 열어도 작업 목록·피킹·보낼함과 받아 둔 작업이 뜨는지
+- **DB 끊김**(공개 데모, 상태 확인 503·`DB_UNAVAILABLE`): 두 앱 모든 화면이 데모 데이터와 안내로 넘어가는지, 실제 서버 모드에서 쓰던 중에 DB가 끊기면 다시 확인해 데모 데이터로 바꾸는지
 
-- 만들기: `pnpm --filter @sog/wms-server seed`가 생성기(`src/seed-generator.ts`)를 돌려 시드 파일과 두 앱의 `public/demo-seed.json`(같은 파일)을 씁니다. 같은 seed면 언제나 같은 파일이 나오고, `seed.test.ts`가 저장소의 파일이 생성기 결과와 같은지와 데모 시나리오 조건을 확인합니다.
+### 데모 데이터
+
+백오피스 머리글의 "데모 초기화"로 처음 상태로 되돌립니다. 시드는 `@faker-js/faker`(한국어 로캘 `fakerKO`, 고정 seed `20261120`)로 미리 만든 파일(`packages/wms-server/seed/demo-seed.json`)이라 언제 초기화해도 구성이 같고, 날짜만 초기화 시점 기준입니다.
+
+- 만들기: `pnpm --filter @sog/wms-server seed`가 생성기(`src/seed-generator.ts`)로 시드 파일과 두 앱의 `public/demo-seed.json`(같은 파일)을 씁니다. `seed.test.ts`가 저장소의 파일이 생성기 결과와 같은지, 데모 시나리오 조건이 맞는지 확인합니다.
 - 시각: 파일에는 `@n…`(지금 기준 ms)·`@d…`(오늘 0시(한국 시간) 기준 ms)·`{ym}`(연월) 표시로 두고, 불러올 때 `materializeSeed`(`src/seed.ts`)가 실제 시각으로 바꿉니다.
-- 불러오기: 브라우저 안 데모 서버는 앱과 같은 곳의 `demo-seed.json`을 받고(현장 앱은 서비스 워커가 미리 받아 오프라인에서도 씀), 실제 서버(Worker·Node)와 테스트는 `@sog/wms-server/demo-seed`로 묶어 씁니다. Faker는 생성 스크립트·테스트에서만 쓰고 앱 JS 묶음에는 들어가지 않습니다.
+- 불러오기: 브라우저 안 데모 서버는 앱과 같은 곳의 `demo-seed.json`을 받고(현장 앱은 서비스 워커가 미리 받음), 실제 서버(Worker·Node)와 테스트는 `@sog/wms-server/demo-seed`로 묶어 씁니다. Faker는 생성 스크립트·테스트에서만 쓰고 앱 JS 묶음에 넣지 않습니다.
 
 | 자료 | 구성 |
 |---|---|
@@ -97,7 +106,11 @@ pnpm dev
 | 활동 기록·변경 이력 | 실사·출고 지시의 단계별 기록, 품목 정보 수정 9건과 실사 승인·출고·재고 조정으로 바뀐 재고의 변경 이력. 출고된 지시는 그 수량만큼 재고가 줄어 있음 |
 | 안전 재고 알림 | 2건: 어제 안전 재고를 올린 냉장 품목(부족), 유통기한 경과로 모두 폐기한 냉동 품목(품절). 시드의 실사 승인·정보 수정·출고도 품목 상태를 나쁘게 만들면 서버와 같은 알림을 남김 |
 
-시드 구성을 바꾸면 시드 파일을 다시 만들고 `server.ts`의 `SEED_VERSION`을 올립니다. 데모 모드(IndexedDB)는 저장된 버전이 다르면 처음 상태로 다시 채웁니다. 실제 서버는 저장된 데이터를 지우지 않으므로 다음 초기화 때 바뀝니다: 매일 초기화가 켜져 있으면(`DEMO_RESET=on`, 기본) 03:00 예약 작업이나 관리자의 "데모 초기화", 꺼져 있으면(`off`) "데모 초기화"뿐입니다(그때는 쌓인 데이터도 모두 지워짐). 초기화 전까지 저장된 데이터에 로케이션이 없는 구역은 기준 정보·운영 현황·실사 만들기에 나오지 않습니다.
+시드 구성을 바꾸면 시드 파일을 다시 만들고 `server.ts`의 `SEED_VERSION`을 올립니다.
+
+- 데모 모드(IndexedDB): 저장된 버전이 다르면 처음 상태로 다시 채웁니다.
+- 실제 서버: 저장된 데이터를 지우지 않아 다음 초기화 때 바뀝니다. `DEMO_RESET=on`(기본)이면 03:00 예약 작업이나 관리자의 "데모 초기화", `off`면 "데모 초기화"뿐입니다(쌓인 데이터도 모두 지워짐).
+- 초기화 전까지, 저장된 데이터에 로케이션이 없는 구역은 기준 정보·운영 현황·실사 만들기에 나오지 않습니다.
 
 ## 테스트
 
@@ -121,11 +134,11 @@ pnpm dev
 `e2e/tests/visual.spec.ts`가 `toHaveScreenshot`으로 두 앱 주요 화면(데스크톱 `visual-desktop`·모바일 `visual-mobile`)과 Storybook의 모든 스토리(데스크톱)를 기준 이미지(`e2e/tests/visual.spec.ts-snapshots/*-linux.png`)와 비교합니다. 데모 시드가 지금 시각으로 날짜를 만들므로 시각을 고정(`page.clock`)하고 움직임을 끕니다.
 
 - 기준 이미지는 Linux CI 결과물입니다. 글꼴 렌더링이 운영체제마다 달라 macOS 등에서는 건너뜁니다(`VISUAL=1`이면 그 운영체제 이미지로 돌리지만 올리지 않음, `.gitignore`).
-- 화면을 일부러 바꿨으면: CI가 실패하면 `e2e-report-N` 아티팩트의 `e2e/tests/visual.spec.ts-snapshots/`(새로 쓴 기준 이미지)와 `test-results/`(기대·실제·차이)를 확인하고, 맞으면 새 이미지로 바꿔 커밋합니다. 새 화면·스토리를 더했을 때도 같습니다(처음 한 번은 기준 이미지가 없어 실패하며 이미지를 씀).
+- 화면을 일부러 바꿨거나 새 화면·스토리를 더했으면 CI가 한 번 실패합니다. `e2e-report-N` 아티팩트의 `e2e/tests/visual.spec.ts-snapshots/`(새로 쓴 기준 이미지)와 `test-results/`(기대·실제·차이)를 확인하고, 맞으면 새 이미지로 바꿔 커밋합니다.
 
 ### Worker API 부하(로컬)
 
-부하는 로컬 `wrangler dev`에서만 잽니다(운영 Worker·Neon에는 주지 않음, 스크립트가 localhost 밖 주소를 막음). DB는 PGlite 소켓 서버로 대신합니다.
+로컬 `wrangler dev`에서만 잽니다(스크립트가 localhost 밖 주소를 막아 운영 Worker·Neon에는 주지 않음). DB는 PGlite 소켓 서버로 대신합니다.
 
 ```bash
 pnpm build && pnpm site
@@ -138,11 +151,14 @@ CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://postgres:p
 node scripts/load-api.mjs --url=http://127.0.0.1:8797 --concurrency=1
 ```
 
-PGlite 소켓 서버는 연결 하나를 나눠 쓰므로 동시 요청을 여러 개 보내면(`--concurrency` 2 이상) DB 쪽에서 `portal "" does not exist` 같은 오류가 납니다(Worker가 아니라 대신 쓰는 DB의 한계). 동시성은 1로 재고, 동시 요청의 정합성은 `packages/wms-api`의 PGlite 테스트와 E2E가 봅니다. 1.6.2 측정(이 Mac, 동시 1, 20초): 577건(초당 28.9건), 오류 0, p50 13\~20ms·p95 114\~218ms.
+- 동시성은 1로 잽니다. PGlite 소켓 서버는 연결 하나를 나눠 써서 `--concurrency` 2 이상이면 DB 쪽에서 `portal "" does not exist` 같은 오류가 납니다(Worker가 아니라 대신 쓰는 DB의 한계). 동시 요청의 정합성은 `packages/wms-api`의 PGlite 테스트와 E2E가 봅니다.
+- 1.6.2 측정(이 Mac, 동시 1, 20초): 577건(초당 28.9건), 오류 0, p50 13\~20ms·p95 114\~218ms.
 
-컴포넌트 테스트는 가짜 HTTP 대신 진짜 데모 서버를 fake-indexeddb 위에 띄웁니다. 같은 DB를 여는 서버를 하나 더 만들면 "다른 탭의 사용자"가 되어 충돌을 재현할 수 있습니다. 로그인이 필요한 컴포넌트와 스토리는 `seedTestSession(user)`로 데모 서명 키의 토큰을 미리 넣고 시작합니다.
+### 컴포넌트 테스트와 데모 계정
 
-데모 계정의 비밀번호는 모두 `sog-demo`입니다. 백오피스는 관리자(김하늘·박도윤), 현장 앱은 작업자(이서준·최민아·정우진)로 로그인합니다.
+- 컴포넌트 테스트는 가짜 HTTP 대신 진짜 데모 서버를 fake-indexeddb 위에 띄웁니다. 같은 DB를 여는 서버를 하나 더 만들면 "다른 탭의 사용자"가 되어 충돌을 재현할 수 있습니다.
+- 로그인이 필요한 컴포넌트와 스토리는 `seedTestSession(user)`로 데모 서명 키의 토큰을 미리 넣고 시작합니다.
+- 데모 계정 비밀번호는 모두 `sog-demo`입니다. 백오피스는 관리자(김하늘·박도윤), 현장 앱은 작업자(이서준·최민아·정우진)로 로그인합니다.
 
 ## 접근성 점검 (KWCAG 2.2)
 
@@ -167,10 +183,35 @@ axe 통과만으로 끝내지 않고 아래 항목을 직접 점검했습니다.
 
 ## 품질 예산
 
-- **번들 크기:** `pnpm size`가 첫 화면 JS(백오피스 121 kB, 현장 앱 112 kB. Angular 22.3부터 첫 화면에 필요한 모듈을 모두 `main` 하나로 합치므로 `main-*.js`가 곧 첫 화면 JS 전체), 전체 JS(백오피스 291 kB, 현장 앱 246 kB, 화면별 조각 포함), CSS(백오피스 4 kB, 현장 앱 3 kB)를 gzip으로 재서 넘으면 실패합니다. 기준은 `.size-limit.json`에 있습니다. 현장 앱 첫 화면은 1.9.3에서 111 → 112 kB로 올렸습니다(유신 승인): 브라우저 데모 서버가 저장 문서를 zod로 확인하면서 새로 쓰는 zod 기능(nullable·boolean·unknown·tuple·union·looseObject)이, 첫 화면과 함께 쓰는 zod 파일에 붙어 첫 화면에 약 0.65 kB가 늘었기 때문입니다(스키마 자체는 지연 조각).
-- **첫 화면 묶음에 넣지 않는 것:** 브라우저 안 데모 서버(`@sog/wms-server`, 약 60 kB)는 데모 모드로 정해졌을 때 `import()`로 받습니다(운영은 실제 서버 모드라 받지 않음). 앱 코드에서 `@sog/wms-server`를 정적으로 가져오지 않습니다(테스트 제외). 백오피스의 로그인 폼(Signal Forms 약 77 kB)은 `features/auth`, 머리글의 사용자 메뉴는 `features/sign-out`으로 나눠, 로그인한 뒤 화면의 첫 묶음에 폼 코드가 들어가지 않습니다. main 기준이 이것을 지킵니다. 1.3.0에서 기기 저장값(로그인·사용자 목록)과 로그인·상태 확인 응답을 시작할 때 zod로 확인하면서 백오피스 main이 약 11 kB 늘었습니다(zod 처리 엔진. 앱만 쓰면 5.6 kB인데, 데모 서버 조각의 요청 스키마와 같은 zod 모듈을 함께 써서 그 몫도 첫 묶음에 놓임). 서버만 쓰는 요청 스키마는 `@sog/domain/requests`로 떼어 첫 묶음에 들어가지 않습니다.
-- **Lighthouse:** `pnpm site` 뒤에 `pnpm lhci`가 배포와 같은 구조(`scripts/serve-site.mjs`, 데모 모드)로 두 앱의 첫 화면(백오피스 로그인, 현장 앱 로그인)을 데스크톱 기준 3번씩 재서 성능 90·접근성 100·권장 사항 95·SEO 90점, LCP 2.5초·TBT 200ms·CLS 0.1 이하인지 확인합니다. 데모 모드는 시작할 때 `/api/health`가 404인 것을 보고 정하므로, 콘솔의 404 한 건은 의도한 것입니다. 로그인 뒤 화면은 재지 않습니다. 백오피스 토큰은 탭마다 따로인 `sessionStorage`에 있어 Lighthouse가 여는 새 탭에 넘길 수 없기 때문입니다. 로그인 뒤 화면의 접근성(axe)과 가로 넘침은 E2E가 검사합니다.
-- **템플릿 접근성:** `angular-eslint`의 `templateAccessibility` 규칙을 이미 씁니다.
+### 번들 크기(`pnpm size`, 기준 `.size-limit.json`)
+
+gzip으로 재서 넘으면 실패합니다.
+
+| | 첫 화면 JS | 전체 JS(화면별 조각 포함) | CSS |
+|---|---|---|---|
+| 백오피스 | 121 kB | 291 kB | 4 kB |
+| 현장 앱 | 112 kB | 246 kB | 3 kB |
+
+- Angular 22.3부터 첫 화면에 필요한 모듈을 모두 `main` 하나로 합치므로 `main-*.js`가 곧 첫 화면 JS 전체입니다.
+- 현장 앱 첫 화면은 1.9.3에서 111 → 112 kB로 올렸습니다(유신 승인). 브라우저 데모 서버가 저장 문서를 zod로 확인하면서 새로 쓰는 zod 기능(nullable·boolean·unknown·tuple·union·looseObject)이 첫 화면과 함께 쓰는 zod 파일에 붙어 약 0.65 kB 늘었습니다(스키마 자체는 지연 조각).
+
+첫 화면 묶음에 넣지 않는 것(main 기준이 지킵니다):
+
+- 브라우저 안 데모 서버(`@sog/wms-server`, 약 60 kB): 데모 모드로 정해졌을 때 `import()`로 받습니다(운영은 실제 서버 모드라 받지 않음). 앱 코드에서 정적으로 가져오지 않습니다(테스트 제외).
+- 백오피스 로그인 폼(Signal Forms 약 77 kB)은 `features/auth`, 머리글의 사용자 메뉴는 `features/sign-out`으로 나눠 로그인한 뒤 화면의 첫 묶음에 폼 코드가 들어가지 않습니다.
+- 서버만 쓰는 요청 스키마는 `@sog/domain/requests`로 떼어 둡니다.
+- 참고: 1.3.0에서 기기 저장값(로그인·사용자 목록)과 로그인·상태 확인 응답을 시작할 때 zod로 확인하면서 백오피스 main이 약 11 kB 늘었습니다(zod 처리 엔진. 앱만 쓰면 5.6 kB인데, 데모 서버 조각의 요청 스키마와 같은 zod 모듈을 함께 써서 그 몫도 첫 묶음에 놓임).
+
+### Lighthouse(`pnpm site` → `pnpm lhci`)
+
+- 배포와 같은 구조(`scripts/serve-site.mjs`, 데모 모드)로 두 앱의 첫 화면(백오피스 로그인, 현장 앱 로그인)을 데스크톱 기준 3번씩 잽니다.
+- 기준: 성능 90·접근성 100·권장 사항 95·SEO 90점, LCP 2.5초·TBT 200ms·CLS 0.1 이하.
+- 데모 모드는 시작할 때 `/api/health`가 404인 것을 보고 정하므로 콘솔의 404 한 건은 의도한 것입니다.
+- 로그인 뒤 화면은 재지 않습니다(백오피스 토큰이 탭마다 따로인 `sessionStorage`에 있어 Lighthouse가 여는 새 탭에 넘길 수 없음). 그 화면의 접근성(axe)과 가로 넘침은 E2E가 검사합니다.
+
+### 템플릿 접근성
+
+`angular-eslint`의 `templateAccessibility` 규칙을 씁니다.
 
 ## 모니터링
 
@@ -180,7 +221,7 @@ axe 통과만으로 끝내지 않고 아래 항목을 직접 점검했습니다.
 | --- | --- |
 | `SENTRY_DSN` | 빌드할 때 있으면(`ng build --define`) 처리하지 못한 오류, Angular `ErrorHandler`가 받은 오류, 나쁜(poor) Web Vitals를 Sentry로 보냅니다. 없으면 Sentry를 불러오지 않고, 개발 모드에서 Web Vitals를 콘솔에만 찍습니다 |
 
-- Angular CLI(application 빌더)는 `import.meta.env`를 쓰지 않으므로 각 앱의 `build` 스크립트가 `--define "SENTRY_DSN='$SENTRY_DSN'"`로 넣습니다. Turbo가 이 값을 빌드에 넘기도록 `turbo.json`의 `build.env`에 등록했습니다.
+- Angular CLI(application 빌더)는 `import.meta.env`를 쓰지 않아 각 앱의 `build` 스크립트가 `--define "SENTRY_DSN='$SENTRY_DSN'"`로 넣고, Turbo가 넘기도록 `turbo.json`의 `build.env`에 등록했습니다.
 - Sentry는 페이지를 다 받은 뒤(load) 브라우저가 한가할 때 받고, load가 10초 안에 오지 않으면 그때 바로 받습니다.
 - Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·헤더·쿼리 문자열, 방문 기록(세션), 이동·클릭 기록(브레드크럼), 콘솔 기록, 콜백 인수, Error가 아닌 일반 객체로 거부된 Promise의 필드 값(`extra.__serialized__`)은 모으지 않습니다. Sentry를 받기 전에 난 오류는 최대 20개까지 모아 두었다가 처리되지 않은 오류로 보냅니다.
 - 쓰는 함수만 `sentry.ts`에서 다시 내보내 약 28 kB(gzip)로 받습니다.
