@@ -141,6 +141,7 @@ docs/            문서와 스크린샷
 | [디자인](docs/design.md) | 참고 사이트, 두 앱의 디자인 토큰, 품목 그림 |
 | [실제 서버](docs/backend.md) | 두 가지 실행 모드, 로그인과 권한, Postgres 저장 구조, 변경 피드, 배포 |
 | [동시성 제어](docs/concurrency.md) | 낙관적 잠금, 쓰기 직렬화, 멱등 키, 실사 정산, 접속 표시, 화면 쪽 경쟁, 오프라인 |
+| [배포](docs/DEPLOYMENT.md) | 배포처·운영 주소, 다시 배포하기, 되돌리는 방법 |
 | [CI · 배포](docs/ci-deploy.md) | GitHub Actions, Cloudflare Workers, 배포된 사이트 검사, Dependabot |
 | [운영 런북](docs/RUNBOOK.md) | 로그 보는 곳, 되돌리기, DB 끊김·무료 한도 같은 문제별 조치 |
 | [보안 정책](SECURITY.md) · [로드맵](ROADMAP.md) | 제보 방법·비밀값·헤더, 버전별 흐름과 다음 후보 |
