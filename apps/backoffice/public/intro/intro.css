@@ -4338,29 +4338,6 @@ article.bl canvas {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  .dock {
-    view-transition-name: sv-menu;
-  }
-  .totop {
-    view-transition-name: sv-boven;
-  }
-  ::view-transition-group(sv-menu),
-  ::view-transition-group(sv-boven) {
-    animation-duration: 0.35s;
-    z-index: 2;
-  }
-  ::view-transition-old(root) {
-    animation: pg-weg 0.3s cubic-bezier(0.4, 0, 1, 1) both;
-  }
-  ::view-transition-new(root) {
-    animation: pg-komt 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    -webkit-mask: linear-gradient(#000 42%, transparent 58%) 0 0/100% 260% no-repeat;
-    mask: linear-gradient(#000 42%, transparent 58%) 0 0/100% 260% no-repeat;
-    mix-blend-mode: normal;
-  }
   .pg-in main {
     animation: pg-in 0.4s var(--ease);
   }
@@ -5251,9 +5228,6 @@ article.bl canvas {
   }
 }
 @media (min-width: 861px) {
-  .dock:has(.dd.hov, .dd.open, .dd:focus-within) {
-    view-transition-name: none;
-  }
   .dock .sm {
     background: none;
     box-shadow: none;
