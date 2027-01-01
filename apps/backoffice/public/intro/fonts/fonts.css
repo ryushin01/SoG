@@ -1,0 +1,18 @@
+/* 영문은 Space Grotesk, 기계 글자는 JetBrains Mono(둘 다 OFL 1.1, 라틴 문자만), 한글은 아래에서 부르는 수트입니다. */
+@import url('sog-intro.css');
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('space-grotesk.woff2') format('woff2');
+  unicode-range: U+0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2212;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('jetbrains-mono.woff2') format('woff2');
+  unicode-range: U+0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2212;
+}

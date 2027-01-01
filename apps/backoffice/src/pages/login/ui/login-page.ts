@@ -22,6 +22,7 @@ import { LoginForm } from '@/features/auth';
       <sog-login-form [accounts]="session.managers()" (signedIn)="done()" />
       <p class="muted field-app">
         현장 작업자는 <a href="/count/">현장 실사 앱</a>에서 로그인합니다.
+        <a href="/intro/index.html">소개 화면 보기</a>
       </p>
     </div>
   `,

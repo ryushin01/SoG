@@ -18,7 +18,7 @@
     "preview": "pnpm build && pnpm site && node scripts/serve-site.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "fonts": "node scripts/build-fonts.mjs --config apps/count/fonts.config.json && node scripts/build-fonts.mjs --config apps/backoffice/fonts.config.json",
+    "fonts": "node scripts/build-fonts.mjs --config apps/count/fonts.config.json && node scripts/build-fonts.mjs --config apps/backoffice/fonts.config.json && node scripts/build-fonts.mjs --config apps/backoffice/intro-fonts.config.json",
     "prepare": "husky || true",
     "build:api": "node scripts/build-api.mjs",
     "preview:api": "pnpm build && node scripts/build-api.mjs && pnpm site && node scripts/serve-site.mjs --api",
@@ -54,7 +54,7 @@
   },
   "lint-staged": {
     "*.{ts,mts,js,mjs}": [
-      "eslint --fix --max-warnings 0",
+      "eslint --fix --no-warn-ignored --max-warnings 0",
       "prettier --write"
     ],
     "*.css": [

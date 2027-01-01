@@ -20,6 +20,8 @@ export async function expectAccessibleLayout(page: Page): Promise<void> {
  * 실제 서버 모드면 서버 데이터를 초기화하고, 어느 모드든 브라우저 저장소(데모 서버, 보낼함, 사용자 선택)를 비웁니다.
  */
 export async function resetDemo(page: Page): Promise<void> {
+  // 처음 온 사람에게 보이는 소개 화면은 intro.spec.ts가 따로 봅니다.
+  await page.addInitScript(() => localStorage.setItem('sog-intro-seen', '1'));
   await page.goto('/');
   const health = await page.request.get('/api/health').catch(() => null);
   if (health?.ok() && ((await health.json()) as { mode?: string }).mode === 'remote') {

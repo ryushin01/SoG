@@ -1,0 +1,19 @@
+{
+  "outDir": "apps/backoffice/public/intro/fonts",
+  "rest": false,
+  "scan": ["apps/backoffice/public/intro"],
+  "dataExtensions": ["json", "html", "js"],
+  "extra": "",
+  "fonts": [
+    {
+      "family": "SoGIntro",
+      "slug": "sog-intro",
+      "rename": true,
+      "weights": {
+        "400": "scripts/fonts/suit/SUIT-Regular.woff2",
+        "500": "scripts/fonts/suit/SUIT-Medium.woff2",
+        "700": "scripts/fonts/suit/SUIT-Bold.woff2"
+      }
+    }
+  ]
+}
