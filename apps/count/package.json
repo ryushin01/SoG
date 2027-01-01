@@ -1,6 +1,6 @@
 {
   "name": "@sog/count",
-  "version": "1.9.4",
+  "version": "1.9.5",
   "scripts": {
     "dev": "ng serve --port 4201 --serve-path /count/",
     "build": "ng build --define \"SENTRY_DSN='${SENTRY_DSN:-}'\"",
@@ -41,7 +41,7 @@
     "@storybook/addon-docs": "10.6.10",
     "@storybook/addon-vitest": "10.6.10",
     "@storybook/angular-vite": "10.6.10",
-    "@testing-library/angular": "^19.6.0",
+    "@testing-library/angular": "^19.7.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/user-event": "^14.6.13",
     "@vitest/browser": "^5.1.2",
@@ -49,10 +49,10 @@
     "@vitest/coverage-v8": "5.1.0",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^30.0.0",
-    "playwright": "^1.65.1",
+    "playwright": "^1.66.0",
     "storybook": "10.6.10",
     "typescript": "~6.0.2",
-    "vite": "^8.3.7",
-    "vitest": "^5.1.0"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }
