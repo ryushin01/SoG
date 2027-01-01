@@ -23,6 +23,8 @@ export default tseslint.config(
       '**/coverage/**',
       '**/playwright-report/**',
       '**/test-results/**',
+      // 허락받아 가져온 소개 화면의 그리기 코드(SecureVision). 원본과 견주기 쉽게 모양을 지킵니다.
+      'apps/backoffice/public/intro/engine/**',
     ],
   },
   {
@@ -93,6 +95,19 @@ export default tseslint.config(
     files: ['**/*.mjs', '**/*.js'],
     extends: [js.configs.recommended],
     languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly' } },
+  },
+  {
+    // 소개 화면은 번들하지 않고 브라우저가 바로 읽습니다.
+    files: ['apps/backoffice/public/intro/*.js'],
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        performance: 'readonly',
+        localStorage: 'readonly',
+        sessionStorage: 'readonly',
+      },
+    },
   },
   storybook.configs['flat/recommended'],
 );

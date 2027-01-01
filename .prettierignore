@@ -18,6 +18,7 @@ e2e/playwright-report/
 .lighthouseci
 apps/*/src/fonts/
 apps/*/public/fonts/
+apps/*/public/intro/fonts/
 
 # 생성 스크립트가 만드는 데모 시드(문서 한 건을 한 줄로 둠)
 packages/wms-server/seed/

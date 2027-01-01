@@ -1,0 +1,1723 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>SoG — 서울에서 세계로 나가는 물건의 자리를 압니다</title>
+    <meta
+      name="description"
+      content="SoG(System of Goods) 소개: 재고·실사·출고가 어긋나지 않게 하는 창고 관리 시스템"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SoG" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content="SoG — 서울에서 세계로" />
+    <meta
+      property="og:description"
+      content="재고·실사·출고가 어긋나지 않게 하는 창고 관리 시스템"
+    />
+    <meta property="og:url" content="https://sog.ryushin01.workers.dev/intro/" />
+    <meta property="og:image" content="https://sog.ryushin01.workers.dev/og.jpg" />
+    <meta content="#050A14" name="theme-color" />
+    <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+    <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link href="fonts/fonts.css" rel="stylesheet" />
+    <link href="intro.css" rel="stylesheet" />
+    <script src="start.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">본문 바로가기</a>
+    <svg aria-hidden="true" height="0" style="position: absolute" width="0">
+      <symbol viewBox="0 0 24 24" id="i-plus">
+        <path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.2" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-arrow">
+        <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-win">
+        <path
+          d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"
+          fill="currentColor"
+        />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-apple">
+        <path
+          d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C7 7.3 5.6 8.2 4.8 9.6c-1.6 2.8-.4 6.9 1.1 9.1.8 1.1 1.7 2.3 2.9 2.3 1.1 0 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.2c.9-1.3 1.2-2.5 1.2-2.6 0 0-2.4-.9-2.4-3.6zM14.1 5.6c.6-.8 1.1-1.8 1-2.8-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.7-1 2.7 1 .1 2-.5 2.7-1.3z"
+          fill="currentColor"
+        />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-eye">
+        <path
+          d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+        <circle cx="12" cy="12" fill="none" r="3.2" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-book">
+        <path
+          d="M12 6.5C10 4.8 6.8 4.2 3 4.5v14c3.800-.3 7 .3 9 2 2-1.700 5.200-2.300 9-2v-14c-3.800-.3-7 .3-9 2zM12 6.500v14"
+          fill="none"
+          stroke="currentColor"
+          stroke-linejoin="round"
+          stroke-width="1.6"
+        />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-radar">
+        <circle cx="12" cy="12" fill="none" r="9" stroke="currentColor" stroke-width="1.6" />
+        <circle cx="12" cy="12" fill="none" r="4.5" stroke="currentColor" stroke-width="1.6" />
+        <path d="M12 12l6-6" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-check">
+        <rect
+          fill="none"
+          height="18"
+          rx="3"
+          stroke="currentColor"
+          stroke-width="1.6"
+          width="18"
+          x="3"
+          y="3"
+        />
+        <path d="M7.5 12.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-pulse">
+        <path
+          d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22"
+          fill="none"
+          stroke="currentColor"
+          stroke-linejoin="round"
+          stroke-width="1.6"
+        />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-doc">
+        <path d="M6 2.5h8l4 4v15H6z" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <path
+          d="M14 2.5v4h4M9 12h6M9 15.5h6M9 19h4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-net">
+        <rect
+          fill="none"
+          height="5"
+          rx="1"
+          stroke="currentColor"
+          stroke-width="1.6"
+          width="6"
+          x="9"
+          y="2.5"
+        />
+        <rect
+          fill="none"
+          height="5"
+          rx="1"
+          stroke="currentColor"
+          stroke-width="1.6"
+          width="6"
+          x="2.5"
+          y="16.5"
+        />
+        <rect
+          fill="none"
+          height="5"
+          rx="1"
+          stroke="currentColor"
+          stroke-width="1.6"
+          width="6"
+          x="15.5"
+          y="16.5"
+        />
+        <path
+          d="M12 7.5v4.5M5.5 16.5V12h13v4.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-bug">
+        <rect
+          fill="none"
+          height="13"
+          rx="5"
+          stroke="currentColor"
+          stroke-width="1.6"
+          width="10"
+          x="7"
+          y="7"
+        />
+        <path
+          d="M12 7V4M8.5 5L10 7M15.5 5L14 7M3 12h4M17 12h4M3.5 18l3.5-1.5M20.5 18L17 16.5M3.5 7l3.5 2M20.5 7L17 9"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-tool">
+        <path
+          d="M14.5 6.5a4 4 0 015 5L12 19l-4 1 1-4z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+        <path d="M3 21l5-5" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-search">
+        <circle cx="10.5" cy="10.5" fill="none" r="6.5" stroke="currentColor" stroke-width="1.6" />
+        <path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-bell">
+        <path
+          d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+        <path d="M10 20.5a2 2 0 004 0" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-user">
+        <circle cx="12" cy="8" fill="none" r="4.2" stroke="currentColor" stroke-width="1.7" />
+        <path
+          d="M4 20.5c.6-4.300 3.800-6.500 8-6.500s7.400 2.200 8 6.500"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="1.7"
+        />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-lock">
+        <rect
+          fill="none"
+          height="10.5"
+          rx="2"
+          stroke="currentColor"
+          stroke-width="1.6"
+          width="15"
+          x="4.5"
+          y="10.5"
+        />
+        <path d="M8 10.5V7.5a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-shield">
+        <path
+          d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+        <path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-block">
+        <circle cx="12" cy="12" fill="none" r="9" stroke="currentColor" stroke-width="1.6" />
+        <path d="M5.6 5.6l12.8 12.8" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="i-globe">
+        <circle cx="12" cy="12" fill="none" r="9" stroke="currentColor" stroke-width="1.6" />
+        <path
+          d="M3 12h18M12 3c2.6 2.5 3.8 5.5 3.8 9S14.6 18.5 12 21c-2.6-2.5-3.8-5.5-3.8-9S9.4 5.5 12 3z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+      </symbol>
+    </svg>
+
+    <div aria-hidden="true" class="boot">
+      <div class="boot-grid"></div>
+      <i class="boot-scan"></i>
+      <div class="boot-center">
+        <svg viewBox="0 0 40 40" class="boot-mark">
+          <rect class="b1" height="7" rx="1.6" width="32" x="4" y="4" />
+          <rect class="b2" height="32" rx="1.6" width="7" x="4" y="4" />
+          <rect class="b3" height="7" rx="1.6" width="10" x="4" y="16.5" />
+          <rect class="b4" height="7" rx="1.6" width="10" x="26" y="16.5" />
+          <rect class="pu" height="7" rx="1.2" width="6" x="17" y="16.5" />
+          <rect class="b5" height="32" rx="1.6" width="7" x="29" y="4" />
+          <rect class="b6" height="7" rx="1.6" width="32" x="4" y="29" />
+        </svg>
+        <div class="boot-word">
+          <span>S</span><span>y</span><span>s</span><span>t</span><span>e</span><span>m</span
+          ><span>&nbsp;</span><span>o</span><span>f</span><span>&nbsp;</span
+          ><b><span>G</span><span>o</span><span>o</span><span>d</span><span>s</span></b>
+        </div>
+        <div class="boot-sub">창고 재고 관리 시스템 · v1.10.0</div>
+      </div>
+      <div class="boot-log"></div>
+      <div class="boot-count"><span>000</span><small>%</small></div>
+      <div class="boot-bar"></div>
+      <div class="boot-curtain top"></div>
+      <div class="boot-curtain bottom"></div>
+    </div>
+    <a class="intro-skip" href="/login">건너뛰고 로그인</a>
+    <nav aria-label="구역" class="gids">
+      <a href="#top"><span>시작</span><i></i></a><a href="#ai"><span>왜 어긋나나</span><i></i></a
+      ><a href="#probleem"><span>네 가지 문제</span><i></i></a
+      ><a href="#kennis"><span>SoG 만나기</span><i></i></a
+      ><a href="#werkwijze"><span>일하는 순서</span><i></i></a
+      ><a href="#platform"><span>화면</span><i></i></a
+      ><a href="#modules"><span>기능</span><i></i></a
+      ><a href="#download"><span>들어가기</span><i></i></a>
+    </nav>
+    <main id="main" tabindex="-1">
+      <section class="hero" id="top">
+        <i aria-hidden="true" class="hero-moon"></i
+        ><canvas aria-hidden="true" class="hero-stroom"></canvas
+        ><canvas aria-hidden="true" class="gl"></canvas
+        ><i aria-hidden="true" class="hero-lines"></i>
+        <div aria-hidden="true" class="risk-layer"></div>
+        <div class="wrap hero-top">
+          <h1 class="h-hero" data-split>서울에서 세계로.<br />지금 어디인지<br />바로 압니다.</h1>
+          <div class="side" data-reveal style="--d: 0.5s">
+            <p class="p-lang">
+              물건은 하루에도 몇 번씩 들어오고 나갑니다. SoG는 여러 사람이 함께 고치고, 세고, 집는
+              동안에도 재고가 어긋나지 않게 지킵니다. 지구 위의 도시와 물량은 지어낸 예시입니다.
+            </p>
+            <p class="p-kort">
+              함께 고치고 세고 집어도 재고가 어긋나지 않습니다. 도시와 물량은 지어낸 예시입니다.
+            </p>
+            <div class="hero-actions">
+              <a class="btn" href="/login"
+                ><span class="plus"
+                  ><svg aria-hidden="true"><use href="#i-plus" /></svg></span
+                ><span class="label">백오피스 들어가기</span></a
+              ><a class="btn small" href="/count/"><span class="label">현장 앱 열기 →</span></a>
+            </div>
+          </div>
+        </div>
+        <div class="wrap hero-foot">
+          <div class="scroll"><i></i>내려서 둘러보기</div>
+          <div>v1.10.0 · 백오피스 · 현장 실사 앱</div>
+        </div>
+      </section>
+      <div aria-label="SoG가 다루는 일" class="marquee" role="region">
+        <div class="track">
+          <span>재고 현황</span><span>재고 실사</span><span>출고 지시</span><span>피킹 동선</span
+          ><span>창고 도면</span><span>바코드 라벨</span><span>안전 재고</span><span>변경 이력</span
+          ><span>보낼함</span><span>접속 표시</span><span>충돌 안내</span><span>실사 검토</span
+          ><span>활동 기록</span><span>입고</span><span>이동</span
+          ><span class="dup" aria-hidden="true">재고 현황</span
+          ><span class="dup" aria-hidden="true">재고 실사</span
+          ><span class="dup" aria-hidden="true">출고 지시</span
+          ><span class="dup" aria-hidden="true">피킹 동선</span
+          ><span class="dup" aria-hidden="true">창고 도면</span
+          ><span class="dup" aria-hidden="true">바코드 라벨</span
+          ><span class="dup" aria-hidden="true">안전 재고</span
+          ><span class="dup" aria-hidden="true">변경 이력</span
+          ><span class="dup" aria-hidden="true">보낼함</span
+          ><span class="dup" aria-hidden="true">접속 표시</span
+          ><span class="dup" aria-hidden="true">충돌 안내</span
+          ><span class="dup" aria-hidden="true">실사 검토</span
+          ><span class="dup" aria-hidden="true">활동 기록</span
+          ><span class="dup" aria-hidden="true">입고</span
+          ><span class="dup" aria-hidden="true">이동</span>
+        </div>
+      </div>
+      <section class="statement orn">
+        <i class="corner tl"></i><i class="corner tr"></i
+        ><canvas aria-hidden="true" class="sfx" data-fx="dots" data-tone="ink"></canvas>
+        <div class="wrap">
+          <span class="eyebrow" data-scramble>// 재고 · 실사 · 출고</span>
+          <h2 class="h-lg" data-split style="margin-top: 22px">창고 전체가 한눈에 들어옵니다.</h2>
+          <p class="lead" data-reveal>
+            보유 수량과 예약 수량, 모자란 품목, 진행 중인 실사, 밀린 출고. 백오피스와 현장 앱이 같은
+            자료를 보고, 한쪽에서 바꾼 것이 다른 쪽에 바로 나타납니다.
+          </p>
+          <div class="dl-strip" data-reveal style="--d: 0.15s">
+            <a href="/login"
+              ><svg aria-hidden="true"><use href="#i-win" /></svg>백오피스 · PC</a
+            ><a href="/count/"
+              ><svg aria-hidden="true"><use href="#i-apple" /></svg>현장 앱 · 휴대폰</a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="ai" id="ai">
+        <div class="wrap">
+          <div class="ai-kop">
+            <span class="eyebrow" data-scramble>// 왜 어긋나나</span>
+            <h2 class="h-lg" data-split>
+              재고는 한 사람이 바꾸지 않습니다. 날마다 쌓이는 기록을 손으로 맞추기는 어렵습니다.
+            </h2>
+          </div>
+          <div class="ai-rij">
+            <figure class="ai-groei" data-reveal>
+              <figcaption>
+                <b>재고를 바꾼 일</b
+                ><span>출처: SoG 데모 자료(지어낸 창고)의 60일치 기록, 건수</span>
+              </figcaption>
+              <div class="gr" style="--w: 9.7%; --i: 0"><span>조정</span><i></i><b>25</b></div>
+              <div class="gr" style="--w: 34.1%; --i: 1"><span>이동</span><i></i><b>88</b></div>
+              <div class="gr" style="--w: 84.5%; --i: 2"><span>입고</span><i></i><b>218</b></div>
+              <div class="gr nu" style="--w: 100%; --i: 3"><span>출고</span><i></i><b>258</b></div>
+            </figure>
+            <div class="ai-punten">
+              <div data-reveal>
+                <h3>동시에 고쳐도</h3>
+                <p>
+                  두 사람이 같은 품목을 열고 저장하면 나중 사람이 앞사람의 값을 덮습니다. SoG는 먼저
+                  저장된 값을 보여 주고 고르게 합니다.
+                </p>
+              </div>
+              <div data-reveal style="--d: 80ms">
+                <h3>세는 동안에도</h3>
+                <p>
+                  실사하는 사이에 물건이 나가면 센 수량이 틀려 보입니다. SoG는 센 시각 뒤의 움직임을
+                  계산에 넣습니다.
+                </p>
+              </div>
+              <div data-reveal style="--d: 0.16s">
+                <h3>인터넷이 끊겨도</h3>
+                <p>
+                  창고 안쪽은 자주 끊깁니다. 현장 앱은 기록을 보낼함에 모았다가 이어지면 차례대로
+                  보냅니다.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
+        data-phrases='["누가 먼저\n고쳤을까","세는 동안\n나갔습니다","마지막\n한 개","연결이\n끊겼습니다"]'
+        class="issue"
+        id="probleem"
+      >
+        <div class="stage">
+          <div class="frame">
+            <i class="plus-mark pm1"></i><i class="plus-mark pm2"></i><i class="plus-mark pm3"></i
+            ><i class="plus-mark pm4"></i>
+            <div class="glow"></div>
+            <canvas aria-hidden="true" class="crt"></canvas>
+            <h2 class="sr">
+              네 가지 문제: 누가 먼저 고쳤을까, 세는 동안 나갔습니다, 마지막 한 개, 연결이
+              끊겼습니다.
+            </h2>
+          </div>
+          <pre aria-hidden="true" class="snip" style="top: 16%; left: 6%">
+SKU  SOG-10201
+VERSION  4 → 5
+STATUS   CONFLICT</pre>
+          <pre aria-hidden="true" class="snip" style="top: 22%; right: 6%">
+count.adjust()
+  센 수량    34
+  그 뒤 출고  -2</pre>
+          <pre aria-hidden="true" class="snip" style="bottom: 18%; left: 8%">
+stock.reserve(SO-0011)
+  A-03-01-1   ok
+  B-02-04-2   부족</pre>
+          <pre aria-hidden="true" class="snip" style="bottom: 22%; right: 7%">
+outbox.flush
+  대기 3건
+  순서대로 보냄</pre>
+          <pre aria-hidden="true" class="snip" style="top: 9%; left: 42%">// 구역 A~F · 132칸</pre>
+          <pre aria-hidden="true" class="snip" style="bottom: 12%; left: 40%">
+가용 = 보유 - 예약</pre>
+          <pre aria-hidden="true" class="snip" style="top: 46%; left: 3%">
+A-01  입고
+B-02  피킹
+C-04  실사</pre>
+          <pre aria-hidden="true" class="snip" style="top: 52%; right: 3%">
+멱등 키   24시간
+작업자     6명
+구역       6곳</pre>
+          <div aria-hidden="true" class="stream l"></div>
+          <div aria-hidden="true" class="stream r"></div>
+          <div aria-hidden="true" class="hud tl">SOG/문제 · <b class="hud-n">01</b>/04</div>
+          <div aria-hidden="true" class="hud tr">REC ●</div>
+          <div aria-hidden="true" class="hud bl">LAT 37.57 · LON 126.98</div>
+          <div aria-hidden="true" class="hud br">서울 본 창고</div>
+          <i aria-hidden="true" class="floor-glow"></i>
+          <div class="issue-final">
+            <div>
+              <i class="vline"></i>
+              <p>SoG는 잠금과 예약, 보낼함으로 이 네 가지를 막습니다.</p>
+            </div>
+          </div>
+          <div aria-hidden="true" class="step-label"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </section>
+      <section class="meet" id="kennis">
+        <h2 class="sr">SoG 만나기</h2>
+        <div aria-hidden="true" class="tiles">
+          <div class="tile"><span class="L" style="--i: 0">M</span></div>
+          <div class="tile"><span class="L" style="--i: 1">E</span></div>
+          <div class="tile"><span class="L" style="--i: 2">E</span></div>
+          <div class="tile"><span class="L" style="--i: 3">T</span></div>
+          <div class="tile"><i class="dot" style="top: 35%; left: 30%"></i></div>
+          <div class="tile"></div>
+          <div class="tile"><i class="dot" style="top: 70%; left: 62%"></i></div>
+        </div>
+        <div class="middle">
+          <p data-reveal>창고처럼 꼼꼼하게 세고, 동료처럼 알기 쉽게 알려 줍니다.</p>
+        </div>
+        <div aria-hidden="true" class="tiles">
+          <div class="tile"><i class="dot" style="top: 40%; left: 45%"></i></div>
+          <div class="tile"><span class="L" style="--i: 4"></span></div>
+          <div class="tile"><span class="L" style="--i: 5"></span></div>
+          <div class="tile"><span class="L" style="--i: 6"></span></div>
+          <div class="tile"><span class="L" style="--i: 7">T</span></div>
+          <div class="tile"><span class="L" style="--i: 8">H</span></div>
+          <div class="tile"><span class="L" style="--i: 9">E</span></div>
+        </div>
+        <div class="vision">
+          <canvas aria-hidden="true"></canvas>
+          <div aria-hidden="true" class="grid">
+            <span></span><span></span><span></span><span></span><span></span><span></span
+            ><span></span><span></span><span></span><span></span><span></span><span></span
+            ><span></span><span></span><span></span><span></span><span></span><span></span
+            ><span></span><span></span><span></span><span></span><span></span><span></span
+            ><span></span><span></span><span></span><span></span><span></span><span></span
+            ><span></span><span></span><span></span><span></span><span></span><span></span
+            ><span></span><span></span><span></span><span></span><span></span><span></span
+            ><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div aria-hidden="true" class="word">
+            <span style="--i: 0">S</span><span style="--i: 1">Y</span><span style="--i: 2">S</span
+            ><span style="--i: 3">T</span><span style="--i: 4">E</span><span style="--i: 5">M</span
+            ><span style="--i: 6">O</span><span style="--i: 7">F</span><span style="--i: 8">G</span
+            ><span style="--i: 9">O</span><span style="--i: 10">O</span
+            ><span style="--i: 11">D</span><span style="--i: 12">S</span>
+          </div>
+          <div aria-hidden="true" class="sparks"></div>
+          <i aria-hidden="true" class="vlines"></i>
+          <div aria-hidden="true" class="meetpill"><i>sog</i>.<b>meet</b>(<em>you</em>);</div>
+          <div class="badge"><b>안녕하세요, SoG입니다.</b>창고의 재고를 지킵니다</div>
+          <div class="side">
+            <div class="t"><img alt="" src="img/logo-mark.svg" />System of Goods</div>
+            빠짐없이.<br />알기 쉽게.<br />끊기지 않게.
+          </div>
+          <div aria-hidden="true" class="ticker">
+            <b>SoG는 무엇을 하나요?</b>
+            <div>› 132칸의 수량을 나눠 셉니다</div>
+            <div>› 겹친 수정을 찾아 알립니다</div>
+            <div>› 출고할 재고를 먼저 잡아 둡니다</div>
+          </div>
+        </div>
+      </section>
+      <section class="eco">
+        <div class="wrap">
+          <span class="eyebrow" data-scramble>SoG 한눈에</span>
+          <h2 class="h-xl" data-split>따로 쓰는 표도, 옮겨 적기도 없습니다.</h2>
+          <p class="lead">
+            재고, 실사, 출고, 현장 기록이 한 자료를 씁니다. 아래 숫자는 모두 이 데모의 지어낸
+            자료에서 셌습니다.
+          </p>
+          <div class="blokken">
+            <article class="bl bl-cve" data-reveal>
+              <div class="bl-kop">
+                <h3>입출고 기록</h3>
+                <p>입고·출고·이동·조정을 모두 남깁니다.</p>
+                <b class="bl-n" data-count="603">603</b>
+              </div>
+              <canvas aria-label="60일 동안 쌓인 입출고 기록 수" class="c-cve" role="img"></canvas>
+              <div class="bl-as">
+                <span>60일 전</span><span class="bl-jaar">쌓인 기록 수</span><span>오늘</span>
+              </div>
+            </article>
+            <article class="bl bl-tools" data-reveal style="--d: 80ms">
+              <div class="bl-ring">
+                <canvas aria-hidden="true" class="c-ring"></canvas>
+                <div class="bl-mid"><b class="bl-n" data-count="120">120</b><span>품목</span></div>
+              </div>
+              <div class="bl-kop">
+                <h3 aria-hidden="true" class="bl-tool">산업용 USB-C 케이블 1m</h3>
+                <p>품목마다 바코드와 안전 재고가 있습니다.</p>
+              </div>
+            </article>
+            <article class="bl bl-lokaal" data-reveal style="--d: 0.12s">
+              <canvas aria-hidden="true" class="c-slot"></canvas>
+              <div class="bl-kop">
+                <h3>겹친 수정 막기</h3>
+                <p>같은 요청은 몇 번을 보내도 한 번만 처리합니다.</p>
+              </div>
+              <b class="bl-n" data-count="1" data-suf="번">1번</b>
+            </article>
+            <article class="bl bl-tpl" data-reveal style="--d: 0.16s">
+              <div class="bl-kop">
+                <h3>화면</h3>
+                <p>골라서 바로 엽니다.</p>
+              </div>
+              <b class="bl-n" data-count="16">16</b>
+              <div class="bl-lijst">
+                <ul>
+                  <li>운영 현황</li>
+                  <li>재고 목록</li>
+                  <li>품목 상세</li>
+                  <li>바코드 라벨</li>
+                  <li>재고 실사</li>
+                  <li>실사 검토</li>
+                  <li>출고 지시</li>
+                  <li>피킹 동선</li>
+                  <li>창고 도면</li>
+                  <li>활동 기록</li>
+                  <li>변경 이력</li>
+                  <li>충돌 안내</li>
+                  <li>현장 실사</li>
+                  <li>현장 피킹</li>
+                  <li>보낼함</li>
+                  <li>안전 재고 알림</li>
+                </ul>
+                <ul aria-hidden="true">
+                  <li>운영 현황</li>
+                  <li>재고 목록</li>
+                  <li>품목 상세</li>
+                  <li>바코드 라벨</li>
+                  <li>재고 실사</li>
+                  <li>실사 검토</li>
+                  <li>출고 지시</li>
+                  <li>피킹 동선</li>
+                  <li>창고 도면</li>
+                  <li>활동 기록</li>
+                  <li>변경 이력</li>
+                  <li>충돌 안내</li>
+                  <li>현장 실사</li>
+                  <li>현장 피킹</li>
+                  <li>보낼함</li>
+                  <li>안전 재고 알림</li>
+                </ul>
+              </div>
+            </article>
+            <article class="bl bl-kev" data-reveal style="--d: 0.2s">
+              <div class="bl-kop">
+                <h3>출고된 기록</h3>
+                <p>점 하나가 입출고 한 건입니다. <em>빨간</em> 점은 출고입니다.</p>
+              </div>
+              <b class="bl-n" data-count="258">258</b
+              ><canvas aria-label="점 603개, 그중 출고 258개" class="c-kev" role="img"></canvas>
+            </article>
+          </div>
+          <div class="eco-cta">
+            <a class="btn dark" href="#werkwijze"
+              ><span class="plus"
+                ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
+              ><span class="label">어떻게 일하는지 보기</span></a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="flow" id="werkwijze">
+        <div class="wrap">
+          <h2 class="h-xl" data-split>들어와서<br />나갈 때까지</h2>
+          <div class="stack">
+            <article class="card" style="--n: 0">
+              <canvas
+                aria-hidden="true"
+                data-a="[0.05,0.08,0.16]"
+                data-b="[0.18,0.55,0.85]"
+                data-c="[0.52,0.45,1.0]"
+              ></canvas>
+              <div class="head">
+                <svg aria-hidden="true"><use href="#i-radar" /></svg>재고<span class="n"
+                  >01 / 04</span
+                >
+              </div>
+              <div class="body">
+                <div>
+                  <p class="intro">무엇이 어느 칸에 몇 개 있는지 압니다.</p>
+                  <dl>
+                    <div>
+                      <dt>칸마다 세는 재고</dt>
+                      <dd>여섯 구역 132칸의 보유·예약·가용 수량을 나눠 봅니다.</dd>
+                    </div>
+                    <div>
+                      <dt>안전 재고 알림</dt>
+                      <dd>정해 둔 수량 아래로 내려가면 바로 알립니다.</dd>
+                    </div>
+                    <div>
+                      <dt>창고 도면</dt>
+                      <dd>찾는 품목이 있는 칸을 도면에서 보여 줍니다.</dd>
+                    </div>
+                  </dl>
+                </div>
+                <img alt="창고 도면 화면" class="shot" loading="lazy" src="img/map.webp" />
+                <div class="icons">
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-net" /></svg>구역·통로·랙·단
+                  </div>
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-search" /></svg>품목으로 칸 찾기
+                  </div>
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-globe" /></svg>품목이 있는 칸 강조
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article class="card" style="--n: 1">
+              <canvas
+                aria-hidden="true"
+                data-a="[0.10,0.04,0.12]"
+                data-b="[0.85,0.25,0.42]"
+                data-c="[0.55,0.40,0.95]"
+              ></canvas>
+              <div class="head">
+                <svg aria-hidden="true"><use href="#i-check" /></svg>실사<span class="n"
+                  >02 / 04</span
+                >
+              </div>
+              <div class="body">
+                <div>
+                  <p class="intro">세는 동안 들어오고 나간 것까지 맞춰 봅니다.</p>
+                  <dl>
+                    <div>
+                      <dt>현장에서 바로</dt>
+                      <dd>휴대폰으로 칸을 찾아 세고, 보낸 기록이 백오피스에 나타납니다.</dd>
+                    </div>
+                    <div>
+                      <dt>실사 중 입출고</dt>
+                      <dd>센 시각 뒤의 움직임을 더하고 빼서 차이를 냅니다.</dd>
+                    </div>
+                    <div>
+                      <dt>검토하고 반영</dt>
+                      <dd>차이가 큰 줄만 다시 세고, 승인하면 재고에 반영합니다.</dd>
+                    </div>
+                  </dl>
+                </div>
+                <img
+                  alt="실사 차이를 검토하는 화면"
+                  class="shot"
+                  loading="lazy"
+                  src="img/review.webp"
+                />
+                <div class="icons">
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-bug" /></svg>모르고 세는 블라인드 실사
+                  </div>
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-shield" /></svg>승인 전에는 바뀌지 않음
+                  </div>
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-tool" /></svg>다시 셀 줄만 골라 요청
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article class="card" style="--n: 2">
+              <canvas
+                aria-hidden="true"
+                data-a="[0.03,0.10,0.10]"
+                data-b="[0.20,0.85,0.70]"
+                data-c="[0.35,0.80,1.0]"
+              ></canvas>
+              <div class="head">
+                <svg aria-hidden="true"><use href="#i-pulse" /></svg>출고<span class="n"
+                  >03 / 04</span
+                >
+              </div>
+              <div class="body">
+                <div>
+                  <p class="intro">마지막 한 개를 두고도 어긋나지 않습니다.</p>
+                  <dl>
+                    <div>
+                      <dt>만들 때 예약</dt>
+                      <dd>
+                        출고 지시를 만드는 순간 재고를 잡아, 두 사람이 같은 것을 팔지 않습니다.
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>동선 순서로 피킹</dt>
+                      <dd>칸 순서대로 집고 수량을 확인합니다.</dd>
+                    </div>
+                    <div>
+                      <dt>누가 어디에 있는지</dt>
+                      <dd>지금 어느 칸 앞에서 집고 있는지 보입니다.</dd>
+                    </div>
+                  </dl>
+                </div>
+                <img
+                  alt="출고 지시의 피킹 동선 화면"
+                  class="shot"
+                  loading="lazy"
+                  src="img/order.webp"
+                />
+                <div class="icons">
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-bell" /></svg>지연된 지시 표시
+                  </div>
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-globe" /></svg>접속한 사람 표시
+                  </div>
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-block" /></svg>모자라면 확정 막기
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article class="card" style="--n: 3">
+              <canvas
+                aria-hidden="true"
+                data-a="[0.06,0.06,0.14]"
+                data-b="[0.45,0.42,0.98]"
+                data-c="[0.30,0.90,1.0]"
+              ></canvas>
+              <div class="head">
+                <svg aria-hidden="true"><use href="#i-doc" /></svg>기록<span class="n"
+                  >04 / 04</span
+                >
+              </div>
+              <div class="body">
+                <div>
+                  <p class="intro">바뀐 것은 모두 이름과 함께 남습니다.</p>
+                  <dl>
+                    <div>
+                      <dt>바꾸기 전과 뒤</dt>
+                      <dd>누가 어떤 값을 무엇으로 바꿨는지 나란히 봅니다.</dd>
+                    </div>
+                    <div>
+                      <dt>겹친 수정 안내</dt>
+                      <dd>다른 사람이 먼저 저장했으면 두 값을 보여 주고 고르게 합니다.</dd>
+                    </div>
+                    <div>
+                      <dt>되짚어 보기</dt>
+                      <dd>실사·출고·입고를 종류별로 걸러 봅니다.</dd>
+                    </div>
+                  </dl>
+                </div>
+                <img alt="변경 이력 화면" class="shot" loading="lazy" src="img/history.webp" />
+                <div class="icons">
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-doc" /></svg>종류별로 거르기
+                  </div>
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-check" /></svg>막힌 수정도 기록
+                  </div>
+                  <div>
+                    <svg aria-hidden="true"><use href="#i-lock" /></svg>날짜별로 모아 보기
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="platform" id="platform">
+        <i aria-hidden="true" class="scanbar"></i>
+        <div class="wrap">
+          <span class="eyebrow" data-scramble>SoG 백오피스</span>
+          <h2 class="h-xl" data-split>창고가 보이는 화면</h2>
+          <p class="lead">
+            운영 현황 한 장에 재고 금액, 부족 품목, 진행 중인 실사, 밀린 출고가 모입니다. 관리자
+            여럿이 함께 보고, 누가 어디를 보는지도 나타납니다.
+          </p>
+          <a class="btn" href="/login"
+            ><span class="plus"
+              ><svg aria-hidden="true"><use href="#i-plus" /></svg></span
+            ><span class="label">운영 현황 열기</span></a
+          >
+        </div>
+        <div aria-hidden="true" class="stage3d">
+          <div class="blinds"></div>
+          <div class="wall"></div>
+          <div class="table"></div>
+          <div class="mbp">
+            <div class="mbp-lid">
+              <div class="mbp-bezel">
+                <i class="notch"></i>
+                <div class="mbp-screen">
+                  <img alt="" loading="lazy" src="img/dashboard.webp" /><i class="glare"></i>
+                </div>
+              </div>
+            </div>
+            <div class="mbp-deck">
+              <div class="kbd"></div>
+              <div class="trackpad"></div>
+            </div>
+            <div class="mbp-shadow"></div>
+          </div>
+        </div>
+      </section>
+      <section class="modules t-ice orn" id="modules">
+        <i class="corner tl"></i><i class="corner tr"></i>
+        <div class="wrap">
+          <h2 class="h-xl" data-split>창고에서는<br /><span class="accent">이렇게 씁니다</span></h2>
+          <div class="mgrid">
+            <a class="mcard" data-reveal href="/"
+              ><svg aria-hidden="true" class="ic"><use href="#i-radar" /></svg
+              ><span class="arrow"
+                ><svg aria-hidden="true" height="16" width="16"><use href="#i-arrow" /></svg
+              ></span>
+              <div>
+                <h3>운영 현황</h3>
+                <p>재고 금액, 부족 품목, 진행 중 실사와 14일 입고·출고를 한 화면에서 봅니다.</p>
+              </div></a
+            ><a class="mcard" data-reveal href="/inventory" style="--d: 50ms"
+              ><svg aria-hidden="true" class="ic"><use href="#i-bug" /></svg
+              ><span class="arrow"
+                ><svg aria-hidden="true" height="16" width="16"><use href="#i-arrow" /></svg
+              ></span>
+              <div>
+                <h3>충돌 안내</h3>
+                <p>같은 품목을 둘이 고치면 내 값과 최신 값을 나란히 보여 줍니다.</p>
+              </div></a
+            ><a class="mcard" data-reveal href="/count/" style="--d: 100ms"
+              ><svg aria-hidden="true" class="ic"><use href="#i-tool" /></svg
+              ><span class="arrow"
+                ><svg aria-hidden="true" height="16" width="16"><use href="#i-arrow" /></svg
+              ></span>
+              <div>
+                <h3>현장 피킹</h3>
+                <p>칸 순서대로 안내하고, 집은 수량을 그 자리에서 확인합니다.</p>
+              </div></a
+            ><a class="mcard" data-reveal href="/map"
+              ><svg aria-hidden="true" class="ic"><use href="#i-net" /></svg
+              ><span class="arrow"
+                ><svg aria-hidden="true" height="16" width="16"><use href="#i-arrow" /></svg
+              ></span>
+              <div>
+                <h3>창고 도면</h3>
+                <p>구역과 랙을 그림으로 보고, 품목이 있는 칸을 찾습니다.</p>
+              </div></a
+            ><a class="mcard" data-reveal href="/activity" style="--d: 50ms"
+              ><svg aria-hidden="true" class="ic"><use href="#i-pulse" /></svg
+              ><span class="arrow"
+                ><svg aria-hidden="true" height="16" width="16"><use href="#i-arrow" /></svg
+              ></span>
+              <div>
+                <h3>바로 나타나는 변경</h3>
+                <p>현장에서 센 수량과 피킹이 새로 고치지 않아도 나타납니다.</p>
+              </div></a
+            ><a class="mcard" data-reveal href="/labels" style="--d: 100ms"
+              ><svg aria-hidden="true" class="ic"><use href="#i-doc" /></svg
+              ><span class="arrow"
+                ><svg aria-hidden="true" height="16" width="16"><use href="#i-arrow" /></svg
+              ></span>
+              <div>
+                <h3>바코드 라벨</h3>
+                <p>품목과 칸의 라벨을 만들어 인쇄합니다.</p>
+              </div></a
+            ><a class="mcard" data-reveal href="/orders"
+              ><svg aria-hidden="true" class="ic"><use href="#i-lock" /></svg
+              ><span class="arrow"
+                ><svg aria-hidden="true" height="16" width="16"><use href="#i-arrow" /></svg
+              ></span>
+              <div>
+                <h3>예약과 잠금</h3>
+                <p>출고에 잡힌 재고는 다른 지시가 쓰지 못합니다.</p>
+              </div></a
+            ><a class="mcard" data-reveal href="/count/" style="--d: 50ms"
+              ><svg aria-hidden="true" class="ic"><use href="#i-block" /></svg
+              ><span class="arrow"
+                ><svg aria-hidden="true" height="16" width="16"><use href="#i-arrow" /></svg
+              ></span>
+              <div>
+                <h3>끊겨도 계속</h3>
+                <p>인터넷이 없으면 보낼함에 모았다가 이어지면 보냅니다.</p>
+              </div></a
+            ><a class="mcard" data-reveal href="/inventory" style="--d: 100ms"
+              ><svg aria-hidden="true" class="ic"><use href="#i-bell" /></svg
+              ><span class="arrow"
+                ><svg aria-hidden="true" height="16" width="16"><use href="#i-arrow" /></svg
+              ></span>
+              <div>
+                <h3>안전 재고 알림</h3>
+                <p>모자란 품목이 생기면 백오피스에 바로 알립니다.</p>
+              </div></a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="cases t-cyan orn">
+        <i class="corner tl"></i><i class="corner tr"></i>
+        <div class="wrap">
+          <h2 class="h-lg" data-split>맡은 일마다<br />다르게 씁니다</h2>
+          <div class="case-wrap">
+            <div aria-label="맡은 일" class="case-tabs" role="tablist">
+              <button type="button" aria-controls="c1" aria-selected="true" id="t1" role="tab">
+                재고 담당</button
+              ><button
+                type="button"
+                aria-controls="c2"
+                aria-selected="false"
+                id="t2"
+                role="tab"
+                tabindex="-1"
+              >
+                실사 담당</button
+              ><button
+                type="button"
+                aria-controls="c3"
+                aria-selected="false"
+                id="t3"
+                role="tab"
+                tabindex="-1"
+              >
+                출고 담당</button
+              ><button
+                type="button"
+                aria-controls="c4"
+                aria-selected="false"
+                id="t4"
+                role="tab"
+                tabindex="-1"
+              >
+                현장 작업자
+              </button>
+            </div>
+            <div>
+              <div class="case on" aria-labelledby="t1" id="c1" role="tabpanel">
+                <div class="img">
+                  <img alt="재고 목록 화면" loading="lazy" src="img/inventory.webp" />
+                </div>
+                <div class="txt">
+                  <div>
+                    <span class="eyebrow">품목 120개 · 132칸</span>
+                    <h3 style="margin-top: 14px">
+                      모자란 품목부터 보고, 어느 칸에 얼마나 남았는지 바로 압니다.
+                    </h3>
+                    <p>
+                      정렬하고 거른 목록에서 품목을 열면 칸마다의 수량, 최근 움직임, 바꾼 사람이
+                      함께 나옵니다.
+                    </p>
+                  </div>
+                  <a class="btn small" href="/inventory"><span class="label">재고 보기 →</span></a>
+                </div>
+                <div class="stats">
+                  <div><b>120</b><span>데모 품목</span></div>
+                  <div><b>132</b><span>로케이션</span></div>
+                </div>
+              </div>
+              <div class="case" aria-labelledby="t2" id="c2" role="tabpanel">
+                <div class="img">
+                  <img alt="실사 검토 화면" loading="lazy" src="img/review.webp" />
+                </div>
+                <div class="txt">
+                  <div>
+                    <span class="eyebrow">실사 10건</span>
+                    <h3 style="margin-top: 14px">
+                      작업자가 센 수량과 장부를 맞춰 보고, 이상한 줄만 다시 세게 합니다.
+                    </h3>
+                    <p>
+                      실사하는 동안 나간 물건은 계산에 넣어 둡니다. 승인하기 전에는 재고가 바뀌지
+                      않습니다.
+                    </p>
+                  </div>
+                  <a class="btn small" href="/counts"><span class="label">실사 보기 →</span></a>
+                </div>
+                <div class="stats">
+                  <div><b>10</b><span>데모 실사</span></div>
+                  <div><b>179</b><span>센 줄</span></div>
+                </div>
+              </div>
+              <div class="case" aria-labelledby="t3" id="c3" role="tabpanel">
+                <div class="img">
+                  <img alt="출고 지시 화면" loading="lazy" src="img/order.webp" />
+                </div>
+                <div class="txt">
+                  <div>
+                    <span class="eyebrow">출고 지시 12건</span>
+                    <h3 style="margin-top: 14px">
+                      지시를 만드는 순간 재고를 잡고, 피킹이 끝나면 확정합니다.
+                    </h3>
+                    <p>
+                      같은 재고를 두고 두 지시가 겹치면 먼저 만든 쪽만 잡습니다. 모자라면 까닭을
+                      알려 줍니다.
+                    </p>
+                  </div>
+                  <a class="btn small" href="/orders"><span class="label">출고 보기 →</span></a>
+                </div>
+                <div class="stats">
+                  <div><b>12</b><span>데모 지시</span></div>
+                  <div><b>1번</b><span>같은 요청을 처리하는 횟수</span></div>
+                </div>
+              </div>
+              <div class="case" aria-labelledby="t4" id="c4" role="tabpanel">
+                <div class="img">
+                  <img alt="현장 앱 피킹 화면" loading="lazy" src="img/pick.webp" />
+                </div>
+                <div class="txt">
+                  <div>
+                    <span class="eyebrow">작업자 6명</span>
+                    <h3 style="margin-top: 14px">
+                      휴대폰 하나로 세고 집습니다. 창고 구석에서 끊겨도 기록은 남습니다.
+                    </h3>
+                    <p>
+                      보낼함에 모인 기록은 이어지면 차례대로 보냅니다. 겹친 것은 사람이 고릅니다.
+                    </p>
+                  </div>
+                  <a class="btn small" href="/count/"><span class="label">현장 앱 열기 →</span></a>
+                </div>
+                <div class="stats">
+                  <div><b>6</b><span>데모 작업자</span></div>
+                  <div><b>48</b><span>조작 크기(px)</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="download orn" id="download">
+        <i class="corner tl"></i><i class="corner tr"></i
+        ><canvas aria-hidden="true" class="sfx" data-fx="dots" data-tone="ink"></canvas>
+        <div class="wrap">
+          <span class="eyebrow" data-scramble>들어가기 · v1.10.0</span>
+          <h2 style="margin: 16px 0 40px" class="h-lg" data-split>지금 바로 써 봅니다</h2>
+          <div class="prijsbalk" data-reveal>
+            <i aria-hidden="true" class="pb-px"></i>
+            <div class="pb-prijs">
+              <span class="chip">데모 계정 9명</span>
+              <div><b>무료</b><span>비밀번호는 모두 sog-demo</span></div>
+            </div>
+            <div class="pb-txt">
+              <h3>가입하지 않고 모두 눌러 봅니다.</h3>
+              <p>
+                관리자는 백오피스로, 작업자는 현장 앱으로 들어갑니다. 바꾼 것은 매일 새벽 3시에 처음
+                상태로 돌아갑니다.
+              </p>
+              <ul class="b-plus">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M5 12.5l4.5 4.5L19 7.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                    /></svg
+                  >관리자 3명과 작업자 6명의 계정
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M5 12.5l4.5 4.5L19 7.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                    /></svg
+                  >모든 화면과 기능이 지금 됩니다
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M5 12.5l4.5 4.5L19 7.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                    /></svg
+                  >PC와 휴대폰으로 함께 열어 봅니다
+                </li>
+              </ul>
+            </div>
+            <div class="pb-actie">
+              <a class="btn dark" href="/login"
+                ><span class="plus"
+                  ><svg aria-hidden="true"><use href="#i-plus" /></svg></span
+                ><span class="label">로그인하기</span></a
+              >
+              <p class="pb-kl">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M4 20V6l8-3v17M12 9l8 2.5V20M2.5 20h19M7 9h2M7 12.5h2M7 16h2M15 14h2M15 17h2"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.6"
+                  /></svg
+                >실제 창고가 아닌 지어낸 자료입니다
+              </p>
+            </div>
+          </div>
+          <div class="dl-grid">
+            <div class="dl" data-reveal style="--d: 0ms">
+              <h3>
+                <svg aria-hidden="true"><use href="#i-win" /></svg>백오피스 · 관리자
+              </h3>
+              <p>재고와 실사, 출고를 다룹니다. 넓은 화면에서 쓰기 좋습니다.</p>
+              <ol>
+                <li>로그인 화면에서 관리자를 고릅니다.</li>
+                <li>비밀번호 <code>sog-demo</code>를 넣습니다.</li>
+                <li>새 탭에서 다른 관리자로 열어 동시에 고쳐 봅니다.</li>
+              </ol>
+              <a class="btn" href="/login"
+                ><span class="plus"
+                  ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
+                ><span class="label">백오피스 열기</span></a
+              >
+              <div class="meta">PC 브라우저 · 1280px 넘는 화면</div>
+            </div>
+            <div class="dl" data-reveal style="--d: 80ms">
+              <h3>
+                <svg aria-hidden="true"><use href="#i-apple" /></svg>현장 실사 앱 · 작업자
+              </h3>
+              <p>휴대폰으로 세고 집습니다. 홈 화면에 설치할 수 있습니다.</p>
+              <ol>
+                <li>작업자를 고르고 비밀번호를 넣습니다.</li>
+                <li>맡은 실사나 피킹을 엽니다.</li>
+                <li>비행기 모드로 바꿔 보낼함을 봅니다.</li>
+              </ol>
+              <a class="btn" href="/count/"
+                ><span class="plus"
+                  ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
+                ><span class="label">현장 앱 열기</span></a
+              >
+              <div class="meta">휴대폰 브라우저 · 설치 가능</div>
+            </div>
+            <div class="dl" data-reveal style="--d: 160ms">
+              <h3>
+                <svg aria-hidden="true"><use href="#i-apple" /></svg>부품 모음 · 개발자
+              </h3>
+              <p>화면을 이루는 부품을 따로 눌러 봅니다.</p>
+              <ol>
+                <li>Storybook을 엽니다.</li>
+                <li>부품을 고르고 값을 바꿉니다.</li>
+                <li>소스 코드는 GitHub에 있습니다.</li>
+              </ol>
+              <a class="btn" href="/storybook/backoffice/"
+                ><span class="plus"
+                  ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
+                ><span class="label">Storybook 열기</span></a
+              >
+              <div class="meta">PC 브라우저</div>
+            </div>
+          </div>
+          <div class="langs dark" style="padding: 26px 0 0" data-reveal>
+            <span class="lbl eyebrow">데모 창고의 구역</span><span>A구역</span><span>B구역</span
+            ><span>C구역</span><span>D구역</span><span>E구역</span><span>F구역</span>
+          </div>
+          <p
+            class="meta"
+            style="font-family: var(--mono); color: var(--muted); margin-top: 18px; font-size: 12px"
+          >
+            실제 창고에 쓰지 않는 포트폴리오 프로젝트입니다. 바꾼 점은
+            <a href="https://github.com/ryushin01/SoG/blob/main/CHANGELOG.md">버전 기록</a>에
+            있습니다.
+          </p>
+        </div>
+      </section>
+      <section aria-labelledby="final-title" class="final">
+        <canvas aria-hidden="true" class="tunnel"></canvas>
+        <pre class="code c1" aria-hidden="true">
+const sog = open('서울');
+sog.watch();</pre>
+        <pre class="code c2" aria-hidden="true">
+class Warehouse &#123;
+  receive() &#123;
+    this.stock.add();
+    this.label.print();
+  &#125;
+
+  count() &#123;
+    this.compare();
+    this.review();
+  &#125;
+&#125;</pre>
+        <pre class="code c3" aria-hidden="true">
+while (true) &#123;
+  sog.reserve();
+  sog.pick();
+  sog.confirm();
+  sog.notify();
+  sog.record();
+  log.ok('✓ 한 바퀴');
+&#125;</pre>
+        <img alt="" class="logo-big" src="img/logo-mark.svg" />
+        <div class="crt-wrap">
+          <h2 class="sr" id="final-title">창고 문을 엽니다</h2>
+          <canvas data-text="창고 문을\n엽니다" aria-hidden="true" class="crt"></canvas>
+          <div class="acts">
+            <a class="btn dark" href="/login"
+              ><span class="plus"
+                ><svg aria-hidden="true"><use href="#i-plus" /></svg></span
+              ><span class="label">백오피스 들어가기</span></a
+            ><a class="btn dark" href="/count/"
+              ><span class="plus"
+                ><svg aria-hidden="true"><use href="#i-arrow" /></svg></span
+              ><span class="label">현장 앱 열기</span></a
+            >
+          </div>
+        </div>
+        <footer class="site">
+          <nav aria-label="바로가기">
+            <a href="#top">처음으로</a><a href="#probleem">네 가지 문제</a
+            ><a href="/storybook/backoffice/">Storybook</a
+            ><a href="https://github.com/ryushin01/SoG">GitHub</a>
+          </nav>
+          <div class="mid">
+            화면 디자인 출처: <a href="https://secvision.online/en/">SecureVision</a>(MK Vision
+            Studio, 허락받아 씀)<br />© 2027 SoG · 도시·물량·품목은 모두 지어낸 자료입니다
+          </div>
+          <nav aria-label="화면">
+            <a href="#modules">기능</a><a href="#werkwijze">일하는 순서</a
+            ><a href="#download">들어가기</a><a href="/login">로그인</a>
+          </nav>
+        </footer>
+      </section>
+    </main>
+    <nav aria-label="주요 메뉴" class="dock">
+      <a aria-label="SoG 처음으로" class="brand" href="#top"
+        ><svg viewBox="0 0 40 40" aria-hidden="true" class="mk">
+          <g fill="currentColor">
+            <rect height="7" rx="1.6" width="32" x="4" y="4" />
+            <rect height="32" rx="1.6" width="7" x="4" y="4" />
+            <rect height="7" rx="1.6" width="10" x="4" y="16.5" />
+            <rect height="7" rx="1.6" width="10" x="26" y="16.5" />
+            <rect height="32" rx="1.6" width="7" x="29" y="4" />
+            <rect height="7" rx="1.6" width="32" x="4" y="29" />
+          </g>
+          <rect class="pu" fill="#fff" height="7" rx="1.2" width="6" x="17" y="16.5" /></svg
+        ><span>System of <b>Goods</b></span></a
+      >
+      <div class="links">
+        <div class="dd">
+          <button type="button" aria-expanded="false">
+            <svg aria-hidden="true" class="ic"><use href="#i-radar" /></svg><span>백오피스</span
+            ><svg viewBox="0 0 10 10" aria-hidden="true" class="pijl">
+              <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </button>
+          <div class="sm">
+            <span class="sm-lbl">백오피스</span>
+            <ul>
+              <li style="--i: 0">
+                <a href="/"><b>운영 현황</b><em>재고 금액·부족 품목·진행 중 실사</em></a>
+              </li>
+              <li style="--i: 1">
+                <a href="/inventory"><b>재고</b><em>품목 120개와 칸마다의 수량</em></a>
+              </li>
+              <li style="--i: 2">
+                <a href="/orders"><b>출고 지시</b><em>예약부터 피킹·출고 확정까지</em></a>
+              </li>
+              <li style="--i: 3">
+                <a href="/counts"><b>재고 실사</b><em>실사 작업과 차이 검토</em></a>
+              </li>
+              <li style="--i: 4">
+                <a href="/map"><b>창고 도면</b><em>여섯 구역 132칸을 한눈에</em></a>
+              </li>
+            </ul>
+            <a class="sm-feat" href="/" style="--i: 5"
+              ><span class="th"><img alt="" loading="lazy" src="img/dashboard.webp" /></span
+              ><span class="tx"
+                ><b>SoG 백오피스</b><em>재고·실사·출고를 한 화면에서 다룹니다.</em></span
+              ><span class="go"
+                ><svg aria-hidden="true" viewBox="0 0 24 24" height="18" width="18">
+                  <path
+                    d="M9 5l7 7-7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  /></svg></span></a
+            ><i class="sm-tip"></i>
+          </div>
+        </div>
+        <div class="dd">
+          <button type="button" aria-expanded="false">
+            <svg aria-hidden="true" class="ic"><use href="#i-tool" /></svg><span>현장 앱</span
+            ><svg viewBox="0 0 10 10" aria-hidden="true" class="pijl">
+              <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </button>
+          <div class="sm">
+            <span class="sm-lbl">현장 앱</span>
+            <ul>
+              <li style="--i: 0">
+                <a href="/count/"><b>실사</b><em>칸 앞에서 세고 바로 보냅니다</em></a>
+              </li>
+              <li style="--i: 1">
+                <a href="/count/"><b>피킹</b><em>동선 순서로 집고 확인합니다</em></a>
+              </li>
+              <li style="--i: 2">
+                <a href="/count/"><b>보낼함</b><em>끊긴 동안의 기록을 모아 둡니다</em></a>
+              </li>
+              <li style="--i: 3">
+                <a href="/count/"><b>바코드</b><em>카메라로 품목과 칸을 읽습니다</em></a>
+              </li>
+            </ul>
+            <a class="sm-feat" href="/count/" style="--i: 4"
+              ><span class="th"><img alt="" loading="lazy" src="img/pick.webp" /></span
+              ><span class="tx"
+                ><b>현장 실사 앱</b><em>휴대폰에 설치해 창고 안에서 씁니다.</em></span
+              ><span class="go"
+                ><svg aria-hidden="true" viewBox="0 0 24 24" height="18" width="18">
+                  <path
+                    d="M9 5l7 7-7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  /></svg></span></a
+            ><i class="sm-tip"></i>
+          </div>
+        </div>
+        <div class="dd">
+          <button type="button" aria-expanded="false">
+            <svg aria-hidden="true" class="ic"><use href="#i-pulse" /></svg><span>기록</span
+            ><svg viewBox="0 0 10 10" aria-hidden="true" class="pijl">
+              <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </button>
+          <div class="sm">
+            <span class="sm-lbl">기록</span>
+            <ul>
+              <li style="--i: 0">
+                <a href="/activity"><b>활동 기록</b><em>누가 언제 무엇을 바꿨는지</em></a>
+              </li>
+              <li style="--i: 1">
+                <a href="/labels"><b>바코드 라벨</b><em>품목과 칸의 라벨 인쇄</em></a>
+              </li>
+              <li style="--i: 2">
+                <a href="/inventory"><b>변경 이력</b><em>바꾸기 전과 뒤를 나란히</em></a>
+              </li>
+            </ul>
+            <a class="sm-feat" href="/activity" style="--i: 3"
+              ><span class="th"><img alt="" loading="lazy" src="img/activity.webp" /></span
+              ><span class="tx"
+                ><b>늘 지금을 봅니다</b><em>다른 사람이 바꾼 것이 바로 나타납니다.</em></span
+              ><span class="go"
+                ><svg aria-hidden="true" viewBox="0 0 24 24" height="18" width="18">
+                  <path
+                    d="M9 5l7 7-7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  /></svg></span></a
+            ><i class="sm-tip"></i>
+          </div>
+        </div>
+        <div class="dd">
+          <button type="button" aria-expanded="false">
+            <svg aria-hidden="true" class="ic"><use href="#i-book" /></svg><span>안내</span
+            ><svg viewBox="0 0 10 10" aria-hidden="true" class="pijl">
+              <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </button>
+          <div class="sm">
+            <span class="sm-lbl">안내</span>
+            <ul>
+              <li style="--i: 0">
+                <a href="#ai"><b>왜 어긋나나</b><em>재고가 틀어지는 까닭</em></a>
+              </li>
+              <li style="--i: 1">
+                <a href="#probleem"><b>네 가지 문제</b><em>동시 수정·실사·경쟁·오프라인</em></a>
+              </li>
+              <li style="--i: 2">
+                <a href="#werkwijze"><b>일하는 순서</b><em>재고부터 출고까지 네 단계</em></a>
+              </li>
+              <li style="--i: 3">
+                <a href="#modules"><b>기능</b><em>아홉 가지 기능</em></a>
+              </li>
+              <li style="--i: 4">
+                <a href="#download"><b>데모 계정</b><em>비밀번호와 초기화 시각</em></a>
+              </li>
+              <li style="--i: 5">
+                <a href="/storybook/backoffice/"><b>부품 보기</b><em>백오피스의 Storybook</em></a>
+              </li>
+              <li style="--i: 6">
+                <a href="https://github.com/ryushin01/SoG"
+                  ><b>소스 코드</b><em>GitHub 저장소</em></a
+                >
+              </li>
+            </ul>
+            <a class="sm-feat" href="#download" style="--i: 7"
+              ><span class="th"><img alt="" loading="lazy" src="img/map.webp" /></span
+              ><span class="tx"
+                ><b>둘러보기</b><em>데모 계정으로 모든 화면을 볼 수 있습니다.</em></span
+              ><span class="go"
+                ><svg aria-hidden="true" viewBox="0 0 24 24" height="18" width="18">
+                  <path
+                    d="M9 5l7 7-7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  /></svg></span></a
+            ><i class="sm-tip"></i>
+          </div>
+        </div>
+      </div>
+      <a aria-label="앱, 현장 실사 앱으로 바꾸기" class="langsw" href="/count/"
+        ><span>앱</span><span class="on">PC</span></a
+      ><button type="button" class="btn menu small" aria-expanded="false" aria-controls="drawer">
+        <span class="label">메뉴<i></i></span></button
+      ><a class="btn small" href="/login"
+        ><span class="plus"
+          ><svg aria-hidden="true"><use href="#i-plus" /></svg></span
+        ><span class="label">로그인</span></a
+      ><a aria-label="로그인 화면" class="dk-klant" href="/login"
+        ><svg aria-hidden="true"><use href="#i-user" /></svg
+        ><span aria-hidden="true">로그인 화면</span></a
+      >
+    </nav>
+    <nav aria-label="휴대폰 메뉴" class="drawer" id="drawer">
+      <div class="dw-pane dw-main">
+        <button
+          type="button"
+          class="dw-go mt mt-0"
+          aria-controls="dw0"
+          data-go="dw0"
+          style="--i: 0"
+        >
+          <strong>백오피스</strong
+          ><svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg
+          ><span class="mv mv-plat"
+            ><i>재고</i
+            ><svg viewBox="0 0 120 46" preserveAspectRatio="none">
+              <path
+                d="M0 38C14 36 18 26 30 28S46 10 58 9s16 22 28 20 14-16 34-19V46H0z"
+                class="vl"
+              />
+              <path
+                d="M0 38C14 36 18 26 30 28S46 10 58 9s16 22 28 20 14-16 34-19"
+                class="ln"
+              /></svg
+          ></span></button
+        ><button
+          type="button"
+          class="dw-go mt mt-1"
+          aria-controls="dw1"
+          data-go="dw1"
+          style="--i: 1"
+        >
+          <strong>현장 앱</strong
+          ><svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg
+          ><span class="mv mv-tool">
+            <svg viewBox="0 0 13 13">
+              <rect height=".88" opacity="0.8" width=".88" x="4.06" y="0.06" />
+              <rect height=".88" opacity="1" width=".88" x="5.06" y="0.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="6.06" y="0.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="7.06" y="0.06" />
+              <rect height=".88" opacity="1" width=".88" x="8.06" y="0.06" />
+              <rect height=".88" opacity="1" width=".88" x="3.06" y="1.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="4.06" y="1.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="8.06" y="1.06" />
+              <rect height=".88" opacity="1" width=".88" x="9.06" y="1.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="3.06" y="2.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="9.06" y="2.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="3.06" y="3.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="9.06" y="3.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="1.06" y="4.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="2.06" y="4.06" />
+              <rect height=".88" opacity="1" width=".88" x="3.06" y="4.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="4.06" y="4.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="5.06" y="4.06" />
+              <rect height=".88" opacity="1" width=".88" x="6.06" y="4.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="7.06" y="4.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="8.06" y="4.06" />
+              <rect height=".88" opacity="1" width=".88" x="9.06" y="4.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="10.06" y="4.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="11.06" y="4.06" />
+              <rect height=".88" opacity="1" width=".88" x="1.06" y="5.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="2.06" y="5.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="3.06" y="5.06" />
+              <rect height=".88" opacity="1" width=".88" x="4.06" y="5.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="5.06" y="5.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="6.06" y="5.06" />
+              <rect height=".88" opacity="1" width=".88" x="7.06" y="5.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="8.06" y="5.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="9.06" y="5.06" />
+              <rect height=".88" opacity="1" width=".88" x="10.06" y="5.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="11.06" y="5.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="1.06" y="6.06" />
+              <rect height=".88" opacity="1" width=".88" x="2.06" y="6.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="3.06" y="6.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="4.06" y="6.06" />
+              <rect height=".88" opacity="1" width=".88" x="5.06" y="6.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="7.06" y="6.06" />
+              <rect height=".88" opacity="1" width=".88" x="8.06" y="6.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="9.06" y="6.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="10.06" y="6.06" />
+              <rect height=".88" opacity="1" width=".88" x="11.06" y="6.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="1.06" y="7.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="2.06" y="7.06" />
+              <rect height=".88" opacity="1" width=".88" x="3.06" y="7.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="4.06" y="7.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="8.06" y="7.06" />
+              <rect height=".88" opacity="1" width=".88" x="9.06" y="7.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="10.06" y="7.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="11.06" y="7.06" />
+              <rect height=".88" opacity="1" width=".88" x="1.06" y="8.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="2.06" y="8.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="3.06" y="8.06" />
+              <rect height=".88" opacity="1" width=".88" x="4.06" y="8.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="5.06" y="8.06" />
+              <rect height=".88" opacity="1" width=".88" x="7.06" y="8.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="8.06" y="8.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="9.06" y="8.06" />
+              <rect height=".88" opacity="1" width=".88" x="10.06" y="8.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="11.06" y="8.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="1.06" y="9.06" />
+              <rect height=".88" opacity="1" width=".88" x="2.06" y="9.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="3.06" y="9.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="4.06" y="9.06" />
+              <rect height=".88" opacity="1" width=".88" x="5.06" y="9.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="7.06" y="9.06" />
+              <rect height=".88" opacity="1" width=".88" x="8.06" y="9.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="9.06" y="9.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="10.06" y="9.06" />
+              <rect height=".88" opacity="1" width=".88" x="11.06" y="9.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="1.06" y="10.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="2.06" y="10.06" />
+              <rect height=".88" opacity="1" width=".88" x="3.06" y="10.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="4.06" y="10.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="5.06" y="10.06" />
+              <rect height=".88" opacity="1" width=".88" x="6.06" y="10.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="7.06" y="10.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="8.06" y="10.06" />
+              <rect height=".88" opacity="1" width=".88" x="9.06" y="10.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="10.06" y="10.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="11.06" y="10.06" />
+              <rect height=".88" opacity="1" width=".88" x="1.06" y="11.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="2.06" y="11.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="3.06" y="11.06" />
+              <rect height=".88" opacity="1" width=".88" x="4.06" y="11.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="5.06" y="11.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="6.06" y="11.06" />
+              <rect height=".88" opacity="1" width=".88" x="7.06" y="11.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="8.06" y="11.06" />
+              <rect height=".88" opacity="0.8" width=".88" x="9.06" y="11.06" />
+              <rect height=".88" opacity="1" width=".88" x="10.06" y="11.06" />
+              <rect height=".88" opacity="0.55" width=".88" x="11.06" y="11.06" />
+            </svg>
+          </span></button
+        ><button
+          type="button"
+          class="dw-go mt mt-2"
+          aria-controls="dw2"
+          data-go="dw2"
+          style="--i: 2"
+        >
+          <strong>기록</strong
+          ><svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg
+          ><span class="mv mv-mon"
+            ><b>출고</b><em>정상</em
+            ><i class="bars"
+              ><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u
+              ><u></u><u class="w"></u><u></u><u></u><u></u><u></u></i
+          ></span></button
+        ><button
+          type="button"
+          class="dw-go mt mt-3"
+          aria-controls="dw3"
+          data-go="dw3"
+          style="--i: 3"
+        >
+          <strong>안내</strong
+          ><svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg
+          ><span class="mv mv-man"><i>› </i>sog.<b>guide</b>(<em>now</em>);</span></button
+        ><a class="mt mt-breed" href="#ai" style="--i: 4"
+          ><strong>왜 어긋나나</strong><em>재고가 틀어지는 까닭을 먼저 봅니다.</em></a
+        ><a class="mt mt-breed" href="#kennis" style="--i: 5"
+          ><strong>SoG 만나기</strong><em>창고처럼 꼼꼼하게, 동료처럼 알기 쉽게.</em></a
+        ><a class="dw-dl" href="/login" style="--i: 6"
+          ><i
+            ><svg aria-hidden="true"><use href="#i-plus" /></svg></i
+          >로그인</a
+        >
+        <div class="dw-links" style="--i: 7">
+          <a href="#top">처음으로</a><a href="#modules">기능</a><a href="#download">데모 계정</a
+          ><a href="/count/">현장 앱</a><a href="https://github.com/ryushin01/SoG">GitHub</a>
+        </div>
+      </div>
+      <div class="dw-pane dw-sub" id="dw0">
+        <button type="button" class="dw-back">
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg
+          >메뉴
+        </button>
+        <h2 class="dw-h">백오피스</h2>
+        <div class="dw-items">
+          <a class="dw-hoofd" href="/"
+            ><img alt="" loading="lazy" src="img/dashboard.webp" /><span
+              ><b>SoG 백오피스</b><em>재고·실사·출고를 한 화면에서 다룹니다.</em></span
+            ><svg viewBox="0 0 10 10" aria-hidden="true">
+              <path
+                d="M3 1l4 4-4 4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              /></svg></a
+          ><a href="/" style="--i: 0"><b>운영 현황</b><em>재고 금액·부족 품목·진행 중 실사</em></a
+          ><a href="/inventory" style="--i: 1"><b>재고</b><em>품목 120개와 칸마다의 수량</em></a
+          ><a href="/orders" style="--i: 2"><b>출고 지시</b><em>예약부터 피킹·출고 확정까지</em></a
+          ><a href="/counts" style="--i: 3"><b>재고 실사</b><em>실사 작업과 차이 검토</em></a
+          ><a href="/map" style="--i: 4"><b>창고 도면</b><em>여섯 구역 132칸을 한눈에</em></a>
+        </div>
+      </div>
+      <div class="dw-pane dw-sub" id="dw1">
+        <button type="button" class="dw-back">
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg
+          >메뉴
+        </button>
+        <h2 class="dw-h">현장 앱</h2>
+        <div class="dw-items">
+          <a class="dw-hoofd" href="/count/"
+            ><img alt="" loading="lazy" src="img/pick.webp" /><span
+              ><b>현장 실사 앱</b><em>휴대폰에 설치해 창고 안에서 씁니다.</em></span
+            ><svg viewBox="0 0 10 10" aria-hidden="true">
+              <path
+                d="M3 1l4 4-4 4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              /></svg></a
+          ><a href="/count/" style="--i: 0"><b>실사</b><em>칸 앞에서 세고 바로 보냅니다</em></a
+          ><a href="/count/" style="--i: 1"><b>피킹</b><em>동선 순서로 집고 확인합니다</em></a
+          ><a href="/count/" style="--i: 2"><b>보낼함</b><em>끊긴 동안의 기록을 모아 둡니다</em></a
+          ><a href="/count/" style="--i: 3"><b>바코드</b><em>카메라로 품목과 칸을 읽습니다</em></a>
+        </div>
+      </div>
+      <div class="dw-pane dw-sub" id="dw2">
+        <button type="button" class="dw-back">
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg
+          >메뉴
+        </button>
+        <h2 class="dw-h">기록</h2>
+        <div class="dw-items">
+          <a class="dw-hoofd" href="/activity"
+            ><img alt="" loading="lazy" src="img/activity.webp" /><span
+              ><b>늘 지금을 봅니다</b><em>다른 사람이 바꾼 것이 바로 나타납니다.</em></span
+            ><svg viewBox="0 0 10 10" aria-hidden="true">
+              <path
+                d="M3 1l4 4-4 4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              /></svg></a
+          ><a href="/activity" style="--i: 0"><b>활동 기록</b><em>누가 언제 무엇을 바꿨는지</em></a
+          ><a href="/labels" style="--i: 1"><b>바코드 라벨</b><em>품목과 칸의 라벨 인쇄</em></a
+          ><a href="/inventory" style="--i: 2"><b>변경 이력</b><em>바꾸기 전과 뒤를 나란히</em></a>
+        </div>
+      </div>
+      <div class="dw-pane dw-sub" id="dw3">
+        <button type="button" class="dw-back">
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg
+          >메뉴
+        </button>
+        <h2 class="dw-h">안내</h2>
+        <div class="dw-items">
+          <a class="dw-hoofd" href="#download"
+            ><img alt="" loading="lazy" src="img/map.webp" /><span
+              ><b>둘러보기</b><em>데모 계정으로 모든 화면을 볼 수 있습니다.</em></span
+            ><svg viewBox="0 0 10 10" aria-hidden="true">
+              <path
+                d="M3 1l4 4-4 4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              /></svg></a
+          ><a href="#ai" style="--i: 0"><b>왜 어긋나나</b><em>재고가 틀어지는 까닭</em></a
+          ><a href="#probleem" style="--i: 1"
+            ><b>네 가지 문제</b><em>동시 수정·실사·경쟁·오프라인</em></a
+          ><a href="#werkwijze" style="--i: 2"
+            ><b>일하는 순서</b><em>재고부터 출고까지 네 단계</em></a
+          ><a href="#modules" style="--i: 3"><b>기능</b><em>아홉 가지 기능</em></a
+          ><a href="#download" style="--i: 4"><b>데모 계정</b><em>비밀번호와 초기화 시각</em></a
+          ><a href="/storybook/backoffice/" style="--i: 5"
+            ><b>부품 보기</b><em>백오피스의 Storybook</em></a
+          ><a href="https://github.com/ryushin01/SoG" style="--i: 6"
+            ><b>소스 코드</b><em>GitHub 저장소</em></a
+          >
+        </div>
+      </div>
+    </nav>
+    <script src="data.js"></script>
+    <script src="engine/gl.js"></script>
+    <script src="engine/globe.js"></script>
+    <script src="engine/blocks.js"></script>
+    <script src="engine/site.js"></script>
+  </body>
+</html>

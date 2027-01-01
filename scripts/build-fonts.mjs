@@ -200,7 +200,8 @@ for (const font of config.fonts) {
     written.push(path.join(dir, uiName));
     uiRules.push(fontFace(family, weight, `./${slug}/${uiName}`, toRange(ui)));
 
-    for (const [index, range] of SLICES.entries()) {
+    // 글이 정해져 있는 쪽(rest: false)은 나머지 조각을 만들지 않음
+    for (const [index, range] of config.rest === false ? [] : SLICES.entries()) {
       const inFont = [...parseRange(range)].filter((cp) => cmap.has(cp));
       if (!inFont.length) continue;
       const name = `${slug}-${weight}-${String(index).padStart(3, '0')}.woff2`;
@@ -230,10 +231,11 @@ for (const font of config.fonts) {
   await writeFile(path.join(OUT, `${slug}.css`), `${HEADER}${uiRules.join('\n')}\n`);
   // 같은 조각 번호의 굵기들을 이웃하게 두어 gzip이 반복되는 unicode-range를 줄이게 함
   restRules.sort((a, b) => a.index - b.index || Number(a.weight) - Number(b.weight));
-  await writeFile(
-    path.join(REST, `${slug}-rest.css`),
-    `${HEADER}${restRules.map((r) => r.rule).join('\n')}\n`,
-  );
+  if (config.rest !== false)
+    await writeFile(
+      path.join(REST, `${slug}-rest.css`),
+      `${HEADER}${restRules.map((r) => r.rule).join('\n')}\n`,
+    );
   // OFL 예약 이름이 있는 글꼴은 줄인 파일의 이름표도 바꿈(fontTools 필요: pip install fonttools brotli)
   if (font.rename && written.length)
     execFileSync('python3', [path.join(ROOT, 'scripts/fonts/rename-font.py'), family, ...written], {
