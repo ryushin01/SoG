@@ -1,7 +1,7 @@
 # SoG - System of Goods
 
 [![CI](https://github.com/ryushin01/SoG/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/SoG/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.9.5-911a46)
+![version](https://img.shields.io/badge/version-1.10.0-911a46)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
@@ -23,6 +23,10 @@
 - [출처](#출처)
 
 ## 핵심 화면
+
+| 소개 화면 | 소개 화면(휴대폰) |
+|---|---|
+| ![남색 우주에 점으로 그린 지구, 서울 본 창고에서 세계 도시로 퍼지는 빛나는 선, 큰 제목 서울에서 세계로](docs/images/intro-hero.jpg) | <img src="docs/images/intro-mobile.jpg" alt="휴대폰 폭의 소개 화면. 제목 아래 지구와 떠 있는 메뉴" width="240"> |
 
 품목 사진은 이미지 파일 없이 코드(SVG)로 그렸습니다. 다른 화면은 [디자인 문서](docs/design.md#화면)에 있습니다.
 
@@ -48,6 +52,7 @@
 
 | 기능 | 내용 |
 |---|---|
+| 소개 화면 | 처음 오면 서울에서 세계로 이어지는 지구와 스크롤 이야기를 보여 줌(건너뛰기, 움직임 줄이기, 휴대폰). [원본과의 대조표](docs/INTRO-REFERENCE.md) |
 | 로그인 | 관리자만 로그인(탭마다 다른 계정으로 동시 수정 시연), 관리 기능은 서버가 역할로 막음 |
 | 운영 현황 | 재고 금액·수량, 부족·품절, 진행 중 실사, 재고 정확도, 14일 입출고 차트(키보드로 값 읽기, 표 보기), 구역별 재고, 최근 활동 |
 | 재고 | 품목명·코드·바코드 검색, 분류·상태·구역 필터(주소에 남음), 열 정렬·열 숨김·행 고르기(TanStack Table), 필터 그대로 또는 고른 품목만 CSV 내보내기·바코드 라벨 인쇄. 다른 탭에서 입출고가 일어나면 표가 바로 바뀜 |
@@ -171,4 +176,7 @@ docs/            문서와 스크린샷
 | Do Hyeon(도현) 글꼴 (실사 앱 한글) | The Do Hyeon Project Authors | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Do+Hyeon) |
 | Rethink Sans 글꼴 (실사 앱 영문·숫자) | The Rethink Sans Project Authors | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Rethink+Sans) (`@fontsource-variable/rethink-sans`로 받음) |
 | IBM Plex Mono 글꼴 | IBM Corp. | SIL OFL 1.1 | [IBM/plex](https://github.com/IBM/plex) (`@fontsource/ibm-plex-mono`로 받음) |
-| 수트(SUIT) 글꼴 (백오피스 한글, 줄인 파일 이름 SoGSans) | SUNN(윤선) | SIL OFL 1.1 | [sun-typeface/SUIT](https://github.com/sun-typeface/SUIT) |
+| 소개 화면의 디자인과 그리기 코드 | SecureVision, MK Vision Studio | 허락받아 씀 | [secvision.online](https://secvision.online/en/) |
+| Space Grotesk 글꼴 (소개 화면 영문) | The Space Grotesk Project Authors | SIL OFL 1.1 | [floriankarsten/space-grotesk](https://github.com/floriankarsten/space-grotesk) |
+| JetBrains Mono 글꼴 (소개 화면 기계 글자) | The JetBrains Mono Project Authors | SIL OFL 1.1 | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono) |
+| 수트(SUIT) 글꼴 (백오피스·소개 화면 한글, 줄인 파일 이름 SoGSans·SoGIntro) | SUNN(윤선) | SIL OFL 1.1 | [sun-typeface/SUIT](https://github.com/sun-typeface/SUIT) |

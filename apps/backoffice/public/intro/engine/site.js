@@ -106,7 +106,7 @@
       h = 0,
       d = performance.now(),
       E = !1;
-    const S = F ? 0 : 2300;
+    const S = F ? 1 : 2300;
     (addEventListener('DOMContentLoaded', () => {
       r = Math.max(r, 45);
     }),
@@ -235,7 +235,9 @@
           } else s.nodeType === 1 && s.tagName !== 'BR' && e(s);
         });
       };
-      (e(t), t.classList.add('split'));
+      (t.setAttribute('aria-label', t.innerText.replace(/\s+/g, ' ').trim()),
+        e(t),
+        t.classList.add('split'));
     }),
     !F && matchMedia('(pointer:fine)').matches)
   ) {

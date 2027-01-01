@@ -6460,7 +6460,9 @@ body {
 .h-xl,
 .eyebrow,
 .issue-final p,
-.boot-sub {
+.boot-sub,
+.drawer .mt strong,
+.dw-sub h2 {
   text-transform: none;
 }
 @media (width <= 860px) {
