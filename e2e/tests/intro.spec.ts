@@ -24,6 +24,14 @@ test('처음 오면 소개 화면을 보여 주고, 건너뛰면 로그인으로
   await ready(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(/서울에서 세계로/);
   expect(errors).toEqual([]);
+  // 로그인 화면은 쪽 사이 전환에 참여하지 않아, 이 규칙이 있으면 옮길 때마다 브라우저가 오류를 냅니다.
+  const transitions = await page.evaluate(
+    () =>
+      [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .filter((rule) => rule.cssText.includes('@view-transition')).length,
+  );
+  expect(transitions).toBe(0);
 });
 
 test('깊은 주소로 오면 소개 화면이 가로막지 않습니다', async ({ page }) => {
