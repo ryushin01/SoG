@@ -57,6 +57,10 @@ test('백오피스: 로그인·대시보드·재고·도면·활동 기록·실�
   await expect(page.getByRole('heading', { name: '지나온 길' })).toBeVisible();
   await shoot(page, 'backoffice-delivery');
 
+  await page.goto('/returns');
+  await expect(page.getByRole('button', { name: /검수하기/ }).first()).toBeVisible();
+  await shoot(page, 'backoffice-returns');
+
   // 활동 기록: 출고 지시만 거른 모습
   await page.goto('/activity?kind=order');
   await expect(page.getByRole('heading', { level: 1, name: '활동 기록' })).toBeVisible();

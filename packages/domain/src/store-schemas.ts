@@ -7,6 +7,8 @@
 import * as z from 'zod/mini';
 import { DELIVERY_ISSUES, DELIVERY_STAGES } from './deliveries';
 import type { Delivery } from './delivery-types';
+import type { GoodsReturn } from './return-types';
+import { RETURN_REASONS, RETURN_STAGES } from './returns';
 import type { Schema } from './schemas';
 import type {
   Activity,
@@ -191,6 +193,33 @@ export const shipmentOrderSchema = once<ShipmentOrder>(() =>
   }),
 );
 
+export const returnSchema = once<GoodsReturn>(() =>
+  z.object({
+    id: z.string(),
+    code: z.string(),
+    sender: z.string(),
+    skuId: z.string(),
+    qty: z.number(),
+    reason: z.enum(RETURN_REASONS),
+    stage: z.enum(RETURN_STAGES),
+    place: z.string(),
+    expectedAt: z.string(),
+    arrivedAt: z.nullable(z.string()),
+    restocked: z.number(),
+    quarantined: z.number(),
+    discarded: z.number(),
+    locationId: z.nullable(z.string()),
+    note: z.string(),
+    inspectedAt: z.nullable(z.string()),
+    inspectedBy: z.nullable(z.string()),
+    createdAt: z.string(),
+    createdBy: z.string(),
+    version: z.number(),
+    updatedAt: z.string(),
+    updatedBy: z.string(),
+  }),
+);
+
 const deliveryStage = () => z.enum(DELIVERY_STAGES);
 const deliveryIssue = () => z.nullable(z.enum(DELIVERY_ISSUES));
 
@@ -271,6 +300,10 @@ export const activitySchema = once<Activity>(() =>
       'delivery.created',
       'delivery.updated',
       'delivery.deleted',
+      'return.created',
+      'return.arrived',
+      'return.inspected',
+      'return.deleted',
       'stock.low',
       'stock.out',
       'conflict',

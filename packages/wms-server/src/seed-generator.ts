@@ -15,6 +15,7 @@ import {
   type CountLine,
   type CountTask,
   type Delivery,
+  type GoodsReturn,
   type HistoryEntry,
   type Location,
   type Movement,
@@ -31,6 +32,7 @@ import {
 import { alertMessage, STATUS_RANK } from './core/alerts';
 import { USERS } from './seed';
 import { seedDeliveries } from './seed-deliveries';
+import { seedReturns } from './seed-returns';
 
 /** 데모 시드의 고정 seed. 바꾸면 데모 데이터 전체가 바뀝니다. */
 export const DEMO_SEED_NUMBER = 20261120;
@@ -45,6 +47,7 @@ export interface SeedData {
   countLines: CountLine[];
   orders: ShipmentOrder[];
   deliveries: Delivery[];
+  returns: GoodsReturn[];
   history: HistoryEntry[];
   activity: Activity[];
 }
@@ -1067,6 +1070,7 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
       countLines,
       orders,
       deliveries: seedDeliveries(),
+      returns: seedReturns(skus, stocks),
       history,
       activity,
     },

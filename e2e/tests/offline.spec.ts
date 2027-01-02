@@ -73,6 +73,11 @@ async function visitBackofficeScreens(page: Page): Promise<void> {
       (p) => expect(p.getByRole('img', { name: /해외 \d+개 도시로 가는 배송/ })).toBeVisible(),
     ],
     [
+      '/returns',
+      '반품',
+      (p) => expect(p.getByRole('button', { name: /검수하기/ }).first()).toBeVisible(),
+    ],
+    [
       '/map',
       '창고 도면',
       (p) => expect(p.getByRole('button', { name: /^A-02-02-1\b/ })).toBeVisible(),

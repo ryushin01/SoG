@@ -5,6 +5,7 @@ import type { Route } from '../core/types';
 import type { Views } from '../core/views';
 import { countRoutes } from './counts';
 import { deliveryRoutes } from './deliveries';
+import { returnRoutes } from './returns';
 import { orderRoutes } from './orders';
 import { skuRoutes } from './skus';
 import { systemRoutes } from './system';
@@ -20,6 +21,7 @@ export function createRoutes(scope: ServerScope, views: Views, mutate: Mutate): 
     ...countRoutes(scope, views, mutate),
     ...orderRoutes(scope, views, mutate),
     ...deliveryRoutes(scope, mutate),
+    ...returnRoutes(scope, mutate),
   ];
 }
 
@@ -48,5 +50,10 @@ export const MANAGER_ROUTES = new Set([
   'POST /api/deliveries',
   'PATCH /api/deliveries/:id',
   'DELETE /api/deliveries/:id',
+  'GET /api/returns',
+  'POST /api/returns',
+  'POST /api/returns/:id/arrive',
+  'POST /api/returns/:id/inspect',
+  'DELETE /api/returns/:id',
   'POST /api/_reset',
 ]);

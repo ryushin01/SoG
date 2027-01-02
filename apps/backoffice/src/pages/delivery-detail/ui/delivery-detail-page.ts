@@ -25,8 +25,8 @@ import {
 } from '@sog/domain/deliveries';
 import { Presence, WmsHost } from '@/shared/api';
 import { DateTimePipe, NumPipe } from '@/shared/lib';
-import { Dialog, PageHeader, StateMessage } from '@/shared/ui';
-import { DeliveryBadge, GROUP_COLOR } from '@/entities/delivery';
+import { Dialog, GROUP_COLOR, PageHeader, StateMessage } from '@/shared/ui';
+import { DeliveryBadge } from '@/entities/delivery';
 import { UserNamePipe } from '@/entities/user';
 import { DeleteDelivery } from '@/features/delete-delivery';
 import { DeliveryForm } from '@/features/edit-delivery';

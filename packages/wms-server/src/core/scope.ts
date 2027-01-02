@@ -4,6 +4,7 @@ import type {
   CountLine,
   CountTask,
   Delivery,
+  GoodsReturn,
   Location,
   Movement,
   ShipmentOrder,
@@ -28,6 +29,7 @@ export interface Loaders {
   lines: () => Promise<CountLine[]>;
   orders: () => Promise<ShipmentOrder[]>;
   deliveries: () => Promise<Delivery[]>;
+  returns: () => Promise<GoodsReturn[]>;
 }
 
 export interface ScopeBase {

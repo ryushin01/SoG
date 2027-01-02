@@ -1,0 +1,165 @@
+<div class="stack">
+  <dl class="facts">
+    <div>
+      <dt>상태</dt>
+      <dd><sog-return-badge [item]="item()" /></dd>
+    </div>
+    <div>
+      <dt>까닭</dt>
+      <dd>{{ reason() }}</dd>
+    </div>
+    <div class="wide">
+      <dt>품목</dt>
+      <dd>{{ item().skuName }} {{ item().qty | num }}{{ item().unit }}</dd>
+    </div>
+    <div>
+      <dt>지금 위치</dt>
+      <dd>{{ place() }}</dd>
+    </div>
+    <div>
+      <dt>{{ item().arrivedAt ? '들어온 때' : '들어올 예정' }}</dt>
+      <dd>{{ item().arrivedAt ?? item().expectedAt | dateTime }}</dd>
+    </div>
+    @if (item().stage === 'done') {
+      <div>
+        <dt>처리</dt>
+        <dd>{{ outcome() }}</dd>
+      </div>
+      <div>
+        <dt>검수한 때</dt>
+        <dd>{{ item().inspectedAt | dateTime }}</dd>
+      </div>
+      @if (item().note; as note) {
+        <div class="wide">
+          <dt>메모</dt>
+          <dd>{{ note }}</dd>
+        </div>
+      }
+    }
+  </dl>
+
+  @if (item().stage === 'waiting') {
+    <form class="stack inspect" novalidate (submit)="onSubmit($event)">
+      <p>
+        모두 {{ item().qty | num }}{{ item().unit }}입니다. 어떻게 할지 나눠 적어 주세요.
+        <b role="status">{{ balance() }}</b>
+      </p>
+      <div class="grid">
+        <div class="field">
+          <label class="field__label" for="return-restocked">재입고</label>
+          <input
+            id="return-restocked"
+            class="input"
+            autocomplete="off"
+            type="number"
+            inputmode="numeric"
+            [formField]="form.restocked"
+            [attr.aria-invalid]="form.restocked().touched() && form.restocked().invalid()"
+            aria-describedby="return-restocked-error"
+          />
+          <sog-field-errors [state]="form.restocked()" id="return-restocked-error" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="return-quarantined">격리</label>
+          <input
+            id="return-quarantined"
+            class="input"
+            autocomplete="off"
+            type="number"
+            inputmode="numeric"
+            [formField]="form.quarantined"
+            [attr.aria-invalid]="form.quarantined().touched() && form.quarantined().invalid()"
+            aria-describedby="return-quarantined-error"
+          />
+          <sog-field-errors [state]="form.quarantined()" id="return-quarantined-error" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="return-discarded">폐기</label>
+          <input
+            id="return-discarded"
+            class="input"
+            autocomplete="off"
+            type="number"
+            inputmode="numeric"
+            [formField]="form.discarded"
+            [attr.aria-invalid]="form.discarded().touched() && form.discarded().invalid()"
+            aria-describedby="return-discarded-error"
+          />
+          <sog-field-errors [state]="form.discarded()" id="return-discarded-error" />
+        </div>
+        @if (model().restocked > 0) {
+          <div class="field wide">
+            <label class="field__label" for="return-location">재입고할 로케이션</label>
+            <select
+              id="return-location"
+              class="select"
+              [formField]="form.locationId"
+              [attr.aria-invalid]="form.locationId().touched() && form.locationId().invalid()"
+              aria-describedby="return-location-error"
+            >
+              <option value="">선택</option>
+              @for (zone of directory.zones(); track zone.code) {
+                <optgroup [label]="zone.name">
+                  @for (location of directory.inZone(zone.code); track location.id) {
+                    <option [value]="location.id">
+                      {{ location.code }}{{ holds(location.id) }}
+                    </option>
+                  }
+                </optgroup>
+              }
+            </select>
+            <sog-field-errors [state]="form.locationId()" id="return-location-error" />
+          </div>
+        }
+        <div class="field wide">
+          <label class="field__label" for="return-note">메모</label>
+          <input
+            id="return-note"
+            class="input"
+            autocomplete="off"
+            [formField]="form.note"
+            [attr.aria-invalid]="form.note().touched() && form.note().invalid()"
+            aria-describedby="return-note-error"
+          />
+          <sog-field-errors [state]="form.note()" id="return-note-error" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn--primary" [disabled]="lock.pending()">
+        {{ lock.pending() ? '저장 중…' : '검수 마치기' }}
+      </button>
+    </form>
+  }
+
+  @if (serverError(); as message) {
+    <p class="field__error" role="alert">{{ message }}</p>
+  }
+
+  @if (item().stage !== 'done') {
+    <div class="cluster foot">
+      @if (item().stage === 'coming') {
+        <button
+          type="button"
+          class="btn btn--primary"
+          [disabled]="lock.pending()"
+          (click)="arrive()"
+        >
+          입고 확인
+        </button>
+      }
+      @if (asking()) {
+        <span>되돌릴 수 없습니다.</span>
+        <button
+          type="button"
+          class="btn btn--danger"
+          [disabled]="lock.pending()"
+          (click)="remove()"
+        >
+          지우기
+        </button>
+        <button type="button" class="btn" (click)="asking.set(false)">그대로 두기</button>
+      } @else {
+        <button type="button" class="btn btn--danger" (click)="asking.set(true)">반품 삭제</button>
+      }
+    </div>
+  }
+</div>

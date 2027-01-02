@@ -62,6 +62,11 @@ export const routes: Routes = [
         loadComponent: () => import('@/pages/delivery-detail').then((m) => m.DeliveryDetailPage),
       },
       {
+        path: 'returns',
+        title: '반품',
+        loadComponent: () => import('@/pages/returns').then((m) => m.ReturnsPage),
+      },
+      {
         path: 'map',
         title: '창고 도면',
         loadComponent: () => import('@/pages/warehouse-map').then((m) => m.WarehouseMapPage),
