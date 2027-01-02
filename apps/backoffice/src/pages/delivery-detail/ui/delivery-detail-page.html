@@ -7,6 +7,9 @@
   </nav>
 
   <sog-page-header index="04" [label]="d.code" [heading]="d.recipient">
+    @if (area() === 'world') {
+      <a class="btn" [routerLink]="['/deliveries', d.id, 'export']">수출 서류</a>
+    }
     <a class="btn" [routerLink]="['/deliveries', d.id, 'labels']">송장 인쇄</a>
     <button type="button" class="btn btn--primary" (click)="editOpen.set(true)">수정</button>
     <sog-delete-delivery [delivery]="d" (deleted)="deleted()" (conflicted)="detail.reload()" />

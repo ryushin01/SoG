@@ -14,6 +14,7 @@
   } @else {
     <a class="btn" routerLink="/deliveries" [queryParams]="{ view: 'list' }">목록으로 보기</a>
   }
+  <a class="btn" routerLink="/deliveries/customs">통관</a>
   <a class="btn" routerLink="/deliveries/trips">운송편</a>
   <button type="button" class="btn btn--primary" (click)="createOpen.set(true)">배송 등록</button>
 </sog-page-header>

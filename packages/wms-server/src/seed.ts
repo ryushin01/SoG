@@ -35,11 +35,11 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const KST = 9 * HOUR;
 const TIME = /^@([nd])(-?\d+)$/;
-const MONTH = /\{ym(?:@([nd])(-?\d+))?\}/g;
+const MONTH = /\{(ym?)(?:@([nd])(-?\d+))?\}/g;
 
 /**
  * 시드 파일을 저장소에 넣을 문서로 바꿉니다. 시각 표시는 지금(`@n`)이나 오늘 0시(한국 시간, `@d`) 기준으로,
- * `{ym}`은 지금의 연월(YYMM), `{ym@…}`은 그 시각의 연월로 바꿉니다(실사·출고 지시·발주 번호).
+ * `{ym}`은 지금의 연월(YYMM), `{ym@…}`은 그 시각의 연월, `{y@…}`은 연도 두 자리로 바꿉니다(실사·출고 지시·발주 번호).
  */
 export function materializeSeed(template: unknown, now: Date): SeedRows {
   const checked = check(seedTemplateSchema(), template);
@@ -53,9 +53,10 @@ export function materializeSeed(template: unknown, now: Date): SeedRows {
   const text = (value: string) => {
     const time = TIME.exec(value);
     if (time) return new Date(at(time[1]!, time[2]!)).toISOString();
-    return value.replace(MONTH, (_, base?: string, ms?: string) =>
-      month(base && ms ? at(base, ms) : now.getTime()),
-    );
+    return value.replace(MONTH, (_, unit: string, base?: string, ms?: string) => {
+      const yymm = month(base && ms ? at(base, ms) : now.getTime());
+      return unit === 'y' ? yymm.slice(0, 2) : yymm;
+    });
   };
   const convert = (value: unknown): unknown => {
     if (typeof value === 'string') return text(value);
@@ -80,6 +81,7 @@ export function materializeSeed(template: unknown, now: Date): SeedRows {
     deliveries: rows('deliveries'),
     returns: rows('returns'),
     packs: rows('packs'),
+    exports: rows('exports'),
     trips: rows('trips'),
     history: rows('history'),
     activity: rows('activity'),

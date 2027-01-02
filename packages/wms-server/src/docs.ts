@@ -7,6 +7,7 @@ import type {
   CountLine,
   CountTask,
   Delivery,
+  ExportFile,
   GoodsReturn,
   HistoryEntry,
   Location,
@@ -24,6 +25,7 @@ import {
   countLineSchema,
   countTaskSchema,
   deliverySchema,
+  exportSchema,
   returnSchema,
   historyEntrySchema,
   idempotencySchema,
@@ -53,6 +55,7 @@ export interface StoreDocs {
   deliveries: Delivery;
   returns: GoodsReturn;
   packs: PackJob;
+  exports: ExportFile;
   trips: Trip;
   history: HistoryEntry;
   activity: Activity;
@@ -72,6 +75,7 @@ export const STORE_SCHEMAS: { [K in StoreName]: () => Schema<StoreDocs[K]> } = {
   deliveries: deliverySchema,
   returns: returnSchema,
   packs: packSchema,
+  exports: exportSchema,
   trips: tripSchema,
   history: historyEntrySchema,
   activity: activitySchema,

@@ -73,6 +73,11 @@ async function visitBackofficeScreens(page: Page): Promise<void> {
       (p) => expect(p.getByRole('img', { name: /해외 \d+개 도시로 가는 배송/ })).toBeVisible(),
     ],
     [
+      '/deliveries/customs',
+      '통관',
+      (p) => expect(p.getByRole('row', { name: /런던 편집 매장/ })).toBeVisible(),
+    ],
+    [
       '/deliveries/trips',
       '운송편',
       (p) => expect(p.getByRole('row', { name: /인천행 11톤 트럭/ })).toBeVisible(),

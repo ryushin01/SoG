@@ -57,6 +57,12 @@ test('백오피스: 로그인·대시보드·재고·도면·활동 기록·실�
   await expect(page.getByRole('heading', { name: '지나온 길' })).toBeVisible();
   await shoot(page, 'backoffice-delivery');
 
+  await page.goto('/deliveries/customs');
+  await expect(page.getByRole('row', { name: /런던 편집 매장/ })).toBeVisible();
+  await shoot(page, 'backoffice-customs');
+  await page.getByRole('link', { name: '방콕 호텔 설비', exact: true }).click();
+  await expect(page.getByRole('article', { name: 'COMMERCIAL INVOICE' })).toBeVisible();
+  await shoot(page, 'backoffice-export');
   await page.goto('/deliveries/trips');
   await expect(page.getByRole('row', { name: /인천행 11톤 트럭/ })).toBeVisible();
   await shoot(page, 'backoffice-trips');

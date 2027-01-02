@@ -7,6 +7,7 @@
 import * as z from 'zod/mini';
 import { DELIVERY_ISSUES, DELIVERY_STAGES } from './deliveries';
 import type { Delivery } from './delivery-types';
+import type { ExportFile } from './export-types';
 import type { GoodsReturn } from './return-types';
 import { RETURN_REASONS, RETURN_STAGES } from './returns';
 import type { Schema } from './schemas';
@@ -247,6 +248,34 @@ export const packSchema = once<PackJob>(() =>
   }),
 );
 
+export const exportSchema = once<ExportFile>(() =>
+  z.object({
+    id: z.string(),
+    deliveryId: z.string(),
+    goods: z.array(
+      z.object({
+        name: z.string(),
+        hs: z.string(),
+        origin: z.string(),
+        qty: z.number(),
+        unitPrice: z.number(),
+      }),
+    ),
+    docs: z.object({
+      invoice: z.nullable(z.string()),
+      packing: z.nullable(z.string()),
+      origin: z.nullable(z.string()),
+    }),
+    declarationNo: z.nullable(z.string()),
+    declaredAt: z.nullable(z.string()),
+    acceptedAt: z.nullable(z.string()),
+    log: z.array(z.object({ text: z.string(), at: z.string(), by: z.string() })),
+    version: z.number(),
+    updatedAt: z.string(),
+    updatedBy: z.string(),
+  }),
+);
+
 export const tripSchema = once<Trip>(() =>
   z.object({
     id: z.string(),
@@ -348,6 +377,7 @@ export const activitySchema = once<Activity>(() =>
       'delivery.packed',
       'delivery.trip',
       'delivery.departed',
+      'delivery.export',
       'return.created',
       'return.arrived',
       'return.inspected',

@@ -164,6 +164,7 @@ export type ActivityKind =
   | 'delivery.packed'
   | 'delivery.trip'
   | 'delivery.departed'
+  | 'delivery.export'
   | 'return.created'
   | 'return.arrived'
   | 'return.inspected'

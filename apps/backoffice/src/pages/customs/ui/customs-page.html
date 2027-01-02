@@ -1,0 +1,112 @@
+<nav class="crumbs" aria-label="현재 위치">
+  <ol>
+    <li><a routerLink="/deliveries">배송</a></li>
+    <li aria-current="page">통관</li>
+  </ol>
+</nav>
+
+<sog-page-header
+  index="04"
+  label="Customs"
+  heading="통관"
+  description="해외로 가는 배송의 수출 서류와 세관 진행을 봅니다."
+>
+  <button type="button" class="btn" (click)="exportCsv()">CSV 내보내기</button>
+</sog-page-header>
+
+@if (data(); as d) {
+  <dl class="kpis">
+    <div>
+      <dt>서류 준비</dt>
+      <dd>{{ d.summary.preparing }}건</dd>
+      <dd class="sub">오늘 출발하는 건 {{ d.summary.leavingToday }}건</dd>
+    </div>
+    <div>
+      <dt>수출 신고 중</dt>
+      <dd>{{ d.summary.declared }}건</dd>
+      <dd class="sub">
+        {{
+          d.summary.acceptMs === null ? '신고한 것이 없습니다' : '평균 ' + time(d.summary.acceptMs)
+        }}
+      </dd>
+    </div>
+    <div>
+      <dt>도착국 통관 중</dt>
+      <dd>{{ d.summary.customs }}건</dd>
+      <dd class="sub">
+        {{
+          d.summary.customs
+            ? '가장 오래된 건 ' + time(d.summary.oldestMs)
+            : '통관 중인 배송이 없습니다'
+        }}
+      </dd>
+    </div>
+    <div>
+      <dt>보류</dt>
+      <dd>{{ d.summary.held }}건</dd>
+      <dd class="sub">{{ d.summary.heldName ?? '보류된 배송이 없습니다' }}</dd>
+    </div>
+  </dl>
+
+  <div
+    class="table-wrap"
+    tabindex="0"
+    role="region"
+    aria-label="통관 목록"
+    [class.stale]="list.isLoading()"
+    [attr.aria-busy]="list.isLoading()"
+  >
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">송장</th>
+          <th scope="col">받는 곳</th>
+          <th scope="col">도착 도시</th>
+          <th scope="col">상태</th>
+          <th scope="col">서류</th>
+          <th scope="col">신고 번호</th>
+          <th scope="col">다음 할 일</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of d.items; track row.deliveryId) {
+          <tr>
+            <td class="mono nowrap">{{ row.code }}</td>
+            <td class="nowrap">
+              <a class="to" [routerLink]="['/deliveries', row.deliveryId, 'export']">{{
+                row.recipient
+              }}</a>
+            </td>
+            <td class="nowrap">{{ row.city }}</td>
+            <td><sog-customs-badge [state]="row.state" /></td>
+            <td class="nowrap">{{ row.ready }} / {{ docCount }}</td>
+            <td class="mono nowrap">{{ row.declarationNo ?? '-' }}</td>
+            <td class="nowrap">
+              @let todo = next(row);
+              @if (todo.action) {
+                <a
+                  class="btn btn--small"
+                  [routerLink]="['/deliveries', row.deliveryId, 'export']"
+                  [attr.aria-label]="row.recipient + ' ' + todo.action"
+                  >{{ todo.action }}</a
+                >
+              } @else {
+                {{ todo.text }}
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7">
+              <sog-state-message kind="empty" message="통관할 배송이 없습니다." />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (list.error()) {
+  <sog-state-message kind="error" message="통관을 불러오지 못했습니다." (retry)="list.reload()" />
+} @else {
+  <sog-state-message message="통관을 불러오는 중입니다." />
+}

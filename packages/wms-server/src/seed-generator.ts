@@ -15,6 +15,7 @@ import {
   type CountLine,
   type CountTask,
   type Delivery,
+  type ExportFile,
   type GoodsReturn,
   type HistoryEntry,
   type Location,
@@ -34,6 +35,7 @@ import {
 import { alertMessage, STATUS_RANK } from './core/alerts';
 import { USERS } from './seed';
 import { seedDeliveries } from './seed-deliveries';
+import { seedExports } from './seed-exports';
 import { seedReturns } from './seed-returns';
 import { seedPacks, seedTrips } from './seed-shipping';
 
@@ -52,6 +54,7 @@ export interface SeedData {
   deliveries: Delivery[];
   returns: GoodsReturn[];
   packs: PackJob[];
+  exports: ExportFile[];
   trips: Trip[];
   history: HistoryEntry[];
   activity: Activity[];
@@ -1079,6 +1082,7 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
       deliveries,
       returns: seedReturns(skus, stocks),
       packs,
+      exports: seedExports(deliveries, packs, skus),
       trips: seedTrips(deliveries),
       history,
       activity,
