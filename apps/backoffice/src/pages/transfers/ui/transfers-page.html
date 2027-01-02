@@ -1,0 +1,145 @@
+<sog-page-header
+  index="06"
+  label="Transfers"
+  heading="창고 이동"
+  description="평택 1센터와 해외 거점 사이로 재고를 옮깁니다. 보내면 나가는 창고에서 빠지고, 받으면 들어오는 창고에 더해집니다."
+>
+  <button type="button" class="btn" (click)="exportCsv()">CSV 내보내기</button>
+  <button type="button" class="btn btn--primary" (click)="createOpen.set(true)">이동 만들기</button>
+</sog-page-header>
+
+@if (data(); as d) {
+  <dl class="kpis">
+    <div>
+      <dt>옮기는 중</dt>
+      <dd>{{ d.summary.moving }}건</dd>
+      <dd class="sub">오늘 도착 예정 {{ d.summary.dueToday }}건</dd>
+    </div>
+    <div>
+      <dt>옮기는 수량</dt>
+      <dd>{{ d.summary.movingQty | num }}개</dd>
+      <dd class="sub">평택에서 나간 것 {{ d.summary.fromHome | num }}개</dd>
+    </div>
+    <div>
+      <dt>받을 차례</dt>
+      <dd>{{ d.summary.arrived }}건</dd>
+      <dd class="sub">{{ d.summary.arrivedAt ?? '도착한 것이 없습니다' }}</dd>
+    </div>
+    <div>
+      <dt>차이가 난 이동</dt>
+      <dd>{{ d.summary.short }}건</dd>
+      <dd class="sub">최근 30일</dd>
+    </div>
+  </dl>
+
+  <div
+    class="table-wrap"
+    tabindex="0"
+    role="region"
+    aria-label="창고 이동 목록"
+    [class.stale]="list.isLoading()"
+    [attr.aria-busy]="list.isLoading()"
+  >
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">이동</th>
+          <th scope="col">보내는 창고</th>
+          <th scope="col">받는 창고</th>
+          <th scope="col">상태</th>
+          <th scope="col">품목</th>
+          <th scope="col">수량</th>
+          <th scope="col">받은 수량</th>
+          <th scope="col">도착 예정</th>
+          <th scope="col">처리</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of d.items; track item.id) {
+          <tr>
+            <td class="nowrap">
+              <button
+                type="button"
+                class="code mono"
+                [attr.aria-label]="item.code + ' 내용 보기'"
+                (click)="openId.set(item.id)"
+              >
+                {{ item.code }}
+              </button>
+            </td>
+            <td class="nowrap">
+              <strong>{{ warehouse[item.from] }}</strong>
+            </td>
+            <td class="nowrap">{{ warehouse[item.to] }}</td>
+            <td><sog-state-pill [group]="group[item.state]" [label]="label[item.state]" /></td>
+            <td class="nowrap">{{ item.lines.length }}종</td>
+            <td class="nowrap">{{ item.qty | num }}</td>
+            <td class="nowrap">
+              @if (item.received === null) {
+                -
+              } @else {
+                <span class="bar" aria-hidden="true">
+                  <i [style.width.%]="(item.received / item.qty) * 100"></i>
+                </span>
+                {{ item.received | num }}
+              }
+            </td>
+            <td class="nowrap">{{ when(item) }}</td>
+            <td class="nowrap">
+              @if (item.state === 'arrived') {
+                <button
+                  type="button"
+                  class="btn btn--small"
+                  [attr.aria-label]="item.code + ' 받기'"
+                  (click)="openId.set(item.id)"
+                >
+                  받기
+                </button>
+              } @else {
+                {{ gap(item) }}
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="9">
+              <sog-state-message kind="empty" message="창고 사이 이동이 없습니다." />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (list.error()) {
+  <sog-state-message
+    kind="error"
+    message="창고 이동을 불러오지 못했습니다."
+    (retry)="list.reload()"
+  />
+} @else {
+  <sog-state-message message="창고 이동을 불러오는 중입니다." />
+}
+
+<sog-dialog [(open)]="createOpen" heading="이동 만들기">
+  @defer (when createOpen()) {
+    @if (createOpen()) {
+      <sog-create-transfer-form (created)="createOpen.set(false)" />
+    }
+  }
+</sog-dialog>
+
+<sog-dialog
+  [open]="opened() !== undefined"
+  (openChange)="openId.set(null)"
+  [heading]="opened() ? '이동 ' + opened()!.code : '이동'"
+>
+  @defer (when opened()) {
+    @if (opened(); as item) {
+      <sog-receive-transfer
+        [transfer]="item"
+        (changed)="list.reload()"
+        (finished)="openId.set(null)"
+      />
+    }
+  }
+</sog-dialog>

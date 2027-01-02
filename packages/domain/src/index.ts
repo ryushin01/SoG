@@ -9,4 +9,5 @@ export type * from './return-types';
 export * from './rules';
 export * from './schemas';
 export type * from './shipping-types';
+export type * from './transfer-types';
 export type * from './types';

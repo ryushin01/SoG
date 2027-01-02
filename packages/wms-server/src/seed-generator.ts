@@ -15,6 +15,7 @@ import {
   type CountLine,
   type CountTask,
   type Delivery,
+  type DepotStock,
   type ExportFile,
   type GoodsReturn,
   type HistoryEntry,
@@ -28,6 +29,7 @@ import {
   type SkuShape,
   type StockLevel,
   type StockStatus,
+  type Transfer,
   type Trip,
   type User,
   type ZoneCode,
@@ -37,6 +39,7 @@ import { USERS } from './seed';
 import { seedDeliveries } from './seed-deliveries';
 import { seedExports } from './seed-exports';
 import { seedReturns } from './seed-returns';
+import { seedDepotStocks, seedTransfers } from './seed-transfers';
 import { seedPacks, seedTrips } from './seed-shipping';
 
 /** 데모 시드의 고정 seed. 바꾸면 데모 데이터 전체가 바뀝니다. */
@@ -54,6 +57,8 @@ export interface SeedData {
   deliveries: Delivery[];
   returns: GoodsReturn[];
   packs: PackJob[];
+  transfers: Transfer[];
+  depotStocks: DepotStock[];
   exports: ExportFile[];
   trips: Trip[];
   history: HistoryEntry[];
@@ -1082,6 +1087,8 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
       deliveries,
       returns: seedReturns(skus, stocks),
       packs,
+      transfers: seedTransfers(skus),
+      depotStocks: seedDepotStocks(skus),
       exports: seedExports(deliveries, packs, skus),
       trips: seedTrips(deliveries),
       history,

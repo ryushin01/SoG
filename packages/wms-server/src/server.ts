@@ -41,7 +41,7 @@ export { HttpError, RETENTION_DAYS } from './core/types';
 
 const SEED_KEY = 'seed';
 /** 시드 구성이 바뀌면 올립니다. 데모 모드는 저장된 시드 버전이 다르면 처음 상태로 다시 채웁니다. */
-const SEED_VERSION = 11;
+const SEED_VERSION = 12;
 /** 나중에 더한 저장소와 그때의 시드 버전 */
 const ADDED_STORES = [
   { store: 'deliveries', since: 7 },
@@ -49,6 +49,8 @@ const ADDED_STORES = [
   { store: 'packs', since: 9 },
   { store: 'trips', since: 9 },
   { store: 'exports', since: 11 },
+  { store: 'transfers', since: 12 },
+  { store: 'depotStocks', since: 12 },
 ] as const;
 
 /** 사용자 목록을 기억하는 시간 */
@@ -178,6 +180,8 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
     deliveries: () => db.all('deliveries'),
     returns: () => db.all('returns'),
     packs: () => db.all('packs'),
+    transfers: () => db.all('transfers'),
+    depotStocks: () => db.all('depotStocks'),
     exports: () => db.all('exports'),
     trips: () => db.all('trips'),
   };

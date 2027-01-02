@@ -12,6 +12,8 @@ import type { GoodsReturn } from './return-types';
 import { RETURN_REASONS, RETURN_STAGES } from './returns';
 import type { Schema } from './schemas';
 import { BOX_SIZES } from './shipping';
+import type { DepotStock, Transfer } from './transfer-types';
+import { WAREHOUSES } from './transfers';
 import type { PackJob, Trip } from './shipping-types';
 import type {
   Activity,
@@ -276,6 +278,39 @@ export const exportSchema = once<ExportFile>(() =>
   }),
 );
 
+export const transferSchema = once<Transfer>(() =>
+  z.object({
+    id: z.string(),
+    code: z.string(),
+    from: z.enum(WAREHOUSES),
+    to: z.enum(WAREHOUSES),
+    lines: z.array(
+      z.object({ skuId: z.string(), qty: z.number(), received: z.nullable(z.number()) }),
+    ),
+    eta: z.string(),
+    receivedAt: z.nullable(z.string()),
+    receivedBy: z.nullable(z.string()),
+    note: z.string(),
+    createdAt: z.string(),
+    createdBy: z.string(),
+    version: z.number(),
+    updatedAt: z.string(),
+    updatedBy: z.string(),
+  }),
+);
+
+export const depotStockSchema = once<DepotStock>(() =>
+  z.object({
+    id: z.string(),
+    depot: z.enum(['rotterdam', 'losangeles', 'singapore']),
+    skuId: z.string(),
+    onHand: z.number(),
+    version: z.number(),
+    updatedAt: z.string(),
+    updatedBy: z.string(),
+  }),
+);
+
 export const tripSchema = once<Trip>(() =>
   z.object({
     id: z.string(),
@@ -378,6 +413,8 @@ export const activitySchema = once<Activity>(() =>
       'delivery.trip',
       'delivery.departed',
       'delivery.export',
+      'transfer.sent',
+      'transfer.received',
       'return.created',
       'return.arrived',
       'return.inspected',

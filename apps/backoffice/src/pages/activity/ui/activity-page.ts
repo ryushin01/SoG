@@ -54,6 +54,7 @@ const GROUPS: { value: ActivityGroup; label: string }[] = [
   { value: 'order', label: '출고 지시' },
   { value: 'delivery', label: '배송' },
   { value: 'return', label: '반품' },
+  { value: 'transfer', label: '창고 이동' },
   { value: 'sku', label: '정보 수정' },
   { value: 'stock', label: '재고 알림' },
   { value: 'conflict', label: '막아 낸 충돌' },
@@ -66,6 +67,7 @@ const groupOf = (activity: Activity): ActivityGroup => {
   if (activity.kind.startsWith('order.')) return 'order';
   if (activity.kind.startsWith('delivery.')) return 'delivery';
   if (activity.kind.startsWith('return.')) return 'return';
+  if (activity.kind.startsWith('transfer.')) return 'transfer';
   return activity.kind === 'conflict' ? 'conflict' : 'movement';
 };
 const GROUP_LABEL = new Map(GROUPS.map((group) => [group.value, group.label]));
