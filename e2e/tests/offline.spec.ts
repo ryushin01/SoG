@@ -189,7 +189,7 @@ test.describe('외부 요청을 모두 막은 상태', () => {
     await resetDemo(page);
     await page.goto('/login');
     await expectScreen(page, '백오피스 로그인', () =>
-      expect(page.getByRole('radio', { name: /김하늘/ })).toBeVisible(),
+      expect(page.getByRole('radio', { name: /신하늘/ })).toBeVisible(),
     );
     await loginBackoffice(page);
     await visitBackofficeScreens(page);
@@ -201,7 +201,7 @@ test.describe('외부 요청을 모두 막은 상태', () => {
   }) => {
     const external = await blockExternal(page);
     await resetDemo(page);
-    await loginBackoffice(page, '김하늘', '/orders');
+    await loginBackoffice(page, '신하늘', '/orders');
     await page.getByRole('button', { name: '새 출고 지시' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('option', { name: /OPP 테이프 48mm/ })).toBeAttached();
@@ -359,7 +359,7 @@ test.describe('공개 데모에서 서버 DB가 끊겼을 때', () => {
     test.setTimeout(120_000);
     await resetDemo(page);
     await cutDatabase(page);
-    await loginBackoffice(page, '김하늘', '/inventory');
+    await loginBackoffice(page, '신하늘', '/inventory');
     await expect(fallbackNotice(page)).toBeVisible();
     await visitBackofficeScreens(page);
     await expect(fallbackNotice(page)).toBeVisible();
@@ -380,7 +380,7 @@ test.describe('공개 데모에서 서버 DB가 끊겼을 때', () => {
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'remote', '실제 서버 모드 전용');
     await resetDemo(page);
-    await loginBackoffice(page, '김하늘', '/inventory');
+    await loginBackoffice(page, '신하늘', '/inventory');
     await expect(page.getByRole('link', { name: '산업용 USB-C 케이블 1m' })).toBeVisible();
     await expect(fallbackNotice(page)).toHaveCount(0);
 
@@ -391,7 +391,7 @@ test.describe('공개 데모에서 서버 DB가 끊겼을 때', () => {
       timeout: 15_000,
     });
     await expect(fallbackNotice(page)).toBeVisible();
-    await loginBackoffice(page, '김하늘', '/inventory/sku-10201');
+    await loginBackoffice(page, '신하늘', '/inventory/sku-10201');
     await expect(
       page.getByRole('heading', { level: 1, name: '산업용 USB-C 케이블 1m' }),
     ).toBeVisible();

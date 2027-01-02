@@ -215,7 +215,7 @@ describe('실제 서버(Postgres)', () => {
   it('다른 사용자의 접속 표시는 같은 탭 ID로 덮어쓰거나 지울 수 없다', async () => {
     const mine = { tabId: 't1', app: '현장 앱', resource: 'counts/ct-003', editing: true };
     await call('POST', '/api/presence', { body: mine, user: 'u-lee' });
-    // 목록에 보이는 탭 ID로 다른 사용자(김하늘)가 덮어쓰거나 지우려 해도 이서준의 표시가 남습니다.
+    // 목록에 보이는 탭 ID로 다른 사용자(신하늘)가 덮어쓰거나 지우려 해도 이서준의 표시가 남습니다.
     await call('POST', '/api/presence', { body: { ...mine, resource: 'skus/x', editing: false } });
     expect((await call('DELETE', '/api/presence/t1')).status).toBe(204);
     expect((await call('DELETE', '/api/presence/%E0%A4%A')).status).toBe(404);

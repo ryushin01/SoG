@@ -39,7 +39,7 @@ describe('Presence', () => {
 
   it('보는 자원과 수정 중 여부를 다른 탭에 알린다', async () => {
     const other = otherTab();
-    await seedTestSession({ id: 'u-park', name: '박도윤', role: 'manager', team: '센터장' });
+    await seedTestSession({ id: 'u-park', name: '유신', role: 'manager', team: '센터장' });
     TestBed.configureTestingModule({ providers: [provideHttpClient()] });
     expect(TestBed.inject(AuthSession).user()?.id).toBe('u-park');
     const fixture = TestBed.createComponent(Viewer);
@@ -66,7 +66,7 @@ describe('Presence', () => {
 
   it('로그인한 사용자가 바뀌면 이전 표시를 지우고 다른 탭 ID로 알린다', async () => {
     const other = otherTab();
-    await seedTestSession({ id: 'u-park', name: '박도윤', role: 'manager', team: '센터장' });
+    await seedTestSession({ id: 'u-park', name: '유신', role: 'manager', team: '센터장' });
     TestBed.configureTestingModule({ providers: [provideHttpClient()] });
     TestBed.createComponent(Viewer);
     TestBed.tick();
@@ -80,7 +80,7 @@ describe('Presence', () => {
     await wait();
     expect(other.received).toContainEqual({ type: 'leave', tabId: before.tabId });
 
-    await seedTestSession({ id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' });
+    await seedTestSession({ id: 'u-kim', name: '신하늘', role: 'manager', team: '재고관리팀' });
     // 같은 탭에서 다른 계정으로 로그인한 것처럼 세션을 바꿉니다.
     (TestBed.inject(AuthSession) as unknown as { state: { set(v: unknown): void } }).state.set(
       JSON.parse(sessionStorage.getItem('sog:auth')!),
@@ -142,7 +142,7 @@ describe('Presence', () => {
 
   /** 서버 모드인지 늦게 알려 주는 호스트. 서버 모드의 접속 표시는 로그인 토큰이 있어야 보냅니다. */
   async function slowHost() {
-    await seedTestSession({ id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' });
+    await seedTestSession({ id: 'u-kim', name: '신하늘', role: 'manager', team: '재고관리팀' });
     let resolve!: (mode: 'remote' | 'local') => void;
     const ready = new Promise<'remote' | 'local'>((r) => (resolve = r));
     TestBed.configureTestingModule({
@@ -200,7 +200,7 @@ describe('Presence', () => {
       Response.json({ result: { data: null } }),
     );
     vi.stubGlobal('fetch', fetchSpy);
-    await seedTestSession({ id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' });
+    await seedTestSession({ id: 'u-kim', name: '신하늘', role: 'manager', team: '재고관리팀' });
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),

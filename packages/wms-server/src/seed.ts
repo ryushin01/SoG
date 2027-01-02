@@ -18,9 +18,9 @@ export const ZONES: Zone[] = [
 
 /** 관리자는 백오피스, 작업자는 현장 앱으로 로그인합니다. 입출고 기록은 관리자만 남깁니다(서버 권한과 같음). */
 export const USERS: User[] = [
-  { id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' },
-  { id: 'u-park', name: '박도윤', role: 'manager', team: '센터장' },
-  { id: 'u-seo', name: '서예린', role: 'manager', team: '입고관리팀' },
+  { id: 'u-kim', name: '신하늘', role: 'manager', team: '재고관리팀' },
+  { id: 'u-park', name: '유신', role: 'manager', team: '센터장' },
+  { id: 'u-seo', name: '이예린', role: 'manager', team: '입고관리팀' },
   { id: 'u-lee', name: '이서준', role: 'operator', team: '실사 1조' },
   { id: 'u-choi', name: '최민아', role: 'operator', team: '실사 1조' },
   { id: 'u-jung', name: '정우진', role: 'operator', team: '실사 2조' },

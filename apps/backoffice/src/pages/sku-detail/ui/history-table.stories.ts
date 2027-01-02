@@ -18,7 +18,7 @@ const meta: Meta<HistoryTable> = {
         at: at(1),
         by: 'u-park',
         blocked: true,
-        reason: '박도윤님의 수정이 버전 충돌로 막혔습니다.',
+        reason: '유신님의 수정이 버전 충돌로 막혔습니다.',
         changes: [{ field: 'safetyStock', label: '안전 재고', before: 40, after: 25 }],
       },
       {
@@ -29,7 +29,7 @@ const meta: Meta<HistoryTable> = {
         at: at(2),
         by: 'u-kim',
         blocked: false,
-        reason: '김하늘님이 산업용 USB-C 케이블 1m 정보를 수정했습니다.',
+        reason: '신하늘님이 산업용 USB-C 케이블 1m 정보를 수정했습니다.',
         changes: [{ field: 'safetyStock', label: '안전 재고', before: 30, after: 40 }],
       },
       {

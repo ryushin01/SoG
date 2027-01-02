@@ -17,7 +17,7 @@ describe('EditSkuForm', () => {
 
   beforeEach(async () => {
     await seedTestSession(
-      { id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' },
+      { id: 'u-kim', name: '신하늘', role: 'manager', team: '재고관리팀' },
       'session',
     );
     const dbName = `bo-${crypto.randomUUID()}`;
@@ -38,7 +38,7 @@ describe('EditSkuForm', () => {
   afterEach(() => other.close());
 
   it('그사이 다른 관리자가 저장했으면 두 값을 보여 주고, 내 입력으로 다시 저장할 수 있다', async () => {
-    // 다른 탭의 박도윤이 먼저 안전 재고를 99로 저장
+    // 다른 탭의 유신이 먼저 안전 재고를 99로 저장
     await other.handle({
       method: 'PATCH',
       url: '/api/skus/sku-10201',

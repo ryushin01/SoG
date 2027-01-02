@@ -28,7 +28,7 @@ test('현장에서 센 수량이 같은 브라우저의 백오피스 검토 화�
   context,
 }) => {
   const backoffice = await context.newPage();
-  await loginBackoffice(backoffice, '김하늘', '/counts/ct-003');
+  await loginBackoffice(backoffice, '신하늘', '/counts/ct-003');
   const pendingRows = backoffice.locator('tbody tr', { hasText: '미실사' });
   await expect(pendingRows.first()).toBeVisible();
   const before = await pendingRows.count();

@@ -38,7 +38,7 @@ test('두 앱 첫 화면에 공유 미리보기(OG) 메타가 있다', async ({ 
 test('실제 서버 모드에서는 브라우저 안 데모 서버를 열지 않는다', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'remote', '실제 서버 모드에서만 확인합니다.');
   await resetDemo(page);
-  await loginBackoffice(page, '김하늘', '/inventory');
+  await loginBackoffice(page, '신하늘', '/inventory');
   await expect(page.getByRole('heading', { level: 1, name: '재고' })).toBeVisible();
   await page.waitForLoadState('networkidle');
   const databases = await page.evaluate(async () =>

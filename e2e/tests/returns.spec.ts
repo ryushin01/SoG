@@ -7,10 +7,10 @@ test('반품을 등록하고 입고를 확인해 검수하면, 열어 둔 다른
   context,
 }, info) => {
   const sender = `광주 전기 재료 ${info.project.name}`;
-  await loginBackoffice(page, '김하늘', '/returns');
+  await loginBackoffice(page, '신하늘', '/returns');
   await expect(page.getByRole('heading', { level: 1, name: '반품' })).toBeVisible();
   const other = await context.newPage();
-  await loginBackoffice(other, '박도윤', '/returns');
+  await loginBackoffice(other, '유신', '/returns');
   await expect(other.getByRole('region', { name: '반품 목록' })).toBeVisible();
 
   await page.getByRole('button', { name: '반품 등록' }).click();
@@ -44,7 +44,7 @@ test('반품을 등록하고 입고를 확인해 검수하면, 열어 둔 다른
 });
 
 test('검수 전의 반품은 지울 수 있습니다', async ({ page }) => {
-  await loginBackoffice(page, '김하늘', '/returns');
+  await loginBackoffice(page, '신하늘', '/returns');
   const first = page.getByRole('row').filter({ hasText: '검수 대기' }).first();
   const code = (await first.getByRole('cell').first().innerText()).trim();
   await first.getByRole('button', { name: `${code} 검수하기` }).click();
@@ -56,7 +56,7 @@ test('검수 전의 반품은 지울 수 있습니다', async ({ page }) => {
 
 test('반품 목록과 검수 창에 접근성 위반과 가로 넘침이 없습니다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await loginBackoffice(page, '김하늘', '/returns');
+  await loginBackoffice(page, '신하늘', '/returns');
   await expect(page.getByRole('region', { name: '반품 목록' })).toBeVisible();
   await expectAccessibleLayout(page);
   await page

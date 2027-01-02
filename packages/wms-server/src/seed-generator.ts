@@ -621,7 +621,7 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
 
     log({
       kind: 'count.created',
-      message: `김하늘님이 실사 작업 ${code}(${lines.length}건)을 ${assignee}님에게 배정했습니다.`,
+      message: `신하늘님이 실사 작업 ${code}(${lines.length}건)을 ${assignee}님에게 배정했습니다.`,
       at: createdAt,
       by: 'u-kim',
       target: `/counts/${id}`,
@@ -660,7 +660,7 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
     if (cancelledAt) {
       log({
         kind: 'count.cancelled',
-        message: `김하늘님이 ${code} 실사를 취소했습니다.`,
+        message: `신하늘님이 ${code} 실사를 취소했습니다.`,
         at: cancelledAt,
         by: 'u-kim',
         target: `/counts/${id}`,
@@ -869,7 +869,7 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
     const assignee = nameOf(assigneeId);
     log({
       kind: 'order.created',
-      message: `박도윤님이 ${customer} 출고 지시 ${code}(${lines.length}품목)를 만들고 재고를 예약했습니다.`,
+      message: `유신님이 ${customer} 출고 지시 ${code}(${lines.length}품목)를 만들고 재고를 예약했습니다.`,
       at: createdAt,
       by: 'u-park',
       target: `/orders/${id}`,
@@ -897,7 +897,7 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
     if (shippedAt) {
       // 출고 확정: 집은 수량만큼 재고가 줄고 출고 기록과 재고 변경 이력이 남습니다(서버의 출고 확정과 같은 모양).
       // 뒤에 만드는 출고 지시는 줄어든 재고에서 할당합니다.
-      const message = `박도윤님이 ${code}을(를) 출고했습니다.`;
+      const message = `유신님이 ${code}을(를) 출고했습니다.`;
       const beforeShipment = snapshot(lines.map((line) => line.skuId));
       for (const line of lines) {
         for (const allocation of line.allocations) {
@@ -942,7 +942,7 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
     if (cancelledAt) {
       log({
         kind: 'order.cancelled',
-        message: `박도윤님이 ${code}을(를) 취소하고 예약을 풀었습니다.`,
+        message: `유신님이 ${code}을(를) 취소하고 예약을 풀었습니다.`,
         at: cancelledAt,
         by: 'u-park',
         target: `/orders/${id}`,
@@ -981,7 +981,7 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
     const at = workday(1, 11, 20);
     const before = sku.safetyStock;
     const after = Math.ceil((tight.onHand + 5) / 10) * 10;
-    const message = `서예린님이 ${sku.name} 정보를 수정했습니다.`;
+    const message = `이예린님이 ${sku.name} 정보를 수정했습니다.`;
     const beforeEdit = snapshot([sku.id]);
     sku.safetyStock = after;
     sku.version += 1;
@@ -1021,7 +1021,7 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
     const at = workday(1, 15, 40);
     const was = stock.onHand;
     const code = locationOf(stock.locationId).code;
-    const message = `김하늘님이 ${sku.name}(${code}) 재고를 ${was} → 0${sku.unit}로 조정했습니다.`;
+    const message = `신하늘님이 ${sku.name}(${code}) 재고를 ${was} → 0${sku.unit}로 조정했습니다.`;
     const beforeAdjust = snapshot([sku.id]);
     stock.onHand = 0;
     stock.version += 1;

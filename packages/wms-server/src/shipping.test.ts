@@ -209,3 +209,39 @@ describe('이미 쓰던 서버에 포장 채우기', () => {
     raw.close();
   });
 });
+
+describe('이미 쓰던 서버의 계정 이름 바꾸기', () => {
+  it('기록은 그대로 두고 계정과 글 속의 옛 이름만 한 번 바꾼다', async () => {
+    const dbName = `rename-upgrade-${dbSeq++}`;
+    const storage = () => Database.open(dbName);
+    await open({ storage: await storage() });
+    const raw = await storage();
+    const all = async () =>
+      JSON.stringify(
+        await Promise.all(
+          (['users', 'history', 'activity'] as const).map((store) => raw.all(store)),
+        ),
+      );
+    const fresh = await all();
+    const [one] = await raw.all('activity');
+    const mine = { ...one, id: 'ac-mine', message: '김하늘님이 직접 남긴 기록' };
+    await raw.write([
+      {
+        store: 'users',
+        put: { id: 'u-park', name: '박도윤', role: 'manager', team: '센터장' } as { id: string },
+      },
+      { store: 'activity', put: mine },
+      { store: 'meta', put: { id: 'seed', version: 12 } as { id: string } },
+    ]);
+
+    await open({ storage: await storage() });
+    expect(await raw.get('users', 'u-park')).toMatchObject({ name: '유신', team: '센터장' });
+    expect(await raw.get('activity', 'ac-mine')).toMatchObject({
+      ...mine,
+      message: '신하늘님이 직접 남긴 기록',
+    });
+    await raw.write([{ store: 'activity', delete: 'ac-mine' }]);
+    expect(await all()).toBe(fresh);
+    raw.close();
+  });
+});

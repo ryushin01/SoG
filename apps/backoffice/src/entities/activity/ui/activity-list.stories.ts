@@ -35,7 +35,7 @@ const meta: Meta<ActivityList> = {
       {
         id: '3',
         kind: 'movement',
-        message: '김하늘님이 OPP 테이프 48mm 40ROLL을(를) C-01-02-1에 입고했습니다.',
+        message: '신하늘님이 OPP 테이프 48mm 40ROLL을(를) C-01-02-1에 입고했습니다.',
         at: new Date(now - 7_200_000).toISOString(),
         by: 'u-kim',
         target: '/inventory/sku-10215',

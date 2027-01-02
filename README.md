@@ -1,13 +1,13 @@
 # SoG - System of Goods
 
 [![CI](https://github.com/ryushin01/SoG/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/SoG/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.16.0-911a46)
+![version](https://img.shields.io/badge/version-1.16.1-911a46)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 물류창고 재고를 관리하는 백오피스와, 현장에서 재고 실사·피킹을 하는 작업자용 PWA를 담은 모노레포입니다. 동시 수정, 실사 중 입출고, 마지막 재고를 둔 출고 경쟁, 오프라인에서도 재고가 어긋나지 않게 하는 동시성 제어가 핵심입니다.
 
-**[백오피스 보기](https://sog.ryushin01.workers.dev/)** · **[현장 실사 앱 보기](https://sog.ryushin01.workers.dev/count/)** · **[Storybook](https://sog.ryushin01.workers.dev/storybook/backoffice/)** · 데모 계정 비밀번호는 모두 `sog-demo`입니다. 데이터가 서버(Postgres)에 있어, 휴대폰의 실사 앱에서 센 수량과 피킹이 PC의 백오피스에 바로 나타납니다.
+**[소개 화면(인트로) 보기](https://sog.ryushin01.workers.dev/intro/)** · **[백오피스 보기](https://sog.ryushin01.workers.dev/)** · **[현장 실사 앱 보기](https://sog.ryushin01.workers.dev/count/)** · **[Storybook](https://sog.ryushin01.workers.dev/storybook/backoffice/)** · 데모 계정 비밀번호는 모두 `sog-demo`입니다. 데이터가 서버(Postgres)에 있어, 휴대폰의 실사 앱에서 센 수량과 피킹이 PC의 백오피스에 바로 나타납니다.
 
 > **프로젝트 상태:** 실제 창고에 쓰지 않는 **포트폴리오 프로젝트**입니다. 운영 사이트는 Cloudflare Workers + Neon(Postgres) 위의 실제 서버이고, 개발 서버와 `pnpm preview`는 같은 코드를 브라우저 안(IndexedDB)에서 돌리는 데모 서버입니다. 데이터는 모두 가상이고(6개 구역 132칸, 120개 품목, 관리자 3명·작업자 6명, 60일치 입출고, [구성](docs/DEVELOPMENT.md#데모-데이터)) 매일 03:00(KST)에 처음 상태로 돌아갑니다.
 
@@ -48,7 +48,7 @@
 
 | 변경 이력 | 백오피스 로그인 |
 |---|---|
-| ![품목의 변경 이력 표. 박도윤이 안전 재고를 60에서 40으로 바꾼 v2 기록 위에, 김하늘의 25 입력이 버전 충돌로 막힌 기록과 이 값으로 다시 버튼](docs/images/backoffice-history.jpg) | ![김하늘·박도윤·서예린 관리자 계정 선택, 비밀번호 칸과 데모 비밀번호 sog-demo 안내가 있는 로그인 화면](docs/images/backoffice-login.jpg) |
+| ![품목의 변경 이력 표. 유신이 안전 재고를 60에서 40으로 바꾼 v2 기록 위에, 신하늘의 25 입력이 버전 충돌로 막힌 기록과 이 값으로 다시 버튼](docs/images/backoffice-history.jpg) | ![신하늘·유신·이예린 관리자 계정 선택, 비밀번호 칸과 데모 비밀번호 sog-demo 안내가 있는 로그인 화면](docs/images/backoffice-login.jpg) |
 
 | 현장 앱 포장 | 현장 앱 상차 |
 |---|---|

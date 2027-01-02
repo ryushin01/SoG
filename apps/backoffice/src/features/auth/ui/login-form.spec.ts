@@ -5,8 +5,8 @@ import { AuthSession, provideWmsClient } from '@/shared/api';
 import { LoginForm } from './login-form';
 
 const accounts: User[] = [
-  { id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' },
-  { id: 'u-park', name: '박도윤', role: 'manager', team: '센터장' },
+  { id: 'u-kim', name: '신하늘', role: 'manager', team: '재고관리팀' },
+  { id: 'u-park', name: '유신', role: 'manager', team: '센터장' },
 ];
 
 async function setup() {
@@ -23,7 +23,7 @@ async function setup() {
 describe('LoginForm', () => {
   it('공개 데모 비밀번호로 로그인하고, 토큰을 이 탭에 남긴다', async () => {
     const { signedIn, auth } = await setup();
-    await userEvent.click(screen.getByRole('radio', { name: /박도윤/ }));
+    await userEvent.click(screen.getByRole('radio', { name: /유신/ }));
     await userEvent.type(screen.getByLabelText('비밀번호'), 'sog-demo');
     await userEvent.click(screen.getByRole('button', { name: '로그인' }));
     await vi.waitFor(() => expect(signedIn).toHaveBeenCalled(), { timeout: 3000 });
@@ -33,7 +33,7 @@ describe('LoginForm', () => {
 
   it('비밀번호가 틀리면 알리고 다시 시도할 수 있다', async () => {
     const { signedIn } = await setup();
-    await userEvent.click(screen.getByRole('radio', { name: /김하늘/ }));
+    await userEvent.click(screen.getByRole('radio', { name: /신하늘/ }));
     await userEvent.type(screen.getByLabelText('비밀번호'), 'nope');
     await userEvent.click(screen.getByRole('button', { name: '로그인' }));
     expect((await screen.findByRole('alert', {}, { timeout: 3000 })).textContent).toContain(

@@ -4,7 +4,7 @@ import { expectAccessibleLayout, loginBackoffice, resetDemo } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await resetDemo(page);
-  await loginBackoffice(page, '김하늘', '/inventory');
+  await loginBackoffice(page, '신하늘', '/inventory');
 });
 
 test('재고 표: 열 제목으로 정렬하고(aria-sort), 열을 숨기고, 고른 품목만 CSV로 내려받는다', async ({

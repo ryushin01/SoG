@@ -8,7 +8,7 @@ const preview: Preview = {
   loaders: [
     async () => {
       await seedTestSession(
-        { id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' },
+        { id: 'u-kim', name: '신하늘', role: 'manager', team: '재고관리팀' },
         'session',
       );
       return {};

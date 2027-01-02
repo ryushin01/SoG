@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
 
 test('백오피스: 로그인·대시보드·재고·도면·활동 기록·실사 검토', async ({ page }) => {
   await page.goto('/login');
-  await page.getByRole('radio', { name: /김하늘/ }).check();
+  await page.getByRole('radio', { name: /신하늘/ }).check();
   await page.getByLabel('비밀번호').fill(DEMO_PASSWORD);
   await shoot(page, 'backoffice-login');
   await page.getByRole('button', { name: '로그인', exact: true }).click();
@@ -96,12 +96,12 @@ test('백오피스: 로그인·대시보드·재고·도면·활동 기록·실�
 });
 
 test('백오피스: 함께 보는 사람, 동시 수정 충돌, 변경 이력', async ({ page, context }) => {
-  await loginBackoffice(page, '김하늘', '/inventory/sku-10201');
+  await loginBackoffice(page, '신하늘', '/inventory/sku-10201');
   const other = await context.newPage();
   await other.setViewportSize(DESKTOP);
-  await loginBackoffice(other, '박도윤', '/inventory/sku-10201');
+  await loginBackoffice(other, '유신', '/inventory/sku-10201');
   const notice = page.getByRole('status').filter({ hasText: '지금 함께 보는 사람' });
-  await expect(notice).toContainText('박도윤');
+  await expect(notice).toContainText('유신');
   await other.getByLabel('안전 재고', { exact: true }).fill('40');
   await expect(notice).toContainText('수정 중');
   await shoot(page, 'backoffice-presence');
@@ -122,7 +122,7 @@ test('백오피스: 함께 보는 사람, 동시 수정 충돌, 변경 이력', 
 });
 
 test('백오피스: 바코드 라벨, 안전 재고 알림', async ({ page }) => {
-  await loginBackoffice(page, '김하늘', '/labels?category=chilled');
+  await loginBackoffice(page, '신하늘', '/labels?category=chilled');
   await expect(page.locator('ol.sheet > li').first()).toBeVisible();
   await shoot(page, 'backoffice-labels');
 
@@ -144,7 +144,7 @@ test('출고 지시와 현장 피킹', async ({ page, context }) => {
   await expect(field.locator('.stop').first()).toBeVisible();
   await shoot(field, 'count-pick');
 
-  await loginBackoffice(page, '김하늘', '/orders');
+  await loginBackoffice(page, '신하늘', '/orders');
   await page
     .getByRole('link', { name: /한빛리테일/ })
     .first()
@@ -218,7 +218,7 @@ test('공유 미리보기(OG) 이미지 1200×630', async ({ browser }) => {
     deviceScaleFactor: 1200 / 1440,
   });
   const page = await wide.newPage();
-  await loginBackoffice(page, '김하늘', '/');
+  await loginBackoffice(page, '신하늘', '/');
   await expect(page.getByRole('heading', { level: 1, name: '운영 현황' })).toBeVisible();
   await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {});
   await page.evaluate(() => document.fonts.ready);
