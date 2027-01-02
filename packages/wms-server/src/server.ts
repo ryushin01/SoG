@@ -41,7 +41,7 @@ export { HttpError, RETENTION_DAYS } from './core/types';
 
 const SEED_KEY = 'seed';
 /** 시드 구성이 바뀌면 올립니다. 데모 모드는 저장된 시드 버전이 다르면 처음 상태로 다시 채웁니다. */
-const SEED_VERSION = 9;
+const SEED_VERSION = 10;
 /** 나중에 더한 저장소와 그때의 시드 버전 */
 const ADDED_STORES = [
   { store: 'deliveries', since: 7 },
@@ -116,6 +116,17 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
         if (version >= since || (await db.all(store)).length > 0) continue;
         for (const put of seed[store]) ops.push({ store, put });
       }
+      // 데모 포장이 잇는 배송은 포장과 함께 생겼으므로, 포장이 있는데 배송이 없으면 그 배송도 더합니다.
+      const [packs, deliveries] = await Promise.all([db.all('packs'), db.all('deliveries')]);
+      const have = new Set(deliveries.map((item) => item.id));
+      const linked = new Set(
+        [...packs, ...ops.flatMap((op) => (op.store === 'packs' && 'put' in op ? [op.put] : []))]
+          .map((item) => seed.packs.find((pack) => pack.id === item.id)?.['deliveryId'])
+          .filter((id) => id !== undefined),
+      );
+      if (have.size > 0)
+        for (const put of seed.deliveries)
+          if (linked.has(put.id) && !have.has(put.id)) ops.push({ store: 'deliveries', put });
       await db.write(ops);
     });
   }
