@@ -388,6 +388,17 @@ h3 {
   overflow: hidden;
   isolation: isolate;
 }
+/* 지구를 잡고 돌린다. 손가락의 위아래 움직임은 페이지 내리기로 남긴다 */
+.hero {
+  touch-action: pan-y pinch-zoom;
+}
+.hero.can-turn {
+  cursor: grab;
+}
+.hero.turning {
+  cursor: grabbing;
+  user-select: none;
+}
 .hero canvas.gl {
   position: absolute;
   inset: 0;

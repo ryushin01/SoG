@@ -696,10 +696,15 @@ window.SOG_LAND = {
       w = (o, n) => t.getUniformLocation(o, n);
     let Ut = 0,
       ht = 0,
-      kt = 0,
-      Ct = 0,
-      Jt = 0,
-      Qt = 0,
+      // 손으로 돌린 각도(좌우·위아래)와, 놓은 뒤에도 잠시 이어지는 빠르기(1초에 도는 각도)
+      yaw = 0,
+      pitch = 0,
+      spinX = 0,
+      spinY = 0,
+      // 저절로 도는 움직임의 시계. 손으로 돌리는 동안에는 멈춘다
+      drift = 0,
+      held = null,
+      disc = null,
       te = performance.now(),
       Z = 0,
       ee = !0;
@@ -714,11 +719,50 @@ window.SOG_LAND = {
       new ResizeObserver(oe).observe(r),
       new IntersectionObserver((o) => {
         ee = o[0].isIntersecting;
-      }).observe(r),
-      (e.pointer || r.parentElement).addEventListener('pointermove', (o) => {
-        const n = r.getBoundingClientRect();
-        ((Jt = (o.clientX - n.left) / n.width - 0.5), (Qt = (o.clientY - n.top) / n.height - 0.5));
-      }));
+      }).observe(r));
+    // 지구를 잡고 돌린다. 잡은 자리가 손을 따라오게, 움직인 거리를 지구 앞면의 거리로 바꿔 돌린다.
+    const area = e.pointer || r.parentElement,
+      tiltTo = (value) => Math.max(-1.25 - TILT, Math.min(1.25 - TILT, value)),
+      onGlobe = (o) => {
+        if (!disc || o.target.closest('a, button')) return false;
+        const box = r.getBoundingClientRect();
+        return Math.hypot(o.clientX - box.left - disc.x, o.clientY - box.top - disc.y) < disc.r;
+      },
+      release = (o) => {
+        if (!held || o.pointerId !== held.id) return;
+        // 멈췄다가 놓으면 그대로 서고, 움직임 줄이기에서는 늘 바로 선다
+        if (Vt || o.type === 'pointercancel' || o.timeStamp - held.at > 80) spinX = spinY = 0;
+        held = null;
+        area.classList.remove('turning');
+      };
+    area.addEventListener('pointerdown', (o) => {
+      if (held || o.button !== 0 || !onGlobe(o)) return;
+      // 마우스로 끄는 동안 글자가 선택되지 않게 한다
+      if (o.pointerType === 'mouse') o.preventDefault();
+      held = { id: o.pointerId, x: o.clientX, y: o.clientY, at: o.timeStamp };
+      spinX = spinY = 0;
+      area.setPointerCapture(o.pointerId);
+      area.classList.add('turning');
+    });
+    area.addEventListener('pointermove', (o) => {
+      if (!held) {
+        area.classList.toggle('can-turn', o.pointerType === 'mouse' && onGlobe(o));
+        return;
+      }
+      if (o.pointerId !== held.id) return;
+      const dx = (o.clientX - held.x) * disc.turn,
+        // 손가락의 위아래 움직임은 페이지 내리기에 쓰므로 좌우로만 돌린다
+        dy = o.pointerType === 'touch' ? 0 : (o.clientY - held.y) * disc.turn,
+        gap = Math.max(0.001, (o.timeStamp - held.at) / 1e3);
+      yaw += dx;
+      pitch = tiltTo(pitch + dy);
+      // 마지막 한 점의 떨림이 빠르기를 정하지 않게 앞 값과 섞는다
+      spinX += (dx / gap - spinX) * 0.35;
+      spinY += (dy / gap - spinY) * 0.35;
+      held = { id: held.id, x: o.clientX, y: o.clientY, at: o.timeStamp };
+    });
+    area.addEventListener('pointerup', release);
+    area.addEventListener('pointercancel', release);
     let pt = null,
       O = [0, 0, 40],
       Pt = 0;
@@ -800,13 +844,19 @@ window.SOG_LAND = {
       requestAnimationFrame(ae);
       const n = Math.min(0.05, (o - te) / 1e3);
       if (((te = o), !ee)) return;
-      ((Z += Vt ? 0 : n),
-        (kt += (Jt - kt) * 0.05),
-        (Ct += (Qt - Ct) * 0.05),
-        (Pt = (Z * 0.6) % (Math.PI * 2)));
+      ((Z += Vt ? 0 : n), (Pt = (Z * 0.6) % (Math.PI * 2)));
+      if (!held) {
+        if (!Vt) drift += n;
+        yaw += spinX * n;
+        pitch = tiltTo(pitch + spinY * n);
+        // 화면 주사율이 달라도 같은 시간에 멈추도록 지난 시간으로 줄인다
+        const slow = Math.exp(-n * 3);
+        spinX *= slow;
+        spinY *= slow;
+      }
       // 서울이 원본의 암스테르담 자리에 오도록 지구를 돌려 둔 각도다.
-      const i = ANGLE + Math.sin(Z * 0.045) * 0.9 + kt * 1.2,
-        E = TILT + Ct * 0.35,
+      const i = ANGLE + Math.sin(drift * 0.045) * 0.9 + yaw,
+        E = TILT + pitch,
         m = Math.cos(i),
         p = Math.sin(i),
         I = Math.cos(E),
@@ -821,6 +871,15 @@ window.SOG_LAND = {
         V[8] * U[0] + V[9] * U[1] + V[10] * U[2],
       ];
       const J = ie(0.62, Ut / ht, 0.1, 200);
+      const px = (J[5] * r.clientHeight) / 2,
+        far = U[2];
+      // 화면에 보이는 지구의 가운데와 반지름(px), 1px을 끌 때 도는 각도
+      disc = {
+        x: ((1 + (e.shiftX ?? 0.36)) * r.clientWidth) / 2,
+        y: ((1 + (e.shiftY ?? 0.5)) * r.clientHeight) / 2,
+        r: (px * v) / Math.sqrt(far * far - v * v),
+        turn: (far - v) / (px * v),
+      };
       ((J[8] = -(e.shiftX ?? 0.36)),
         (J[9] = e.shiftY ?? 0.5),
         (pt = Bt(J, Bt(le(U, [0, 0, 0], [0, 1, 0]), V))),
