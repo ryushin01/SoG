@@ -42,10 +42,10 @@ test('오프라인에서 닫은 상자도 연결되면 보내지고, 포장을 �
   await scan(page, '물건 바코드를 찍으세요', 'SOG-10201');
   await expect(page.getByText('이 상자에 담을 물건이 아닙니다: SOG-10201')).toBeVisible();
   await scan(page, '물건 바코드를 찍으세요', 'SOG-10383');
-  await expect(page.getByRole('button', { name: /절연 장갑 L 4개 중 1개 담음/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /절연 장갑 L 1 \/ 4 담음/ })).toBeVisible();
   // 담던 수량은 화면을 나갔다 와도 남는다
   await page.reload();
-  await expect(page.getByRole('button', { name: /절연 장갑 L 4개 중 1개 담음/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /절연 장갑 L 1 \/ 4 담음/ })).toBeVisible();
 
   await page.getByRole('link', { name: '보낼함·설정', exact: true }).click();
   await page.getByRole('switch', { name: '오프라인 모의' }).check();
@@ -107,13 +107,19 @@ test('운송편에 상자를 모두 실으면 출발하고, 다른 편의 상자
 test('출고를 확정한 지시에서 배송을 등록하면 집은 물건이 포장으로 나뉩니다', async ({
   page,
 }, info) => {
-  await loginBackoffice(page, '김하늘', '/orders?status=picked');
-  await page.locator('a[href^="/orders/so-"]').first().click();
+  await loginBackoffice(page, '김하늘', '/orders');
+  await page
+    .getByRole('row')
+    .filter({ hasText: '출고 대기' })
+    .first()
+    .getByRole('link')
+    .first()
+    .click();
   await expect(page.getByRole('heading', { name: '피킹 동선' })).toBeVisible();
   await page.getByRole('button', { name: '출고 확정' }).click();
   await page
     .getByRole('dialog', { name: '출고 확정' })
-    .getByRole('button', { name: /출고/ })
+    .getByRole('button', { name: '출고', exact: true })
     .click();
   await page.getByRole('button', { name: '배송 등록' }).click();
   const dialog = page.getByRole('dialog', { name: '배송 등록' });

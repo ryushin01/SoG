@@ -39,10 +39,10 @@
               [attr.aria-label]="
                 line.sku.name +
                 ' ' +
-                line.qty +
-                '개 중 ' +
                 line.packed +
-                '개 담음. ' +
+                ' / ' +
+                line.qty +
+                ' 담음. ' +
                 (line.left ? '나머지 모두 담기' : '다시 세기')
               "
               (click)="fill(line.sku.id, $event.timeStamp)"

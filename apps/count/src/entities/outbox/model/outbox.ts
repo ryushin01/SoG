@@ -142,15 +142,13 @@ export class Outbox {
     this.flushing = true;
     this.syncing.set(true);
     try {
-      for (const item of [...this.items()]
-        .filter((i) => i.state === 'pending')
-        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
-        if (!this.network.online()) break;
-        // 보내는 사이 새 기록으로 바뀌었거나 지워졌으면 건너뜁니다.
-        const current = this.items().find((i) => i.id === item.id);
-        if (current?.state !== 'pending') continue;
-        const stop = await this.send(current);
-        if (stop) break;
+      // 보내는 사이에 새로 찍은 기록도 이어서 보내도록, 하나를 보낼 때마다 목록을 다시 봅니다.
+      // 보낸 기록은 사라지거나 상태가 바뀌고, 연결이 끊기면 send가 멈추라고 알리므로 끝이 있습니다.
+      while (this.network.online()) {
+        const [next] = this.items()
+          .filter((item) => item.state === 'pending')
+          .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+        if (!next || (await this.send(next))) break;
       }
     } finally {
       this.flushing = false;
