@@ -78,6 +78,10 @@ describe('배송 자료', () => {
     const { cities } = open$.body as PublicDeliveries;
     const total = cities.flatMap((item) => Object.values(item.groups)).reduce((a, b) => a + b, 0);
     expect(total).toBe((await list(server)).items.length);
+    // 지도에 놓을 수 있게 도시의 이름과 자리도 준다
+    expect(cities).toContainEqual(
+      expect.objectContaining({ city: 'london', name: '런던', lat: 51.51, domestic: false }),
+    );
     // 거래처, 운송사, 송장 번호가 새지 않는다
     expect(JSON.stringify(open$.body)).not.toMatch(/SH-|항공|해운|상사/);
     expect((await call(server, 'GET', '/api/deliveries', { user: null })).status).toBe(401);

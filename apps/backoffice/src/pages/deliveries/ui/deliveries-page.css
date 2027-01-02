@@ -35,6 +35,20 @@
   border: 1px solid var(--line);
 }
 
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.75rem 1.125rem 0;
+}
+
+.globe-wait {
+  height: 100%;
+  min-height: 24rem;
+  background: #050a14;
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -76,6 +90,21 @@
   display: grid;
   grid-template-columns: 3.4fr 1fr;
   align-items: start;
+}
+
+/* 지구본을 볼 때는 색 표까지 어두운 바탕에 둬, 표의 색과 선의 색이 같아 보이게 합니다. */
+.maps--dark .legend {
+  margin-block-start: 0.75rem;
+  background: #050a14;
+  color: #e6f4fb;
+}
+
+.maps--dark .legend b {
+  color: #b9d3e0;
+}
+
+.maps--dark .maps__row {
+  align-items: stretch;
 }
 
 .korea {
