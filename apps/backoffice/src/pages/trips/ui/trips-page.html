@@ -1,0 +1,95 @@
+<nav class="crumbs" aria-label="현재 위치">
+  <ol>
+    <li><a routerLink="/deliveries">배송</a></li>
+    <li aria-current="page">운송편</li>
+  </ol>
+</nav>
+
+<sog-page-header
+  index="04"
+  label="Trips"
+  heading="운송편"
+  description="포장을 마친 배송을 차에 배정합니다. 현장 앱에서 상자를 모두 실으면 출발합니다."
+>
+  <button type="button" class="btn btn--primary" (click)="createOpen.set(true)">
+    운송편 만들기
+  </button>
+</sog-page-header>
+
+@if (trips(); as items) {
+  <div
+    class="table-wrap"
+    tabindex="0"
+    role="region"
+    aria-label="운송편 목록"
+    [attr.aria-busy]="list.isLoading()"
+  >
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">운송편</th>
+          <th scope="col">상차문</th>
+          <th scope="col">출발</th>
+          <th scope="col">실은 상자</th>
+          <th scope="col">배송</th>
+          <th scope="col">처리</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of items; track item.trip.id) {
+          <tr>
+            <td>
+              <strong class="name">{{ item.title }}</strong>
+              <p class="mono muted">{{ item.trip.code }}</p>
+            </td>
+            <td class="nowrap">{{ item.trip.dock }}번</td>
+            <td class="nowrap">
+              {{ item.trip.departedAt ?? item.trip.departAt | dateTime }}
+              <p class="muted small">{{ item.trip.departedAt ? '출발함' : '출발 예정' }}</p>
+            </td>
+            <td class="progress">
+              <sog-count-progress
+                [counted]="item.loaded"
+                [total]="item.total"
+                [name]="item.title + ' 상차 진행률'"
+              />
+            </td>
+            <td>
+              <ul class="loads">
+                @for (load of item.trip.loads; track load.deliveryId) {
+                  <li>
+                    <a [routerLink]="['/deliveries', load.deliveryId]">{{ load.recipient }}</a>
+                    <span class="muted">{{ load.loaded.length }} / {{ load.boxes }}</span>
+                  </li>
+                }
+              </ul>
+            </td>
+            <td class="nowrap">
+              @if (item.trip.departedAt) {
+                -
+              } @else {
+                <sog-delete-trip [trip]="item.trip" />
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6"><sog-state-message kind="empty" message="운송편이 없습니다." /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (list.error()) {
+  <sog-state-message kind="error" message="운송편을 불러오지 못했습니다." (retry)="list.reload()" />
+} @else {
+  <sog-state-message message="운송편을 불러오는 중입니다." />
+}
+
+<sog-dialog [(open)]="createOpen" heading="운송편 만들기">
+  @defer (when createOpen()) {
+    @if (createOpen()) {
+      <sog-create-trip-form (created)="createOpen.set(false)" />
+    }
+  }
+</sog-dialog>

@@ -1,0 +1,86 @@
+<div class="page">
+  @if (departed(); as message) {
+    <h1 id="page-title" tabindex="-1" class="title">출발</h1>
+    <p class="done" role="status">{{ message }}</p>
+    <a class="btn btn--block" routerLink="/packs">포장·상차 목록</a>
+  } @else if (trip(); as t) {
+    <p class="caption">{{ t.dock }}번 상차문 / {{ t.departAt | time }} 출발</p>
+    <h1 id="page-title" tabindex="-1" class="title">{{ heading() }}</h1>
+
+    <div class="sum">
+      <p class="sum__count">{{ progress().loaded }} / {{ progress().total }}</p>
+      <p class="muted">상자 · {{ left() ? left() + '개 남음' : '모두 실음' }}</p>
+    </div>
+    <progress
+      class="bar"
+      [value]="progress().loaded"
+      [max]="progress().total || 1"
+      aria-label="상차 진행률"
+    ></progress>
+
+    <cnt-code-field label="상자 송장을 찍으세요" (scanned)="scan($event)" />
+    <div aria-live="assertive">
+      @if (alert(); as a) {
+        <div class="alert">
+          <p>{{ a.message }}</p>
+          @if (a.label) {
+            <p class="mono alert__label">{{ a.label }}</p>
+          }
+        </div>
+      } @else if (refusal(); as message) {
+        <p class="alert">{{ message }}</p>
+      }
+    </div>
+    <p class="notice" role="status">{{ notice() }}</p>
+
+    <ul class="lines">
+      @for (load of t.loads; track load.deliveryId) {
+        <li class="line">
+          <div>
+            <p>{{ load.recipient }}</p>
+            <p class="line__meta">
+              {{ load.code }}
+              @if (load.loaded.length === load.boxes) {
+                · 다 실었습니다
+              }
+            </p>
+          </div>
+          <p class="line__count">{{ load.loaded.length }} / {{ load.boxes }}</p>
+        </li>
+      }
+    </ul>
+
+    <button
+      type="button"
+      class="finish"
+      [class.finish--ready]="left() === 0 && network.online()"
+      [disabled]="left() > 0 || leaving() || !network.online()"
+      (click)="depart()"
+    >
+      {{
+        left() > 0
+          ? left() + '개를 더 실으면 출발할 수 있습니다'
+          : network.online()
+            ? '출발'
+            : '연결되면 출발할 수 있습니다'
+      }}
+    </button>
+  } @else if (list.error()) {
+    <cnt-state-message
+      kind="error"
+      [message]="
+        network.online()
+          ? '운송편을 불러오지 못했습니다.'
+          : '오프라인이고 기기에 받은 운송편이 없습니다. 처음 한 번은 연결이 필요합니다.'
+      "
+      (retry)="list.reload()"
+    />
+  } @else if (list.hasValue()) {
+    <h1 id="page-title" tabindex="-1" class="title">운송편이 없습니다</h1>
+    <p class="muted">이미 출발했거나 배정이 지워졌습니다.</p>
+    <a class="btn btn--block" routerLink="/packs">포장·상차 목록</a>
+  } @else {
+    <cnt-state-message message="운송편을 불러오는 중입니다." />
+  }
+  <cnt-pull-to-refresh [refresh]="refresh" />
+</div>

@@ -20,12 +20,14 @@ import {
   type Location,
   type Movement,
   type MovementType,
+  type PackJob,
   type ShipmentOrder,
   type Sku,
   type SkuCategory,
   type SkuShape,
   type StockLevel,
   type StockStatus,
+  type Trip,
   type User,
   type ZoneCode,
 } from '@sog/domain';
@@ -33,6 +35,7 @@ import { alertMessage, STATUS_RANK } from './core/alerts';
 import { USERS } from './seed';
 import { seedDeliveries } from './seed-deliveries';
 import { seedReturns } from './seed-returns';
+import { seedPacks, seedTrips } from './seed-shipping';
 
 /** 데모 시드의 고정 seed. 바꾸면 데모 데이터 전체가 바뀝니다. */
 export const DEMO_SEED_NUMBER = 20261120;
@@ -48,6 +51,8 @@ export interface SeedData {
   orders: ShipmentOrder[];
   deliveries: Delivery[];
   returns: GoodsReturn[];
+  packs: PackJob[];
+  trips: Trip[];
   history: HistoryEntry[];
   activity: Activity[];
 }
@@ -1057,6 +1062,8 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
   activity.sort((a, b) => byTime(b.at, a.at) || b.id.localeCompare(a.id));
   history.sort((a, b) => byTime(a.at, b.at) || a.id.localeCompare(b.id));
 
+  const deliveries = seedDeliveries();
+  const packs = seedPacks(deliveries, skus);
   return {
     format: 1,
     seed,
@@ -1069,8 +1076,10 @@ export function generateSeed(seed = DEMO_SEED_NUMBER): GeneratedSeed {
       counts,
       countLines,
       orders,
-      deliveries: seedDeliveries(),
+      deliveries,
       returns: seedReturns(skus, stocks),
+      packs,
+      trips: seedTrips(deliveries),
       history,
       activity,
     },

@@ -11,9 +11,11 @@ import type {
   HistoryEntry,
   Location,
   Movement,
+  PackJob,
   ShipmentOrder,
   Sku,
   StockLevel,
+  Trip,
   User,
 } from '@sog/domain';
 import type { Schema } from '@sog/domain';
@@ -27,11 +29,13 @@ import {
   idempotencySchema,
   locationSchema,
   movementSchema,
+  packSchema,
   seedMetaSchema,
   shipmentOrderSchema,
   skuSchema,
   stockLevelSchema,
   type StoredIdempotency,
+  tripSchema,
   userSchema,
 } from '@sog/domain/stores';
 import type { StoreName } from './idb';
@@ -48,6 +52,8 @@ export interface StoreDocs {
   orders: ShipmentOrder;
   deliveries: Delivery;
   returns: GoodsReturn;
+  packs: PackJob;
+  trips: Trip;
   history: HistoryEntry;
   activity: Activity;
   idempotency: StoredIdempotency;
@@ -65,6 +71,8 @@ export const STORE_SCHEMAS: { [K in StoreName]: () => Schema<StoreDocs[K]> } = {
   orders: shipmentOrderSchema,
   deliveries: deliverySchema,
   returns: returnSchema,
+  packs: packSchema,
+  trips: tripSchema,
   history: historyEntrySchema,
   activity: activitySchema,
   idempotency: idempotencySchema,

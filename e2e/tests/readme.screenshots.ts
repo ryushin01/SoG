@@ -57,6 +57,15 @@ test('백오피스: 로그인·대시보드·재고·도면·활동 기록·실�
   await expect(page.getByRole('heading', { name: '지나온 길' })).toBeVisible();
   await shoot(page, 'backoffice-delivery');
 
+  await page.goto('/deliveries/trips');
+  await expect(page.getByRole('row', { name: /인천행 11톤 트럭/ })).toBeVisible();
+  await shoot(page, 'backoffice-trips');
+  await page.goto('/deliveries?view=list');
+  await page.getByRole('link', { name: /로스앤젤레스 공구점/ }).click();
+  await page.getByRole('link', { name: '송장 인쇄' }).click();
+  await expect(page.getByRole('img', { name: /^바코드 SH-/ }).first()).toBeVisible();
+  await shoot(page, 'backoffice-box-labels');
+
   await page.goto('/returns');
   await expect(page.getByRole('button', { name: /검수하기/ }).first()).toBeVisible();
   await shoot(page, 'backoffice-returns');
@@ -153,6 +162,30 @@ test.describe('현장 앱', () => {
     await page.locator('a.line').first().click();
     await expect(page).toHaveURL(/\/lines\//);
     await shoot(page, 'count-item');
+
+    // 포장: 두 번째 상자에 몇 개 담은 모습. 상차: 다른 편의 상자를 찍은 모습
+    const shipping = page.getByRole('link', { name: '포장·상차', exact: true });
+    await shipping.click();
+    await page.getByRole('link', { name: /로스앤젤레스 공구점/ }).click();
+    const goods = page.getByLabel('물건 바코드를 찍으세요');
+    for (const code of ['SOG-10222', 'SOG-10222', 'SOG-10229']) {
+      await goods.fill(code);
+      await goods.press('Enter');
+    }
+    await expect(page.getByText(/LED 표시등 24V 적색 1 \/ 4/)).toBeVisible();
+    await shoot(page, 'count-pack');
+    await shipping.click();
+    await page.getByRole('link', { name: /광주행/ }).click();
+    await expect(page.getByLabel('상자 송장을 찍으세요')).toBeVisible();
+    const lines = page.getByRole('main').getByRole('listitem');
+    const other = /SH-\d{4}-\d{4}/.exec(await lines.first().innerText())![0];
+    await shipping.click();
+    await page.getByRole('link', { name: /인천행/ }).click();
+    const label = page.getByLabel('상자 송장을 찍으세요');
+    await label.fill(`${other}/3`);
+    await label.press('Enter');
+    await expect(page.getByText(/5번 상차문으로 옮기세요/)).toBeVisible();
+    await shoot(page, 'count-trip');
 
     // 오프라인으로 센 수량 한 건이 보낼함에 남은 상태
     await page.getByRole('link', { name: '보낼함·설정' }).click();

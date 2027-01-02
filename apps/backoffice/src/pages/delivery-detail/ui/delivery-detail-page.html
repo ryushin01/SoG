@@ -7,6 +7,7 @@
   </nav>
 
   <sog-page-header index="04" [label]="d.code" [heading]="d.recipient">
+    <a class="btn" [routerLink]="['/deliveries', d.id, 'labels']">송장 인쇄</a>
     <button type="button" class="btn btn--primary" (click)="editOpen.set(true)">수정</button>
     <sog-delete-delivery [delivery]="d" (deleted)="deleted()" (conflicted)="detail.reload()" />
   </sog-page-header>
@@ -77,6 +78,27 @@
         <dt>마지막 수정</dt>
         <dd>{{ d.updatedAt | dateTime }} · {{ d.updatedBy | userName }}</dd>
       </dl>
+      @if (pack(); as p) {
+        <h2 class="section-title boxes-title">포장 {{ p.code }}</h2>
+        <ol class="boxes">
+          @for (box of p.boxes; track box.no) {
+            <li>
+              <p class="boxes__head">
+                <strong>상자 {{ box.no }}</strong>
+                <span class="muted">
+                  {{ sizeText(box.size) }} ·
+                  {{
+                    box.closedAt ? box.weightKg + 'kg · ' + (box.closedAt | dateTime) : '포장 중'
+                  }}
+                </span>
+              </p>
+              @for (line of box.lines; track line.sku.id) {
+                <p class="muted">{{ line.sku.name }} {{ line.qty | num }}{{ line.sku.unit }}</p>
+              }
+            </li>
+          }
+        </ol>
+      }
     </section>
   </div>
 

@@ -9,12 +9,13 @@ import { SyncStatus } from '@/features/sync-outbox';
 import { focusPageTitleOnNavigation, WmsHost } from '@/shared/api';
 import { UnsavedWork } from '@/shared/lib';
 
-type Section = 'tasks' | 'picks' | 'settings' | null;
+type Section = 'tasks' | 'picks' | 'packs' | 'settings' | null;
 
 /** 주소로 아래쪽 탭의 구역을 정합니다. 작업 목록·작업·품목 화면은 모두 실사 작업 탭, 시작 화면은 탭 없음입니다. */
 function sectionOf(url: string): Section {
   if (url.startsWith('/settings')) return 'settings';
   if (url.startsWith('/picks')) return 'picks';
+  if (url.startsWith('/packs')) return 'packs';
   if (url.startsWith('/start')) return null;
   return 'tasks';
 }
@@ -29,7 +30,7 @@ function sectionOf(url: string): Section {
     <header class="top">
       <a class="brand" routerLink="/">
         <span class="brand__mark">SoG</span>
-        <span class="caption">재고 실사</span>
+        <span class="caption">{{ section() === 'packs' ? '포장·상차' : '재고 실사' }}</span>
       </a>
       <div class="top__right">
         @if (session.operator(); as op) {
@@ -74,6 +75,13 @@ function sectionOf(url: string): Section {
           [class.tab--on]="section() === 'picks'"
           [attr.aria-current]="section() === 'picks' ? 'page' : null"
           >피킹</a
+        >
+        <a
+          class="tab"
+          routerLink="/packs"
+          [class.tab--on]="section() === 'packs'"
+          [attr.aria-current]="section() === 'packs' ? 'page' : null"
+          >포장·상차</a
         >
         <a
           class="tab"
@@ -158,7 +166,7 @@ function sectionOf(url: string): Section {
       bottom: 0;
       z-index: 10;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding-bottom: env(safe-area-inset-bottom);
       border-top: 1px solid var(--ink);
       background: var(--paper);

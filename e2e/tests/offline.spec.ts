@@ -73,6 +73,11 @@ async function visitBackofficeScreens(page: Page): Promise<void> {
       (p) => expect(p.getByRole('img', { name: /해외 \d+개 도시로 가는 배송/ })).toBeVisible(),
     ],
     [
+      '/deliveries/trips',
+      '운송편',
+      (p) => expect(p.getByRole('row', { name: /인천행 11톤 트럭/ })).toBeVisible(),
+    ],
+    [
       '/returns',
       '반품',
       (p) => expect(p.getByRole('button', { name: /검수하기/ }).first()).toBeVisible(),
@@ -132,6 +137,21 @@ async function visitCountScreens(page: Page): Promise<void> {
     const customer = (await card.locator('.card__title').textContent())!.trim();
     await card.click();
     await expectScreen(page, customer, () => expect(page.locator('.stop').first()).toBeVisible());
+  });
+  await test.step('포장·상차 목록과 포장, 상차', async () => {
+    const tab = page.getByRole('link', { name: '포장·상차', exact: true });
+    await tab.click();
+    const pack = page.getByRole('link', { name: /부산 조명 상회/ });
+    await expectScreen(page, '포장·상차', () => expect(pack).toBeVisible());
+    await pack.click();
+    await expectScreen(page, '부산 조명 상회', () =>
+      expect(page.getByLabel('물건 바코드를 찍으세요')).toBeVisible(),
+    );
+    await tab.click();
+    await page.getByRole('link', { name: /인천행 11톤 트럭/ }).click();
+    await expectScreen(page, '인천행 11톤 트럭', () =>
+      expect(page.getByLabel('상자 송장을 찍으세요')).toBeVisible(),
+    );
   });
   await test.step('보낼함·설정', async () => {
     await page.getByRole('link', { name: '보낼함·설정' }).click();

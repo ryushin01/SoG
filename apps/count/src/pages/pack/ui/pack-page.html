@@ -1,0 +1,120 @@
+<div class="page">
+  @if (pack(); as p) {
+    <p class="caption">
+      {{ p.code }} /
+      @if (box(); as b) {
+        상자 {{ b.no }}
+      } @else {
+        상자 {{ p.boxes.length }}개
+      }
+    </p>
+    <h1 id="page-title" tabindex="-1" class="title">{{ p.recipient }}</h1>
+
+    @if (box(); as b) {
+      <cnt-code-field label="물건 바코드를 찍으세요" (scanned)="scan($event)" />
+      <div aria-live="assertive">
+        @if (alert() ?? refusal(); as message) {
+          <p class="alert">{{ message }}</p>
+        }
+      </div>
+      <p class="notice" role="status">{{ notice() }}</p>
+
+      <ul class="lines">
+        @for (line of lines(); track line.sku.id) {
+          <li class="line">
+            <div>
+              <p class="line__name">{{ line.sku.name }}</p>
+              <p class="line__meta">
+                {{ line.sku.code }}
+                @if (line.left === 0) {
+                  · 다 담았습니다
+                } @else if (line.packed > 0) {
+                  · {{ line.left }}개 남았습니다
+                }
+              </p>
+            </div>
+            <button
+              type="button"
+              class="line__count"
+              [attr.aria-label]="
+                line.sku.name +
+                ' ' +
+                line.packed +
+                ' / ' +
+                line.qty +
+                ' 담음. ' +
+                (line.left ? '나머지 모두 담기' : '다시 세기')
+              "
+              (click)="fill(line.sku.id, $event.timeStamp)"
+            >
+              {{ line.packed }} / {{ line.qty }}
+            </button>
+          </li>
+        }
+      </ul>
+
+      <div class="box">
+        <label class="box__row">
+          <span>상자</span>
+          <select
+            #sizeSelect
+            class="box__select"
+            (change)="size.set(sizes[sizeSelect.selectedIndex]!.id)"
+          >
+            @for (item of sizes; track item.id) {
+              <option [value]="item.id" [selected]="item.id === size()">{{ item.text }}</option>
+            }
+          </select>
+        </label>
+        <label class="box__row">
+          <span>무게</span>
+          <span class="box__weight">
+            <input
+              #weightInput
+              type="number"
+              inputmode="decimal"
+              min="0.1"
+              step="0.1"
+              [value]="weight()"
+              (input)="weight.set(weightInput.value)"
+            />
+            kg
+          </span>
+        </label>
+      </div>
+
+      <button
+        type="button"
+        class="finish"
+        [class.finish--ready]="left() === 0"
+        [disabled]="left() > 0 || saving()"
+        (click)="close()"
+      >
+        {{ left() > 0 ? left() + '개를 더 담으면 닫을 수 있습니다' : '상자 ' + b.no + ' 닫기' }}
+      </button>
+    } @else {
+      <p class="done" role="status">
+        상자 {{ p.boxes.length }}개를 모두 닫았습니다. 송장을 붙여 상차문으로 옮기세요.<br />
+        {{ notice() }}
+      </p>
+      <a class="btn btn--block" routerLink="/packs">포장·상차 목록</a>
+    }
+  } @else if (list.error()) {
+    <cnt-state-message
+      kind="error"
+      [message]="
+        network.online()
+          ? '포장을 불러오지 못했습니다.'
+          : '오프라인이고 기기에 받은 포장이 없습니다. 처음 한 번은 연결이 필요합니다.'
+      "
+      (retry)="list.reload()"
+    />
+  } @else if (list.hasValue()) {
+    <h1 id="page-title" tabindex="-1" class="title">포장을 마쳤습니다</h1>
+    <p class="muted">이미 다 담았거나 배송이 지워진 포장입니다.</p>
+    <a class="btn btn--block" routerLink="/packs">포장·상차 목록</a>
+  } @else {
+    <cnt-state-message message="포장을 불러오는 중입니다." />
+  }
+  <cnt-pull-to-refresh [refresh]="refresh" />
+</div>

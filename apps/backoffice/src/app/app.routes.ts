@@ -57,6 +57,16 @@ export const routes: Routes = [
         loadComponent: () => import('@/pages/deliveries').then((m) => m.DeliveriesPage),
       },
       {
+        path: 'deliveries/trips',
+        title: '운송편',
+        loadComponent: () => import('@/pages/trips').then((m) => m.TripsPage),
+      },
+      {
+        path: 'deliveries/:deliveryId/labels',
+        title: '상자 송장',
+        loadComponent: () => import('@/pages/box-labels').then((m) => m.BoxLabelsPage),
+      },
+      {
         path: 'deliveries/:deliveryId',
         title: '배송',
         loadComponent: () => import('@/pages/delivery-detail').then((m) => m.DeliveryDetailPage),

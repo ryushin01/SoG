@@ -22,6 +22,8 @@ import type { CreateDeliveryRequest, DeliveryPatch } from './delivery-types';
 import type { CreateReturnRequest, InspectReturnRequest } from './return-types';
 import { RETURN_REASONS } from './returns';
 import type { Schema } from './schemas';
+import { BOX_SIZES } from './shipping';
+import type { CloseBoxRequest, CreateTripRequest } from './shipping-types';
 import type { ZoneCode } from './types';
 
 /** 수량·금액 같은 정수 입력의 상한 */
@@ -235,7 +237,34 @@ export function inspectReturnRequestSchema(): Schema<InspectReturnRequest> {
 
 let createDeliveryRequest: Schema<CreateDeliveryRequest> | undefined;
 export function createDeliveryRequestSchema(): Schema<CreateDeliveryRequest> {
-  return (createDeliveryRequest ??= z.object(deliveryFields()));
+  return (createDeliveryRequest ??= z.object({
+    ...deliveryFields(),
+    orderId: optionalText('출고 지시', 40),
+  }));
+}
+
+let closeBoxRequest: Schema<CloseBoxRequest> | undefined;
+export function closeBoxRequestSchema(): Schema<CloseBoxRequest> {
+  const message = '무게는 0.1kg부터 1,000kg까지 적어 주세요.';
+  return (closeBoxRequest ??= z.object({
+    size: z.enum(BOX_SIZES, { error: '상자를 골라 주세요.' }),
+    weightKg: z
+      .number({ error: message })
+      .check(z.gte(0.1, { error: message }), z.lte(1000, { error: message })),
+  }));
+}
+
+let createTripRequest: Schema<CreateTripRequest> | undefined;
+export function createTripRequestSchema(): Schema<CreateTripRequest> {
+  return (createTripRequest ??= z.object({
+    bound: textInput('가는 곳', 20),
+    vehicle: textInput('차량', 20),
+    dock: intInput('상차문'),
+    departAt: dateInput('출발 시각을 입력해 주세요.'),
+    deliveryIds: z
+      .array(z.string(), { error: '실을 배송을 골라 주세요.' })
+      .check(z.minLength(1, { error: '실을 배송을 골라 주세요.' })),
+  }));
 }
 
 let deliveryPatch: Schema<DeliveryPatch> | undefined;
@@ -312,6 +341,8 @@ export const SEED_STORES = [
   'orders',
   'deliveries',
   'returns',
+  'packs',
+  'trips',
   'history',
   'activity',
 ] as const;
@@ -349,6 +380,8 @@ export function seedTemplateSchema(): Schema<SeedTemplate> {
       orders: rows,
       deliveries: rows,
       returns: rows,
+      packs: rows,
+      trips: rows,
       history: rows,
       activity: rows,
     }),

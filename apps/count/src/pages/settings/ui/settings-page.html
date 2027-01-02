@@ -39,7 +39,7 @@
       보낼함 <span class="mono muted">{{ outbox.items().length }}</span>
     </h2>
     @if (outbox.items().length === 0) {
-      <p class="muted">보낼 기록이 없습니다. 센 수량은 모두 서버에 반영되었습니다.</p>
+      <p class="muted">보낼 기록이 없습니다. 저장한 기록은 모두 서버에 반영되었습니다.</p>
     } @else {
       <ul class="items">
         @for (item of outbox.items(); track item.id) {
@@ -47,7 +47,11 @@
             <div class="item__main">
               <p class="item__name">{{ item.skuName }}</p>
               <p class="caption">
-                {{ item.locationCode }} · {{ item.countedQty }}개 · {{ item.createdAt | ago }}
+                {{ item.locationCode }} ·
+                @if (!item.request) {
+                  {{ item.countedQty }}개 ·
+                }
+                {{ item.createdAt | ago }}
               </p>
               @if (item.message) {
                 <p class="item__msg">{{ item.message }}</p>
@@ -56,9 +60,15 @@
             <div class="item__actions">
               @switch (item.state) {
                 @case ('conflict') {
-                  <a class="btn" [routerLink]="['/tasks', item.taskId, 'lines', item.lineId]"
-                    >다시 세기<span class="visually-hidden">: {{ item.skuName }}</span></a
-                  >
+                  @if (item.request) {
+                    <button type="button" class="btn" (click)="outbox.remove(item.id)">
+                      확인<span class="visually-hidden">: {{ item.skuName }}</span>
+                    </button>
+                  } @else {
+                    <a class="btn" [routerLink]="['/tasks', item.taskId, 'lines', item.lineId]"
+                      >다시 세기<span class="visually-hidden">: {{ item.skuName }}</span></a
+                    >
+                  }
                 }
                 @case ('failed') {
                   <button type="button" class="btn" (click)="outbox.retry(item.id)">

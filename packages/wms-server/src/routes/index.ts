@@ -6,6 +6,7 @@ import type { Views } from '../core/views';
 import { countRoutes } from './counts';
 import { deliveryRoutes } from './deliveries';
 import { returnRoutes } from './returns';
+import { shippingRoutes } from './shipping';
 import { orderRoutes } from './orders';
 import { skuRoutes } from './skus';
 import { systemRoutes } from './system';
@@ -22,6 +23,7 @@ export function createRoutes(scope: ServerScope, views: Views, mutate: Mutate): 
     ...orderRoutes(scope, views, mutate),
     ...deliveryRoutes(scope, mutate),
     ...returnRoutes(scope, mutate),
+    ...shippingRoutes(scope, mutate),
   ];
 }
 
@@ -33,7 +35,7 @@ export const PUBLIC_ROUTES = new Set([
   'GET /api/public/deliveries',
 ]);
 
-/** 관리자만 부를 수 있는 라우트. 작업자는 배정된 실사·피킹만 합니다(처리기에서 담당자 확인). */
+/** 관리자만 부를 수 있는 라우트. 작업자는 배정된 실사·피킹(처리기에서 담당자 확인)과 포장·상차를 합니다. */
 export const MANAGER_ROUTES = new Set([
   'PATCH /api/skus/:id',
   'POST /api/stocks/:id/adjust',
@@ -55,5 +57,7 @@ export const MANAGER_ROUTES = new Set([
   'POST /api/returns/:id/arrive',
   'POST /api/returns/:id/inspect',
   'DELETE /api/returns/:id',
+  'POST /api/trips',
+  'DELETE /api/trips/:id',
   'POST /api/_reset',
 ]);

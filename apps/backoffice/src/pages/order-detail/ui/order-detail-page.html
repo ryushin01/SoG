@@ -7,6 +7,13 @@
   </nav>
 
   <sog-page-header index="03" [label]="d.order.code" [heading]="d.order.customer">
+    @if (d.order.deliveryId; as deliveryId) {
+      <a class="btn" [routerLink]="['/deliveries', deliveryId]">배송 보기</a>
+    } @else if (forDelivery()) {
+      <button type="button" class="btn btn--primary" (click)="deliveryOpen.set(true)">
+        배송 등록
+      </button>
+    }
     <sog-order-actions [order]="d.order" (changed)="detail.reload()" />
   </sog-page-header>
 
@@ -110,6 +117,14 @@
       </table>
     </div>
   </section>
+
+  <sog-dialog [(open)]="deliveryOpen" heading="배송 등록">
+    @defer (when deliveryOpen()) {
+      @if (deliveryOpen() && forDelivery(); as order) {
+        <sog-delivery-form [order]="order" (saved)="registered($event)" />
+      }
+    }
+  </sog-dialog>
 } @else if (detail.error()) {
   <sog-state-message
     kind="error"

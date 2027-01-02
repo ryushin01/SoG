@@ -1,3 +1,4 @@
+export { LocalCopies, type LocalCopy } from './local-copies';
 export {
   attachRestFonts,
   AuthSession,

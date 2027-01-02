@@ -7,9 +7,11 @@ import type {
   GoodsReturn,
   Location,
   Movement,
+  PackJob,
   ShipmentOrder,
   Sku,
   StockLevel,
+  Trip,
   User,
 } from '@sog/domain';
 import type { StoreDocs } from '../docs';
@@ -30,6 +32,8 @@ export interface Loaders {
   orders: () => Promise<ShipmentOrder[]>;
   deliveries: () => Promise<Delivery[]>;
   returns: () => Promise<GoodsReturn[]>;
+  packs: () => Promise<PackJob[]>;
+  trips: () => Promise<Trip[]>;
 }
 
 export interface ScopeBase {

@@ -14,6 +14,8 @@ import type {
   OrderSummary,
 } from './api';
 import type { Schema } from './schemas';
+import { BOX_SIZES } from './shipping';
+import type { PackView, TripView } from './shipping-types';
 
 // 스키마는 처음 부를 때 한 번만 만들어 다시 씁니다.
 function once<T>(make: () => Schema<T>): () => Schema<T> {
@@ -106,6 +108,7 @@ const orderShape = () => ({
   createdAt: z.string(),
   createdBy: z.string(),
   shippedAt: nullableString(),
+  deliveryId: z.optional(z.nullable(z.string())),
 });
 
 const skuBrief = () => ({
@@ -189,6 +192,74 @@ export const orderDetailSchema = once<OrderDetail>(() =>
     ),
   }),
 );
+
+export const packListSchema = once<PackView[]>(() =>
+  z.array(
+    z.object({
+      ...versioned(),
+      id: z.string(),
+      code: z.string(),
+      deliveryId: z.string(),
+      orderId: nullableString(),
+      recipient: z.string(),
+      deliveryCode: z.string(),
+      destination: z.string(),
+      boxes: z.array(
+        z.object({
+          no: z.number(),
+          lines: z.array(
+            z.object({
+              sku: z.object({
+                id: z.string(),
+                code: z.string(),
+                barcode: z.string(),
+                name: z.string(),
+                unit: z.string(),
+                weight: z.number(),
+              }),
+              qty: z.number(),
+            }),
+          ),
+          size: z.enum(BOX_SIZES),
+          weightKg: z.number(),
+          closedAt: nullableString(),
+          closedBy: nullableString(),
+        }),
+      ),
+      createdAt: z.string(),
+      createdBy: z.string(),
+    }),
+  ),
+);
+
+export const tripListSchema = once<TripView[]>(() =>
+  z.array(
+    z.object({
+      ...versioned(),
+      id: z.string(),
+      code: z.string(),
+      bound: z.string(),
+      vehicle: z.string(),
+      dock: z.number(),
+      departAt: z.string(),
+      loads: z.array(
+        z.object({
+          deliveryId: z.string(),
+          code: z.string(),
+          recipient: z.string(),
+          boxes: z.number(),
+          loaded: z.array(z.number()),
+        }),
+      ),
+      departedAt: nullableString(),
+      createdAt: z.string(),
+      createdBy: z.string(),
+    }),
+  ),
+);
+
+/** 닫기 전 상자에 지금까지 담은 수량(품목마다) */
+export const packedSchema = once<Record<string, number>>(() => z.record(z.string(), z.number()));
 
 /** 현장 앱 기기 사본 한 건(받은 데이터와 받은 시각). 데이터는 키마다 위 스키마로 따로 확인합니다. */
 export const cacheEntrySchema = once<{ data: unknown; savedAt: string }>(() =>

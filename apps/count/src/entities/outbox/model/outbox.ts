@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import type { CountLineView, SubmitCountLineRequest } from '@sog/domain';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 import { AuthSession, idempotencyKey, ifMatch, NetworkState, toApiError } from '@/shared/api';
 import { KeyValueStore, LOCAL_DB_NAME } from '@/shared/lib';
 
@@ -22,11 +22,26 @@ export interface OutboxItem {
   state: OutboxState;
   message: string | null;
   attempts: number;
+  /** 실사 수량이 아닌 기록(상자 닫기·싣기). 있으면 이 주소로 이 본문을 보냅니다. */
+  request?: OutboxRequest | undefined;
+}
+
+export interface OutboxRequest {
+  method: 'POST' | 'PUT';
+  url: string;
+  body: Record<string, string | number>;
 }
 
 export type NewOutboxItem = Pick<
   OutboxItem,
-  'taskId' | 'lineId' | 'skuName' | 'locationCode' | 'baseVersion' | 'countedQty' | 'note'
+  | 'taskId'
+  | 'lineId'
+  | 'skuName'
+  | 'locationCode'
+  | 'baseVersion'
+  | 'countedQty'
+  | 'note'
+  | 'request'
 >;
 
 const RETRY_MS = 15_000;
@@ -127,15 +142,13 @@ export class Outbox {
     this.flushing = true;
     this.syncing.set(true);
     try {
-      for (const item of [...this.items()]
-        .filter((i) => i.state === 'pending')
-        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
-        if (!this.network.online()) break;
-        // 보내는 사이 새 기록으로 바뀌었거나 지워졌으면 건너뜁니다.
-        const current = this.items().find((i) => i.id === item.id);
-        if (current?.state !== 'pending') continue;
-        const stop = await this.send(current);
-        if (stop) break;
+      // 보내는 사이에 새로 찍은 기록도 이어서 보내도록, 하나를 보낼 때마다 목록을 다시 봅니다.
+      // 보낸 기록은 사라지거나 상태가 바뀌고, 연결이 끊기면 send가 멈추라고 알리므로 끝이 있습니다.
+      while (this.network.online()) {
+        const [next] = this.items()
+          .filter((item) => item.state === 'pending')
+          .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+        if (!next || (await this.send(next))) break;
       }
     } finally {
       this.flushing = false;
@@ -146,13 +159,8 @@ export class Outbox {
   /** 보내고, 네트워크가 끊겼으면 true를 돌려 남은 항목 보내기를 멈춥니다. */
   private async send(item: OutboxItem): Promise<boolean> {
     await this.save({ ...item, state: 'sending', attempts: item.attempts + 1 });
-    const body: SubmitCountLineRequest = { countedQty: item.countedQty, note: item.note };
     try {
-      await firstValueFrom(
-        this.http.put<CountLineView>(`/api/counts/${item.taskId}/lines/${item.lineId}`, body, {
-          headers: { ...ifMatch(item.baseVersion), 'Idempotency-Key': item.id },
-        }),
-      );
+      await firstValueFrom(this.request(item));
       await this.remove(item.id);
       this.lastSynced.set({ lineId: item.lineId, at: new Date().toISOString() });
       return false;
@@ -186,6 +194,19 @@ export class Outbox {
       await this.save({ ...item, state, message: apiError.message, attempts: item.attempts + 1 });
       return false;
     }
+  }
+
+  private request(item: OutboxItem): Observable<unknown> {
+    const key = { 'Idempotency-Key': item.id };
+    // 상자는 하나씩 따로 바뀌므로 버전을 보내지 않고, 서버가 상자마다 한 번만 받습니다.
+    if (item.request) {
+      const { body, method, url } = item.request;
+      return this.http.request(method, url, { body, headers: key });
+    }
+    const body: SubmitCountLineRequest = { countedQty: item.countedQty, note: item.note };
+    return this.http.put<CountLineView>(`/api/counts/${item.taskId}/lines/${item.lineId}`, body, {
+      headers: { ...ifMatch(item.baseVersion), ...key },
+    });
   }
 
   /**

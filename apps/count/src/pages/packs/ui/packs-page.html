@@ -1,0 +1,65 @@
+<div class="page">
+  <p class="caption">{{ session.operator()?.team }}</p>
+  <h1 id="page-title" tabindex="-1" class="title">포장·상차</h1>
+  @if (data(); as d) {
+    @if (d.fromCache) {
+      <p class="offline" role="status">
+        오프라인입니다. {{ d.savedAt | ago }} 받은 목록을 보여 줍니다. 닫거나 실은 상자는 보낼함에
+        남았다가 연결되면 보냅니다.
+      </p>
+    }
+    <section aria-labelledby="pack-title">
+      <h2 id="pack-title" class="section">포장할 배송</h2>
+      <ul class="cards">
+        @for (pack of packs(); track pack.id) {
+          <li>
+            <a class="card" [routerLink]="['/packs', pack.id]">
+              <span class="mono small">{{ pack.code }}</span>
+              <span class="card__title">{{ pack.recipient }}</span>
+              <span class="card__meta"
+                >{{ pack.destination }} · 상자 {{ pack.boxes.length }}개</span
+              >
+              <cnt-progress [done]="pack.done" [total]="pack.boxes.length" />
+            </a>
+          </li>
+        } @empty {
+          <li class="muted empty">포장할 배송이 없습니다.</li>
+        }
+      </ul>
+    </section>
+    <section aria-labelledby="trip-title">
+      <h2 id="trip-title" class="section">상차할 운송편</h2>
+      <ul class="cards">
+        @for (trip of trips(); track trip.id) {
+          <li>
+            <a class="card" [routerLink]="['/packs/trips', trip.id]">
+              <span class="mono small"
+                >{{ trip.dock }}번 상차문 / {{ trip.departAt | time }} 출발</span
+              >
+              <span class="card__title">{{ trip.title }}</span>
+              <span class="card__meta"
+                >배송 {{ trip.loads.length }}건 · 상자 {{ trip.total }}개</span
+              >
+              <cnt-progress [done]="trip.loaded" [total]="trip.total" />
+            </a>
+          </li>
+        } @empty {
+          <li class="muted empty">상차할 운송편이 없습니다.</li>
+        }
+      </ul>
+    </section>
+  } @else if (work.error()) {
+    <cnt-state-message
+      kind="error"
+      [message]="
+        network.online()
+          ? '포장과 상차 목록을 불러오지 못했습니다.'
+          : '오프라인이고 기기에 받은 목록이 없습니다. 처음 한 번은 연결이 필요합니다.'
+      "
+      (retry)="work.reload()"
+    />
+  } @else {
+    <cnt-state-message message="포장과 상차 목록을 불러오는 중입니다." />
+  }
+  <cnt-pull-to-refresh [refresh]="refresh" />
+</div>

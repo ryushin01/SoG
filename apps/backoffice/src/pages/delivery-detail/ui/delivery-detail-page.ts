@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
-import type { Delivery, DeliveryEvent } from '@sog/domain';
+import type { Delivery, DeliveryEvent, PackView } from '@sog/domain';
 import {
   cityOf,
   DELIVERY_STAGE_LABEL,
@@ -23,6 +23,7 @@ import {
   lateText,
   remainingStages,
 } from '@sog/domain/deliveries';
+import { sizeText } from '@sog/domain/shipping';
 import { Presence, WmsHost } from '@/shared/api';
 import { DateTimePipe, NumPipe } from '@/shared/lib';
 import { Dialog, GROUP_COLOR, PageHeader, StateMessage } from '@/shared/ui';
@@ -70,6 +71,15 @@ export class DeliveryDetailPage {
   protected readonly area = computed(() =>
     cityOf(this.data()?.destination ?? '')?.domestic ? 'korea' : 'world',
   );
+  private readonly packs = httpResource<{ items: PackView[] }>(() => ({
+    url: '/api/packs',
+    params: { deliveryId: this.deliveryId() },
+  }));
+  /** 출고에서 등록한 배송만 포장이 있습니다. */
+  protected readonly pack = computed(() =>
+    this.packs.hasValue() ? this.packs.value().items[0] : undefined,
+  );
+  protected readonly sizeText = sizeText;
   /** 최근 것이 위 */
   protected readonly events = computed(() => [...(this.data()?.events ?? [])].reverse());
   protected readonly rest = computed(() => {
@@ -94,8 +104,9 @@ export class DeliveryDetailPage {
       const delivery = this.data();
       if (delivery) title.setTitle(`${delivery.code} ${delivery.recipient} · 배송 · SoG 백오피스`);
     });
-    inject(WmsHost).onChange(['*', 'deliveries'], (event) => {
+    inject(WmsHost).onChange(['*', 'deliveries', 'packs'], (event) => {
       if (this.removed) return;
+      if (event.topics.includes('*') || event.topics.includes('packs')) this.packs.reload();
       if (event.topics.includes('*') || event.topics.includes(`deliveries/${this.deliveryId()}`))
         this.detail.reload();
     });

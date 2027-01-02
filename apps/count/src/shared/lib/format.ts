@@ -16,3 +16,16 @@ export class DayPipe implements PipeTransform {
     return value ? date.format(new Date(value)) : '—';
   }
 }
+
+const time = new Intl.DateTimeFormat('ko-KR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+@Pipe({ name: 'time' })
+export class TimePipe implements PipeTransform {
+  transform(value: string | null | undefined): string {
+    return value ? time.format(new Date(value)) : '—';
+  }
+}
