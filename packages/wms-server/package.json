@@ -1,6 +1,6 @@
 {
   "name": "@sog/wms-server",
-  "version": "1.16.0",
+  "version": "1.16.2",
   "private": true,
   "type": "module",
   "exports": {

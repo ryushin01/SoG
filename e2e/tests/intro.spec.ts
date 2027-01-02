@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { expectAccessibleLayout } from './helpers';
 
 // 쉬지 않고 움직이는 화면이라 추적 기록을 켜면 그림을 저장하느라 멈춥니다.
@@ -32,6 +33,14 @@ test('처음 오면 소개 화면을 보여 주고, 건너뛰면 로그인으로
         .filter((rule) => rule.cssText.includes('@view-transition')).length,
   );
   expect(transitions).toBe(0);
+});
+
+test('소개 화면에 적힌 버전은 지금 판과 같습니다', async ({ page }) => {
+  const source = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+  const version = /"version": "([^"]+)"/.exec(source)?.[1] ?? '';
+  expect(version).not.toBe('');
+  await page.goto('/intro/');
+  await expect(page.getByText(`v${version} · 백오피스`)).toHaveCount(1);
 });
 
 test('깊은 주소로 오면 소개 화면이 가로막지 않습니다', async ({ page }) => {
