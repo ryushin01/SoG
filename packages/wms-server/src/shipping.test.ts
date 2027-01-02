@@ -2,6 +2,7 @@ import type { Delivery, OrderDetail, PackView, TripView } from '@sog/domain';
 import { afterEach, describe, expect, it } from 'vitest';
 import { issueToken, LOCAL_AUTH_SECRET } from './auth';
 import { loadDemoSeed } from './demo-seed';
+import { Database } from './idb';
 import { createWmsServer, type WmsServer } from './server';
 
 const opened: WmsServer[] = [];
@@ -177,5 +178,34 @@ describe('운송편', () => {
     const removed = await call(server, 'DELETE', `/api/trips/${trip.id}`, { ifMatch: 1 });
     expect(removed.status).toBe(204);
     expect((await create([made.id])).status).toBe(201);
+  });
+});
+
+describe('이미 쓰던 서버에 포장 채우기', () => {
+  // 1.13.0까지의 배송만 있던 서버(7·8)와, 1.14.0이 배송 없이 포장만 채운 서버(9)
+  it.each([8, 9])('시드 %i의 서버에 포장과 딸린 배송을 함께 채운다', async (version) => {
+    const dbName = `shipping-upgrade-${dbSeq++}`;
+    const storage = () => Database.open(dbName);
+    const first = await open({ storage: await storage() });
+    const linked = (await packs(first)).map((pack) => pack.deliveryId);
+    const raw = await storage();
+    await raw.write([
+      ...linked.map((id) => ({ store: 'deliveries' as const, delete: id })),
+      ...(version === 8 ? [{ store: 'packs' as const, clear: true as const }] : []),
+      { store: 'meta', put: { id: 'seed', version } as { id: string } },
+    ]);
+
+    const next = await open({ storage: await storage() });
+    const filled = await packs(next);
+    expect(filled.map((pack) => pack.deliveryId)).toEqual(linked);
+
+    // 배송을 지우면 포장도 함께 사라지고, 다시 열어도 되살아나지 않는다
+    for (const id of linked)
+      await call(next, 'DELETE', `/api/deliveries/${id}`, {
+        ifMatch: (await delivery(next, id)).version,
+      });
+    const again = await open({ storage: await storage() });
+    expect(await packs(again)).toEqual([]);
+    raw.close();
   });
 });
