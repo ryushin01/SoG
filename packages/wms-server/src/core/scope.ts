@@ -4,6 +4,7 @@ import type {
   CountLine,
   CountTask,
   Delivery,
+  DepotStock,
   ExportFile,
   GoodsReturn,
   Location,
@@ -12,6 +13,7 @@ import type {
   ShipmentOrder,
   Sku,
   StockLevel,
+  Transfer,
   Trip,
   User,
 } from '@sog/domain';
@@ -34,6 +36,8 @@ export interface Loaders {
   deliveries: () => Promise<Delivery[]>;
   returns: () => Promise<GoodsReturn[]>;
   packs: () => Promise<PackJob[]>;
+  transfers: () => Promise<Transfer[]>;
+  depotStocks: () => Promise<DepotStock[]>;
   exports: () => Promise<ExportFile[]>;
   trips: () => Promise<Trip[]>;
 }

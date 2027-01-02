@@ -14,8 +14,8 @@ import { WmsHost } from '@/shared/api';
 import { DateTimePipe } from '@/shared/lib';
 import { Dialog, PageHeader, StateMessage } from '@/shared/ui';
 import { CountProgress } from '@/entities/count';
-import { CreateTripForm } from '@/features/create-trip';
-import { DeleteTrip } from '@/features/delete-trip';
+import { CreateTripForm } from '@/features/trip/create-trip';
+import { DeleteTrip } from '@/features/trip/delete-trip';
 
 /** 운송편: 포장을 마친 배송을 차에 배정하고, 현장에서 싣는 만큼 진행을 봅니다. */
 @Component({

@@ -72,6 +72,10 @@ test('백오피스: 로그인·대시보드·재고·도면·활동 기록·실�
   await expect(page.getByRole('img', { name: /^바코드 SH-/ }).first()).toBeVisible();
   await shoot(page, 'backoffice-box-labels');
 
+  await page.goto('/transfers');
+  await expect(page.getByRole('button', { name: /받기$/ }).first()).toBeVisible();
+  await shoot(page, 'backoffice-transfers');
+
   await page.goto('/returns');
   await expect(page.getByRole('button', { name: /검수하기/ }).first()).toBeVisible();
   await shoot(page, 'backoffice-returns');

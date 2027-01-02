@@ -1,0 +1,98 @@
+<form class="stack" novalidate (submit)="onSubmit($event)">
+  <div class="grid">
+    <div class="field">
+      <label class="field__label" for="transfer-from">보내는 창고</label>
+      <select id="transfer-from" class="select" [formField]="form.from">
+        @for (item of warehouses; track item.id) {
+          <option [value]="item.id">{{ item.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label class="field__label" for="transfer-to">받는 창고</label>
+      <select
+        id="transfer-to"
+        class="select"
+        [formField]="form.to"
+        [attr.aria-invalid]="form.to().touched() && form.to().invalid()"
+        aria-describedby="transfer-to-error"
+      >
+        @for (item of warehouses; track item.id) {
+          <option [value]="item.id">{{ item.label }}</option>
+        }
+      </select>
+      <sog-field-errors [state]="form.to()" id="transfer-to-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="transfer-eta">도착 예정</label>
+      <input
+        id="transfer-eta"
+        class="input"
+        type="date"
+        [formField]="form.eta"
+        [attr.aria-invalid]="form.eta().touched() && form.eta().invalid()"
+        aria-describedby="transfer-eta-error"
+      />
+      <sog-field-errors [state]="form.eta()" id="transfer-eta-error" />
+    </div>
+  </div>
+
+  <fieldset class="lines">
+    <legend class="field__label">옮길 품목</legend>
+    @for (line of form.lines; track $index; let i = $index) {
+      <div class="line">
+        <div class="field">
+          <label class="field__label" [for]="'transfer-sku-' + i">품목 {{ i + 1 }}</label>
+          <select
+            class="select"
+            [id]="'transfer-sku-' + i"
+            [formField]="line.skuId"
+            [attr.aria-invalid]="line.skuId().touched() && line.skuId().invalid()"
+            [attr.aria-describedby]="'transfer-sku-error-' + i"
+          >
+            <option value="">품목 선택</option>
+            @for (item of items(); track item.skuId) {
+              <option [value]="item.skuId" [disabled]="taken(item.skuId, i)">
+                {{ item.name }} ({{ item.code }}) · {{ item.free }}{{ item.unit }}
+              </option>
+            }
+          </select>
+          <sog-field-errors [state]="line.skuId()" [id]="'transfer-sku-error-' + i" />
+        </div>
+        <div class="field">
+          <label class="field__label" [for]="'transfer-qty-' + i">수량</label>
+          <input
+            class="input"
+            type="number"
+            inputmode="numeric"
+            [id]="'transfer-qty-' + i"
+            [formField]="line.qty"
+            [attr.aria-invalid]="line.qty().touched() && line.qty().invalid()"
+            [attr.aria-describedby]="'transfer-qty-error-' + i"
+          />
+          <sog-field-errors [state]="line.qty()" [id]="'transfer-qty-error-' + i" />
+        </div>
+        @if (model().lines.length > 1) {
+          <button
+            type="button"
+            class="btn btn--quiet btn--small remove"
+            [attr.aria-label]="'품목 ' + (i + 1) + ' 빼기'"
+            (click)="remove(i)"
+          >
+            빼기
+          </button>
+        }
+      </div>
+    }
+    @if (model().lines.length < maxLines) {
+      <button type="button" class="btn btn--small add" (click)="add()">품목 추가</button>
+    }
+  </fieldset>
+
+  @if (serverError(); as message) {
+    <p class="field__error" role="alert">{{ message }}</p>
+  }
+  <button type="submit" class="btn btn--primary" [disabled]="lock.pending()">
+    {{ lock.pending() ? '보내는 중…' : '보내기' }}
+  </button>
+</form>

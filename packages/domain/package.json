@@ -1,6 +1,6 @@
 {
   "name": "@sog/domain",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,6 +9,7 @@
     "./exports": "./src/exports.ts",
     "./returns": "./src/returns.ts",
     "./code128": "./src/code128.ts",
+    "./transfers": "./src/transfers.ts",
     "./shipping": "./src/shipping.ts",
     "./requests": "./src/request-schemas.ts",
     "./conflict": "./src/conflict-schemas.ts",

@@ -1,0 +1,110 @@
+<div class="stack">
+  <dl class="facts">
+    <div>
+      <dt>상태</dt>
+      <dd><sog-state-pill [group]="group()" [label]="label()" /></dd>
+    </div>
+    <div>
+      <dt>길</dt>
+      <dd>{{ warehouse[transfer().from] }} → {{ warehouse[transfer().to] }}</dd>
+    </div>
+    <div>
+      <dt>보낸 때</dt>
+      <dd>{{ transfer().createdAt | dateTime }}</dd>
+    </div>
+    <div>
+      <dt>{{ transfer().receivedAt ? '받은 때' : '도착 예정' }}</dt>
+      <dd>{{ transfer().receivedAt ?? transfer().eta | dateTime }}</dd>
+    </div>
+    @if (transfer().note; as note) {
+      <div class="wide">
+        <dt>메모</dt>
+        <dd>{{ note }}</dd>
+      </div>
+    }
+  </dl>
+
+  @if (transfer().receivedAt) {
+    <ul class="lines">
+      @for (line of transfer().lines; track line.skuId) {
+        <li>
+          <span>{{ line.name }}</span>
+          <strong>{{ line.received | num }} / {{ line.qty | num }}{{ line.unit }}</strong>
+        </li>
+      }
+    </ul>
+  } @else {
+    <form class="stack" novalidate (submit)="onSubmit($event)">
+      <fieldset class="lines">
+        <legend class="field__label">받은 수량</legend>
+        @for (line of form.lines; track $index; let i = $index) {
+          <div class="line">
+            <label [for]="'receive-' + i">
+              {{ transfer().lines[i]?.name }}
+              <span class="muted">
+                보낸 수량 {{ transfer().lines[i]?.qty | num }}{{ transfer().lines[i]?.unit }}
+              </span>
+            </label>
+            <div>
+              <input
+                class="input"
+                type="number"
+                inputmode="numeric"
+                [id]="'receive-' + i"
+                [formField]="line.received"
+                [attr.aria-invalid]="line.received().touched() && line.received().invalid()"
+                [attr.aria-describedby]="'receive-error-' + i"
+              />
+              <sog-field-errors [state]="line.received()" [id]="'receive-error-' + i" />
+            </div>
+          </div>
+        }
+      </fieldset>
+      <p role="status">
+        {{
+          gap() > 0 ? gap() + '개 모자랍니다. 까닭을 메모에 적어 주세요.' : '보낸 수량과 같습니다.'
+        }}
+      </p>
+      @if (home()) {
+        <div class="field">
+          <label class="field__label" for="receive-location">넣을 로케이션</label>
+          <select
+            id="receive-location"
+            class="select"
+            [formField]="form.locationId"
+            [attr.aria-invalid]="form.locationId().touched() && form.locationId().invalid()"
+            aria-describedby="receive-location-error"
+          >
+            <option value="">선택</option>
+            @for (zone of directory.zones(); track zone.code) {
+              <optgroup [label]="zone.name">
+                @for (location of directory.inZone(zone.code); track location.id) {
+                  <option [value]="location.id">{{ location.code }}</option>
+                }
+              </optgroup>
+            }
+          </select>
+          <sog-field-errors [state]="form.locationId()" id="receive-location-error" />
+        </div>
+      }
+      <div class="field">
+        <label class="field__label" for="receive-note">메모</label>
+        <input
+          id="receive-note"
+          class="input"
+          autocomplete="off"
+          [formField]="form.note"
+          [attr.aria-invalid]="form.note().touched() && form.note().invalid()"
+          aria-describedby="receive-note-error"
+        />
+        <sog-field-errors [state]="form.note()" id="receive-note-error" />
+      </div>
+      @if (serverError(); as message) {
+        <p class="field__error" role="alert">{{ message }}</p>
+      }
+      <button type="submit" class="btn btn--primary" [disabled]="lock.pending()">
+        {{ lock.pending() ? '저장 중…' : '받기' }}
+      </button>
+    </form>
+  }
+</div>

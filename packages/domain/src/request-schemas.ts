@@ -25,6 +25,8 @@ import { RETURN_REASONS } from './returns';
 import type { Schema } from './schemas';
 import { BOX_SIZES } from './shipping';
 import type { CloseBoxRequest, CreateTripRequest } from './shipping-types';
+import type { CreateTransferRequest, ReceiveTransferRequest } from './transfer-types';
+import { WAREHOUSES } from './transfers';
 import type { ZoneCode } from './types';
 
 /** 수량·금액 같은 정수 입력의 상한 */
@@ -263,6 +265,31 @@ export function exportGoodsRequestSchema(): Schema<ExportGoodsRequest> {
   }));
 }
 
+let createTransferRequest: Schema<CreateTransferRequest> | undefined;
+export function createTransferRequestSchema(): Schema<CreateTransferRequest> {
+  return (createTransferRequest ??= z.object({
+    from: z.enum(WAREHOUSES, { error: '보내는 창고를 골라 주세요.' }),
+    to: z.enum(WAREHOUSES, { error: '받는 창고를 골라 주세요.' }),
+    eta: dateInput('도착 예정을 입력해 주세요.'),
+    lines: z
+      .array(z.object({ skuId: choice('품목을 선택해 주세요.'), qty: intInput('수량') }), {
+        error: '옮길 품목을 골라 주세요.',
+      })
+      .check(z.minLength(1, { error: '옮길 품목을 골라 주세요.' })),
+  }));
+}
+
+let receiveTransferRequest: Schema<ReceiveTransferRequest> | undefined;
+export function receiveTransferRequestSchema(): Schema<ReceiveTransferRequest> {
+  return (receiveTransferRequest ??= z.object({
+    lines: z.array(z.object({ skuId: z.string(), received: intInput('받은 수량', true) }), {
+      error: '받은 수량을 적어 주세요.',
+    }),
+    locationId: z.optional(z.nullable(z.string({ error: '로케이션을 다시 선택해 주세요.' }))),
+    note: optionalText('메모', 120),
+  }));
+}
+
 let closeBoxRequest: Schema<CloseBoxRequest> | undefined;
 export function closeBoxRequestSchema(): Schema<CloseBoxRequest> {
   const message = '무게는 0.1kg부터 1,000kg까지 적어 주세요.';
@@ -362,6 +389,8 @@ export const SEED_STORES = [
   'deliveries',
   'returns',
   'packs',
+  'transfers',
+  'depotStocks',
   'exports',
   'trips',
   'history',
@@ -402,6 +431,8 @@ export function seedTemplateSchema(): Schema<SeedTemplate> {
       deliveries: rows,
       returns: rows,
       packs: rows,
+      transfers: rows,
+      depotStocks: rows,
       exports: rows,
       trips: rows,
       history: rows,

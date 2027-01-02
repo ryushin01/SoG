@@ -7,6 +7,7 @@ import type {
   CountLine,
   CountTask,
   Delivery,
+  DepotStock,
   ExportFile,
   GoodsReturn,
   HistoryEntry,
@@ -16,6 +17,7 @@ import type {
   ShipmentOrder,
   Sku,
   StockLevel,
+  Transfer,
   Trip,
   User,
 } from '@sog/domain';
@@ -25,6 +27,7 @@ import {
   countLineSchema,
   countTaskSchema,
   deliverySchema,
+  depotStockSchema,
   exportSchema,
   returnSchema,
   historyEntrySchema,
@@ -37,6 +40,7 @@ import {
   skuSchema,
   stockLevelSchema,
   type StoredIdempotency,
+  transferSchema,
   tripSchema,
   userSchema,
 } from '@sog/domain/stores';
@@ -55,6 +59,8 @@ export interface StoreDocs {
   deliveries: Delivery;
   returns: GoodsReturn;
   packs: PackJob;
+  transfers: Transfer;
+  depotStocks: DepotStock;
   exports: ExportFile;
   trips: Trip;
   history: HistoryEntry;
@@ -75,6 +81,8 @@ export const STORE_SCHEMAS: { [K in StoreName]: () => Schema<StoreDocs[K]> } = {
   deliveries: deliverySchema,
   returns: returnSchema,
   packs: packSchema,
+  transfers: transferSchema,
+  depotStocks: depotStockSchema,
   exports: exportSchema,
   trips: tripSchema,
   history: historyEntrySchema,

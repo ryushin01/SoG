@@ -81,6 +81,8 @@ export function materializeSeed(template: unknown, now: Date): SeedRows {
     deliveries: rows('deliveries'),
     returns: rows('returns'),
     packs: rows('packs'),
+    transfers: rows('transfers'),
+    depotStocks: rows('depotStocks'),
     exports: rows('exports'),
     trips: rows('trips'),
     history: rows('history'),

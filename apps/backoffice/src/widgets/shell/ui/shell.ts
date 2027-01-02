@@ -15,8 +15,9 @@ const NAV = [
   { index: '03', path: '/orders', label: '출고 지시', exact: false },
   { index: '04', path: '/deliveries', label: '배송', exact: false },
   { index: '05', path: '/returns', label: '반품', exact: false },
-  { index: '06', path: '/map', label: '창고 도면', exact: false },
-  { index: '07', path: '/activity', label: '활동 기록', exact: false },
+  { index: '06', path: '/transfers', label: '창고 이동', exact: false },
+  { index: '07', path: '/map', label: '창고 도면', exact: false },
+  { index: '08', path: '/activity', label: '활동 기록', exact: false },
 ];
 
 /** 화면 틀: 본문 바로가기, 번호 붙은 주 메뉴, 사용자 전환, 실시간 표시, 알림 */
