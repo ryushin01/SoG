@@ -5,6 +5,8 @@
  * 스키마는 처음 부를 때 만들어 다시 씁니다. 타입은 types.ts·api.ts의 인터페이스가 기준입니다(`Schema<인터페이스>`).
  */
 import * as z from 'zod/mini';
+import { DELIVERY_ISSUES, DELIVERY_STAGES } from './deliveries';
+import type { Delivery } from './delivery-types';
 import type { Schema } from './schemas';
 import type {
   Activity,
@@ -189,6 +191,43 @@ export const shipmentOrderSchema = once<ShipmentOrder>(() =>
   }),
 );
 
+const deliveryStage = () => z.enum(DELIVERY_STAGES);
+const deliveryIssue = () => z.nullable(z.enum(DELIVERY_ISSUES));
+
+export const deliverySchema = once<Delivery>(() =>
+  z.object({
+    id: z.string(),
+    code: z.string(),
+    recipient: z.string(),
+    carrier: z.string(),
+    destination: z.string(),
+    via: z.array(z.string()),
+    stage: deliveryStage(),
+    issue: deliveryIssue(),
+    hop: z.number(),
+    contents: z.string(),
+    boxes: z.number(),
+    weightKg: z.number(),
+    eta: z.string(),
+    firstEta: z.string(),
+    createdAt: z.string(),
+    createdBy: z.string(),
+    events: z.array(
+      z.object({
+        stage: deliveryStage(),
+        issue: deliveryIssue(),
+        place: z.string(),
+        note: z.string(),
+        at: z.string(),
+        by: z.string(),
+      }),
+    ),
+    version: z.number(),
+    updatedAt: z.string(),
+    updatedBy: z.string(),
+  }),
+);
+
 export const historyEntrySchema = once<HistoryEntry>(() =>
   z.object({
     id: z.string(),
@@ -229,6 +268,9 @@ export const activitySchema = once<Activity>(() =>
       'order.picked',
       'order.shipped',
       'order.cancelled',
+      'delivery.created',
+      'delivery.updated',
+      'delivery.deleted',
       'stock.low',
       'stock.out',
       'conflict',
