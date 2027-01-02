@@ -188,6 +188,7 @@ export function deliveryRoutes(scope: ServerScope, mutate: Mutate): Route[] {
     // 딸린 포장을 함께 지우고, 출고 지시에서 배송을 다시 등록할 수 있게 합니다.
     const pack = (await load.packs()).find((item) => item.deliveryId === id);
     if (pack) ops.push({ store: 'packs', delete: pack.id });
+    if (await db.get('exports', `ex-${id}`)) ops.push({ store: 'exports', delete: `ex-${id}` });
     const order = pack?.orderId ? await db.get('orders', pack.orderId) : undefined;
     if (order) ops.push({ store: 'orders', put: touch({ ...order, deliveryId: null }, ctx.user) });
     return {
@@ -198,6 +199,7 @@ export function deliveryRoutes(scope: ServerScope, mutate: Mutate): Route[] {
         'deliveries',
         `deliveries/${id}`,
         'packs',
+        'exports',
         'trips',
         ...(order ? ['orders', `orders/${order.id}`] : []),
       ],

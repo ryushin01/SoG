@@ -2,6 +2,7 @@ export type * from './api';
 export * from './art';
 export * from './barcode';
 export type * from './delivery-types';
+export type * from './export-types';
 export * from './records';
 export * from './relative-time';
 export type * from './return-types';

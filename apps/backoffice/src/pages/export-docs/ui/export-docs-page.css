@@ -1,0 +1,95 @@
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.crumbs li + li::before {
+  content: '/';
+  margin-inline-end: 0.5rem;
+}
+
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+  margin: 0 0 1.75rem;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+}
+
+.section-title {
+  margin: 0 0 0.75rem;
+  padding-block-end: 0.625rem;
+  border-block-end: 1px solid var(--ink);
+  font-size: 1.25rem;
+}
+
+.side .section-title {
+  margin-block-end: 0;
+}
+
+.sheet--hidden {
+  display: none;
+}
+
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log li {
+  padding-block: 0.75rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.log p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+@media (width <= 62rem) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 서류 한 장이 한 쪽입니다. 라벨 화면의 쪽 크기와 섞이지 않게 이름을 둡니다. */
+@page paper {
+  size: a4;
+  margin: 18mm 16mm;
+}
+
+@media print {
+  .crumbs,
+  .lead,
+  .side,
+  .section-title,
+  sog-page-header {
+    display: none;
+  }
+
+  .two {
+    display: block;
+  }
+
+  .sheet {
+    display: block;
+  }
+
+  .sheet:not(:last-child) {
+    break-after: page;
+  }
+}

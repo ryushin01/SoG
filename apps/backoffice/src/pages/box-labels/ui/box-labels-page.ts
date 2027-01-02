@@ -63,8 +63,8 @@ export class BoxLabelsPage {
 
   constructor() {
     const body = inject(DOCUMENT).body;
-    body.classList.add('print-labels');
-    inject(DestroyRef).onDestroy(() => body.classList.remove('print-labels'));
+    body.classList.add('print-labels', 'print-box');
+    inject(DestroyRef).onDestroy(() => body.classList.remove('print-labels', 'print-box'));
   }
 
   protected print(): void {

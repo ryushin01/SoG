@@ -1,0 +1,110 @@
+<!-- 좁은 화면에서는 표를 가로로 스크롤합니다. 키보드로도 스크롤하게 초점을 받습니다. -->
+<article class="paper" tabindex="0" [attr.aria-label]="title()">
+  <h3>{{ title() }}</h3>
+  <dl>
+    <div>
+      <dt>보내는 곳</dt>
+      <dd>SoG 평택 1센터</dd>
+    </div>
+    <div>
+      <dt>송장 번호 · 날짜</dt>
+      <dd>{{ file().code }} · {{ date() }}</dd>
+    </div>
+    <div>
+      <dt>받는 곳</dt>
+      <dd>{{ file().recipient }}</dd>
+    </div>
+    <div>
+      <dt>도착지 · 거래 조건</dt>
+      <dd>{{ file().city }} · FOB 인천</dd>
+    </div>
+    @if (file().declarationNo; as no) {
+      <div>
+        <dt>수출 신고 번호</dt>
+        <dd>{{ no }}</dd>
+      </div>
+    }
+  </dl>
+
+  @if (kind() === 'packing') {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">상자</th>
+          <th scope="col">담은 것</th>
+          <th scope="col" class="r">무게</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (box of file().boxes; track box.no) {
+          <tr>
+            <td>{{ box.no }} · {{ sizeText(box.size) }}</td>
+            <td>
+              @for (line of box.lines; track line.sku.id) {
+                <p>{{ line.sku.name }} {{ line.qty | num }}{{ line.sku.unit }}</p>
+              }
+            </td>
+            <td class="r">{{ box.weightKg ? box.weightKg + 'kg' : '-' }}</td>
+          </tr>
+        } @empty {
+          @for (item of file().goods; track $index) {
+            <tr>
+              <td>1~{{ file().boxCount }}</td>
+              <td>{{ item.name }} {{ item.qty | num }}개</td>
+              <td class="r">{{ file().weightKg | num }}kg</td>
+            </tr>
+          }
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">합계 · 상자 {{ file().boxCount | num }}개</td>
+          <td class="r">{{ file().weightKg | num }}kg</td>
+        </tr>
+      </tfoot>
+    </table>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">품목</th>
+          <th scope="col">품목 분류</th>
+          <th scope="col">원산지</th>
+          <th scope="col" class="r">수량</th>
+          @if (kind() === 'invoice') {
+            <th scope="col" class="r">단가</th>
+            <th scope="col" class="r">금액</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of file().goods; track $index) {
+          <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.hs || '-' }}</td>
+            <td>{{ item.origin || '-' }}</td>
+            <td class="r">{{ item.qty | num }}</td>
+            @if (kind() === 'invoice') {
+              <td class="r">{{ item.unitPrice | won }}</td>
+              <td class="r">{{ item.qty * item.unitPrice | won }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+      @if (kind() === 'invoice') {
+        <tfoot>
+          <tr>
+            <td colspan="5">
+              합계 · 상자 {{ file().boxCount | num }}개 · {{ file().weightKg | num }}kg
+            </td>
+            <td class="r">{{ total() | won }}</td>
+          </tr>
+        </tfoot>
+      }
+    </table>
+    @if (kind() === 'origin') {
+      <p class="sign">위 물품의 원산지가 적힌 것과 같음을 증명합니다.</p>
+    }
+  }
+  <p class="demo">데모 서류입니다. 실제 신고에 쓸 수 없습니다.</p>
+</article>

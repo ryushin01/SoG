@@ -1,11 +1,12 @@
 {
   "name": "@sog/domain",
-  "version": "1.14.1",
+  "version": "1.15.0",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./deliveries": "./src/deliveries.ts",
+    "./exports": "./src/exports.ts",
     "./returns": "./src/returns.ts",
     "./code128": "./src/code128.ts",
     "./shipping": "./src/shipping.ts",

@@ -1,0 +1,54 @@
+<form class="stack" novalidate (submit)="onSubmit($event)">
+  <p class="muted">고치면 이미 만든 서류는 다시 만들어야 합니다.</p>
+  @for (item of form.goods; track $index; let i = $index) {
+    <fieldset class="goods">
+      <legend>{{ model().goods[i]?.name }} {{ model().goods[i]?.qty }}개</legend>
+      <div class="grid">
+        <div class="field">
+          <label class="field__label" [for]="'export-hs-' + i">품목 분류(HS)</label>
+          <input
+            class="input"
+            autocomplete="off"
+            [id]="'export-hs-' + i"
+            [formField]="item.hs"
+            [attr.aria-invalid]="item.hs().touched() && item.hs().invalid()"
+            [attr.aria-describedby]="'export-hs-error-' + i"
+          />
+          <sog-field-errors [state]="item.hs()" [id]="'export-hs-error-' + i" />
+        </div>
+        <div class="field">
+          <label class="field__label" [for]="'export-origin-' + i">원산지</label>
+          <input
+            class="input"
+            autocomplete="off"
+            [id]="'export-origin-' + i"
+            [formField]="item.origin"
+            [attr.aria-invalid]="item.origin().touched() && item.origin().invalid()"
+            [attr.aria-describedby]="'export-origin-error-' + i"
+          />
+          <sog-field-errors [state]="item.origin()" [id]="'export-origin-error-' + i" />
+        </div>
+        <div class="field">
+          <label class="field__label" [for]="'export-price-' + i">단가(원)</label>
+          <input
+            class="input"
+            autocomplete="off"
+            type="number"
+            inputmode="numeric"
+            [id]="'export-price-' + i"
+            [formField]="item.unitPrice"
+            [attr.aria-invalid]="item.unitPrice().touched() && item.unitPrice().invalid()"
+            [attr.aria-describedby]="'export-price-error-' + i"
+          />
+          <sog-field-errors [state]="item.unitPrice()" [id]="'export-price-error-' + i" />
+        </div>
+      </div>
+    </fieldset>
+  }
+  @if (serverError(); as message) {
+    <p class="field__error" role="alert">{{ message }}</p>
+  }
+  <button type="submit" class="btn btn--primary" [disabled]="lock.pending()">
+    {{ lock.pending() ? '저장 중…' : '저장' }}
+  </button>
+</form>

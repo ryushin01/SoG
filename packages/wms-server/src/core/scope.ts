@@ -4,6 +4,7 @@ import type {
   CountLine,
   CountTask,
   Delivery,
+  ExportFile,
   GoodsReturn,
   Location,
   Movement,
@@ -33,6 +34,7 @@ export interface Loaders {
   deliveries: () => Promise<Delivery[]>;
   returns: () => Promise<GoodsReturn[]>;
   packs: () => Promise<PackJob[]>;
+  exports: () => Promise<ExportFile[]>;
   trips: () => Promise<Trip[]>;
 }
 

@@ -1,0 +1,107 @@
+@if (data(); as d) {
+  <nav class="crumbs" aria-label="현재 위치">
+    <ol>
+      <li><a routerLink="/deliveries">배송</a></li>
+      <li><a routerLink="/deliveries/customs">통관</a></li>
+      <li>
+        <a [routerLink]="['/deliveries', d.deliveryId]">{{ d.code }}</a>
+      </li>
+      <li aria-current="page">수출 서류</li>
+    </ol>
+  </nav>
+
+  <sog-page-header
+    index="04"
+    [label]="d.code"
+    heading="수출 서류"
+    [description]="
+      d.recipient + '(으)로 가는 배송. 포장 내용에서 품목·수량·무게를 가져와 채웁니다.'
+    "
+  >
+    <button type="button" class="btn" (click)="print()">모두 인쇄</button>
+    @if (canEdit()) {
+      <button type="button" class="btn" (click)="editOpen.set(true)">품목 정보 고치기</button>
+    }
+    @if (d.state === 'preparing') {
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="blocked() !== '' || lock.pending()"
+        aria-describedby="export-blocked"
+        (click)="declare(d)"
+      >
+        수출 신고
+      </button>
+    }
+  </sog-page-header>
+
+  <p class="lead">
+    <sog-customs-badge [state]="d.state" />
+    <span id="export-blocked">
+      @if (blocked(); as reason) {
+        {{ reason }}
+      } @else if (d.state === 'held') {
+        세관이 서류를 다시 내라고 했습니다. 없는 서류를 다시 내면 통관이 이어집니다.
+      } @else if (d.declarationNo) {
+        신고 번호 {{ d.declarationNo }} · {{ d.declaredAt | dateTime }} 신고
+      }
+    </span>
+  </p>
+
+  <div class="two">
+    <section aria-labelledby="paper-title">
+      <h2 id="paper-title" class="section-title">{{ label[shown()] }} 미리보기</h2>
+      <!-- 화면에는 고른 한 장만, 인쇄할 때는 세 장을 모두 냅니다. -->
+      @for (kind of kinds; track kind) {
+        <div class="sheet" [class.sheet--hidden]="kind !== shown()">
+          <sog-export-paper [file]="d" [kind]="kind" />
+        </div>
+      }
+    </section>
+    <div class="side">
+      <section aria-labelledby="docs-title">
+        <h2 id="docs-title" class="section-title">서류</h2>
+        <sog-export-actions
+          [file]="d"
+          [shown]="shown()"
+          [busy]="detail.isLoading()"
+          (show)="shown.set($event)"
+          (changed)="detail.reload()"
+        />
+      </section>
+      <section aria-labelledby="log-title">
+        <h2 id="log-title" class="section-title">신고 기록</h2>
+        <ol class="log">
+          @for (entry of log(); track $index) {
+            <li>
+              <strong>{{ entry.text }}</strong>
+              <p class="muted">{{ entry.at | dateTime }} · {{ entry.by | userName }}</p>
+            </li>
+          } @empty {
+            <li class="muted">아직 기록이 없습니다.</li>
+          }
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <sog-dialog [(open)]="editOpen" heading="품목 정보 고치기">
+    @defer (when editOpen()) {
+      @if (editOpen()) {
+        <sog-export-goods-form
+          [file]="d"
+          (saved)="editOpen.set(false); detail.reload()"
+          (conflicted)="detail.reload()"
+        />
+      }
+    }
+  </sog-dialog>
+} @else if (detail.error()) {
+  <sog-state-message
+    kind="error"
+    message="수출 서류를 불러오지 못했습니다. 국내 배송이거나 이미 지워졌을 수 있습니다."
+    (retry)="detail.reload()"
+  />
+} @else {
+  <sog-state-message message="수출 서류를 불러오는 중입니다." />
+}

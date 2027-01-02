@@ -19,6 +19,7 @@ import type {
 } from './api';
 import { cityOf, DELIVERY_ISSUES, DELIVERY_STAGES } from './deliveries';
 import type { CreateDeliveryRequest, DeliveryPatch } from './delivery-types';
+import type { ExportGoodsRequest } from './export-types';
 import type { CreateReturnRequest, InspectReturnRequest } from './return-types';
 import { RETURN_REASONS } from './returns';
 import type { Schema } from './schemas';
@@ -243,6 +244,25 @@ export function createDeliveryRequestSchema(): Schema<CreateDeliveryRequest> {
   }));
 }
 
+let exportGoodsRequest: Schema<ExportGoodsRequest> | undefined;
+export function exportGoodsRequestSchema(): Schema<ExportGoodsRequest> {
+  const hs = '품목 분류는 8544.42처럼 여섯 자리로 적어 주세요.';
+  return (exportGoodsRequest ??= z.object({
+    goods: z
+      .array(
+        z.object({
+          name: textInput('품목', 80),
+          hs: z.string({ error: hs }).check(z.regex(/^\d{4}\.\d{2}$/, { error: hs })),
+          origin: textInput('원산지', 30),
+          qty: intInput('수량'),
+          unitPrice: intInput('단가'),
+        }),
+        { error: '품목을 적어 주세요.' },
+      )
+      .check(z.minLength(1, { error: '품목을 적어 주세요.' })),
+  }));
+}
+
 let closeBoxRequest: Schema<CloseBoxRequest> | undefined;
 export function closeBoxRequestSchema(): Schema<CloseBoxRequest> {
   const message = '무게는 0.1kg부터 1,000kg까지 적어 주세요.';
@@ -342,6 +362,7 @@ export const SEED_STORES = [
   'deliveries',
   'returns',
   'packs',
+  'exports',
   'trips',
   'history',
   'activity',
@@ -381,6 +402,7 @@ export function seedTemplateSchema(): Schema<SeedTemplate> {
       deliveries: rows,
       returns: rows,
       packs: rows,
+      exports: rows,
       trips: rows,
       history: rows,
       activity: rows,

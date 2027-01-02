@@ -496,6 +496,15 @@ tr.selected > * {
     color: #000;
   }
 
+  /* 쪽 이름이 본문 도중에 바뀌면 앞에 빈 쪽이 생겨, body부터 그 쪽으로 정합니다. */
+  body.print-paper {
+    page: paper;
+  }
+
+  body.print-box {
+    page: box;
+  }
+
   body.print-labels .skip,
   body.print-labels .side,
   body.print-labels .bar,
