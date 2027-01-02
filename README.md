@@ -42,6 +42,10 @@
 |---|---|
 | ![서울에서 세계 도시로 뻗은 상태별 색 선의 세계 지도와 국내 지도, 위에 움직이는 중·지연·정시 도착률 지표](docs/images/backoffice-deliveries.jpg) | ![네덜란드 유통 허브로 가는 지연된 배송. 두바이를 거치는 길의 지도와 수정·삭제 단추](docs/images/backoffice-delivery.jpg) |
 
+| 배송 지구본(3D) |
+|---|
+| ![어두운 지구본에 서울에서 세계 도시로 뻗은 상태별 색 선, 오른쪽에 국내 지도, 위에 2D 지도와 3D 지구본을 고르는 단추](docs/images/backoffice-globe.jpg) |
+
 | 변경 이력 | 백오피스 로그인 |
 |---|---|
 | ![품목의 변경 이력 표. 박도윤이 안전 재고를 60에서 40으로 바꾼 v2 기록 위에, 김하늘의 25 입력이 버전 충돌로 막힌 기록과 이 값으로 다시 버튼](docs/images/backoffice-history.jpg) | ![김하늘·박도윤·서예린 관리자 계정 선택, 비밀번호 칸과 데모 비밀번호 sog-demo 안내가 있는 로그인 화면](docs/images/backoffice-login.jpg) |
