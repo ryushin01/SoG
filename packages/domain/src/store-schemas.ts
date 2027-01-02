@@ -10,6 +10,8 @@ import type { Delivery } from './delivery-types';
 import type { GoodsReturn } from './return-types';
 import { RETURN_REASONS, RETURN_STAGES } from './returns';
 import type { Schema } from './schemas';
+import { BOX_SIZES } from './shipping';
+import type { PackJob, Trip } from './shipping-types';
 import type {
   Activity,
   Allocation,
@@ -177,6 +179,7 @@ const orderShape = () => ({
   createdAt: z.string(),
   createdBy: z.string(),
   shippedAt: nullableString(),
+  deliveryId: z.optional(z.nullable(z.string())),
 });
 
 export const shipmentOrderSchema = once<ShipmentOrder>(() =>
@@ -212,6 +215,48 @@ export const returnSchema = once<GoodsReturn>(() =>
     note: z.string(),
     inspectedAt: z.nullable(z.string()),
     inspectedBy: z.nullable(z.string()),
+    createdAt: z.string(),
+    createdBy: z.string(),
+    version: z.number(),
+    updatedAt: z.string(),
+    updatedBy: z.string(),
+  }),
+);
+
+export const packSchema = once<PackJob>(() =>
+  z.object({
+    id: z.string(),
+    code: z.string(),
+    deliveryId: z.string(),
+    orderId: z.nullable(z.string()),
+    boxes: z.array(
+      z.object({
+        no: z.number(),
+        lines: z.array(z.object({ skuId: z.string(), qty: z.number() })),
+        size: z.enum(BOX_SIZES),
+        weightKg: z.number(),
+        closedAt: z.nullable(z.string()),
+        closedBy: z.nullable(z.string()),
+      }),
+    ),
+    createdAt: z.string(),
+    createdBy: z.string(),
+    version: z.number(),
+    updatedAt: z.string(),
+    updatedBy: z.string(),
+  }),
+);
+
+export const tripSchema = once<Trip>(() =>
+  z.object({
+    id: z.string(),
+    code: z.string(),
+    bound: z.string(),
+    vehicle: z.string(),
+    dock: z.number(),
+    departAt: z.string(),
+    loads: z.array(z.object({ deliveryId: z.string(), loaded: z.array(z.number()) })),
+    departedAt: z.nullable(z.string()),
     createdAt: z.string(),
     createdBy: z.string(),
     version: z.number(),
@@ -300,6 +345,9 @@ export const activitySchema = once<Activity>(() =>
       'delivery.created',
       'delivery.updated',
       'delivery.deleted',
+      'delivery.packed',
+      'delivery.trip',
+      'delivery.departed',
       'return.created',
       'return.arrived',
       'return.inspected',

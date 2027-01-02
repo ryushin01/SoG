@@ -9,7 +9,7 @@
     "name": "백오피스 전체 JS(tRPC 클라이언트 조각 포함)",
     "path": "apps/backoffice/dist/browser/*.js",
     "gzip": true,
-    "limit": "330 kB"
+    "limit": "345 kB"
   },
   {
     "name": "백오피스 CSS",
@@ -21,13 +21,13 @@
     "name": "현장 앱 첫 화면 JS(main, 데모 서버 제외)",
     "path": "apps/count/dist/browser/main-*.js",
     "gzip": true,
-    "limit": "112.5 kB"
+    "limit": "113.5 kB"
   },
   {
     "name": "현장 앱 전체 JS(tRPC 클라이언트 조각 포함)",
     "path": "apps/count/dist/browser/*.js",
     "gzip": true,
-    "limit": "249.5 kB"
+    "limit": "268 kB"
   },
   {
     "name": "현장 앱 CSS",

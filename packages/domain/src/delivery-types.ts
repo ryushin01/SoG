@@ -88,10 +88,12 @@ export interface CreateDeliveryRequest {
   boxes: number;
   weightKg: number;
   eta: ISODateString;
+  /** 출고한 지시. 적으면 집은 물건을 상자로 나눈 포장도 함께 만듭니다. */
+  orderId?: string | undefined;
 }
 
 /** 배송 수정. 보낸 칸만 바뀝니다. 단계나 문제가 바뀌면 note가 지나온 기록에 남습니다. */
-export interface DeliveryPatch extends Partial<CreateDeliveryRequest> {
+export interface DeliveryPatch extends Partial<Omit<CreateDeliveryRequest, 'orderId'>> {
   stage?: DeliveryStage;
   issue?: DeliveryIssue | null;
   hop?: number;

@@ -1,39 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  type ElementRef,
-  inject,
   input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import type { CountLineView } from '@sog/domain';
-
-interface DetectedBarcode {
-  rawValue: string;
-}
-
-interface BarcodeDetectorLike {
-  detect(source: CanvasImageSource): Promise<DetectedBarcode[]>;
-}
-
-type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => BarcodeDetectorLike;
-
-/** 전역에서 꺼낸 값이 BarcodeDetector 생성자(함수)인지 */
-function isDetectorClass(value: unknown): value is BarcodeDetectorConstructor {
-  return typeof value === 'function';
-}
-
-function detectorClass(): BarcodeDetectorConstructor | null {
-  // BarcodeDetector는 일부 브라우저에만 있어 전역에서 꺼내 함수인지 확인합니다.
-  const ctor: unknown = Reflect.get(globalThis, 'BarcodeDetector');
-  // 보안 연결(HTTPS)이 아니면 mediaDevices가 없으므로 undefined일 수 있는 타입으로 받습니다.
-  const media: MediaDevices | undefined =
-    typeof navigator !== 'undefined' ? navigator.mediaDevices : undefined;
-  return isDetectorClass(ctor) && typeof media?.getUserMedia === 'function' ? ctor : null;
-}
+import { CameraDialog, cameraSupported } from './camera-dialog';
 
 /**
  * 바코드 입력. 현장 스캐너는 키보드처럼 숫자를 치고 Enter를 보내므로 일반 입력란으로 받습니다.
@@ -43,6 +17,7 @@ function detectorClass(): BarcodeDetectorConstructor | null {
 @Component({
   selector: 'cnt-scan-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CameraDialog],
   template: `
     <form class="scan" (submit)="find($event)" role="search" aria-label="바코드로 품목 찾기">
       <label class="label" for="scan-input">바코드 스캔</label>
@@ -70,14 +45,7 @@ function detectorClass(): BarcodeDetectorConstructor | null {
     </form>
 
     @if (cameraSupported) {
-      <dialog #dialog class="camera" aria-labelledby="camera-title" (close)="stopCamera()">
-        <div class="camera__head">
-          <h2 id="camera-title" class="camera__title">카메라로 바코드 찍기</h2>
-          <button type="button" class="btn" (click)="closeCamera()">닫기</button>
-        </div>
-        <video #video class="camera__video" playsinline muted aria-hidden="true"></video>
-        <p class="hint camera__hint" aria-live="polite">{{ cameraMessage() }}</p>
-      </dialog>
+      <cnt-camera-dialog #camera (scanned)="value.set($event); lookup($event)" />
     }
   `,
   styles: `
@@ -97,36 +65,6 @@ function detectorClass(): BarcodeDetectorConstructor | null {
     .error:empty {
       display: none;
     }
-    .camera {
-      width: min(30rem, calc(100vw - 2rem));
-      padding: 0;
-      border: 1px solid var(--ink);
-      border-radius: var(--radius);
-      background: var(--paper);
-    }
-    .camera::backdrop {
-      background: rgb(0 0 0 / 0.6);
-    }
-    .camera__head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.75rem 1rem;
-    }
-    .camera__title {
-      font-size: 1rem;
-    }
-    .camera__video {
-      display: block;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      background: #000;
-    }
-    .camera__hint {
-      padding: 0.75rem 1rem 1rem;
-    }
   `,
 })
 export class ScanField {
@@ -134,18 +72,12 @@ export class ScanField {
   readonly found = output<CountLineView>();
   protected readonly value = signal('');
   protected readonly message = signal('');
-  protected readonly cameraMessage = signal('');
-  protected readonly cameraSupported = detectorClass() !== null;
+  protected readonly cameraSupported = cameraSupported();
 
-  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
-  private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
-  private stream: MediaStream | null = null;
-  private frame = 0;
-  /** 카메라를 켤 때마다 올리는 번호. 켜는 도중에 닫히면 늦게 받은 카메라를 바로 끕니다. */
-  private session = 0;
+  private readonly cameraDialog = viewChild<CameraDialog>('camera');
 
-  constructor() {
-    inject(DestroyRef).onDestroy(() => this.stopCamera());
+  protected openCamera(): void {
+    void this.cameraDialog()?.open();
   }
 
   protected find(event: Event): void {
@@ -153,72 +85,7 @@ export class ScanField {
     this.lookup(this.value());
   }
 
-  protected async openCamera(): Promise<void> {
-    const Detector = detectorClass();
-    const dialog = this.dialog()?.nativeElement;
-    const video = this.video()?.nativeElement;
-    if (!Detector || !dialog || !video) return;
-    this.cameraMessage.set('카메라를 켜는 중입니다.');
-    dialog.showModal();
-    const session = ++this.session;
-    const stale = () => session !== this.session || !dialog.open;
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-        audio: false,
-      });
-      if (stale()) {
-        stream.getTracks().forEach((track) => track.stop());
-        return;
-      }
-      this.stream = stream;
-      video.srcObject = stream;
-      await video.play();
-      if (stale()) {
-        // 그사이 새 세션이 열렸으면 새 카메라는 두고 이 세션의 스트림만 끕니다.
-        if (this.stream === stream) this.stopCamera();
-        else stream.getTracks().forEach((track) => track.stop());
-        return;
-      }
-      this.cameraMessage.set('바코드를 화면 가운데에 맞춰 주세요.');
-      const detector = new Detector({ formats: ['ean_13', 'code_128', 'qr_code'] });
-      const scan = async () => {
-        if (!this.stream || stale()) return;
-        const [code] = await detector.detect(video).catch((): DetectedBarcode[] => []);
-        // 인식하는 사이 닫혔거나 다시 열렸으면 이전 세션의 결과는 버립니다.
-        if (stale()) return;
-        if (code?.rawValue) {
-          this.closeCamera();
-          this.value.set(code.rawValue);
-          this.lookup(code.rawValue);
-          return;
-        }
-        this.frame = requestAnimationFrame(() => void scan());
-      };
-      void scan();
-    } catch {
-      if (stale()) return;
-      this.stopCamera();
-      this.cameraMessage.set(
-        '카메라를 쓸 수 없습니다. 권한을 확인하거나 숫자를 직접 입력해 주세요.',
-      );
-    }
-  }
-
-  protected closeCamera(): void {
-    this.stopCamera();
-    const dialog = this.dialog()?.nativeElement;
-    if (dialog?.open) dialog.close();
-  }
-
-  protected stopCamera(): void {
-    this.session++;
-    cancelAnimationFrame(this.frame);
-    this.stream?.getTracks().forEach((track) => track.stop());
-    this.stream = null;
-  }
-
-  private lookup(raw: string): void {
+  protected lookup(raw: string): void {
     const code = raw.trim().toUpperCase();
     if (!code) {
       this.message.set('바코드를 입력해 주세요.');

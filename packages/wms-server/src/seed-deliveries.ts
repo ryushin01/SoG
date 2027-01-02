@@ -461,6 +461,40 @@ const ROWS: Row[] = [
     log: [],
     eta: 22,
   },
+  // 아래 셋은 지금 포장하는 배송입니다(seed-shipping.ts). 가장 늦게 등록해 앞선 번호가 바뀌지 않게 합니다.
+  {
+    to: 'losangeles',
+    recipient: '로스앤젤레스 공구점',
+    carrier: AIR,
+    contents: '산업용 USB-C 케이블 1m 외 2종',
+    boxes: 2,
+    kg: 36,
+    made: 1.5,
+    log: [],
+    eta: 52,
+  },
+  {
+    to: 'busan',
+    recipient: '부산 조명 상회',
+    carrier: ROAD,
+    contents: '온도 센서 PT100 프로브 외 1종',
+    boxes: 1,
+    kg: 12,
+    made: 1,
+    log: [],
+    eta: 20,
+  },
+  {
+    to: 'singapore',
+    recipient: '싱가포르 작업복점',
+    carrier: AIR2,
+    contents: '절연 장갑 L 외 1종',
+    boxes: 2,
+    kg: 30,
+    made: 0.5,
+    log: [],
+    eta: 44,
+  },
 ];
 
 /** 도착한 배송: 도시, 받는 곳, 운송사, 물건, 상자, 무게, 등록(시간 전), 도착(시간 전), 늦은 시간 */

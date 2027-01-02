@@ -1,22 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { OrderDetail, OrderSummary, PickRequest, Schema, ShipmentOrder } from '@sog/domain';
+import type { OrderDetail, OrderSummary, PickRequest, ShipmentOrder } from '@sog/domain';
 import { firstValueFrom } from 'rxjs';
-import { ifMatch, toApiError } from '@/shared/api';
-import { KeyValueStore, LOCAL_DB_NAME } from '@/shared/lib';
-
-/** 받은 내용. 네트워크가 안 되면 기기에 남은 사본을 씁니다. */
-export interface PickCopy<T> {
-  data: T;
-  /** 네트워크가 안 돼 기기에 남은 사본을 보여 주는지 */
-  fromCache: boolean;
-  savedAt: string;
-}
-
-interface CacheEntry {
-  data: unknown;
-  savedAt: string;
-}
+import { ifMatch, LocalCopies, type LocalCopy } from '@/shared/api';
 
 /**
  * 출고 지시(피킹). 받은 목록과 동선은 기기에 남겨 창고 음영 지역에서도 볼 수 있게 합니다.
@@ -25,12 +11,10 @@ interface CacheEntry {
 @Injectable({ providedIn: 'root' })
 export class PickApi {
   private readonly http = inject(HttpClient);
-  private readonly cache = new KeyValueStore<CacheEntry>(inject(LOCAL_DB_NAME), 'cache', () =>
-    stores().then((m) => m.cacheEntrySchema()),
-  );
+  private readonly copies = inject(LocalCopies);
 
-  async list(assigneeId: string): Promise<PickCopy<OrderSummary[]>> {
-    const result = await this.networkFirst(
+  async list(assigneeId: string): Promise<LocalCopy<OrderSummary[]>> {
+    const result = await this.copies.networkFirst(
       `picks:${assigneeId}`,
       () =>
         firstValueFrom(
@@ -44,8 +28,8 @@ export class PickApi {
     return result;
   }
 
-  detail(id: string): Promise<PickCopy<OrderDetail>> {
-    return this.networkFirst(
+  detail(id: string): Promise<LocalCopy<OrderDetail>> {
+    return this.copies.networkFirst(
       `pick:${id}`,
       () => firstValueFrom(this.http.get<OrderDetail>(`/api/orders/${encodeURIComponent(id)}`)),
       () => stores().then((m) => m.orderDetailSchema()),
@@ -70,27 +54,6 @@ export class PickApi {
   private async prefetch(orders: OrderSummary[]): Promise<void> {
     for (const order of orders.filter((o) => o.status === 'reserved' || o.status === 'picking')) {
       await this.detail(order.id).catch(() => undefined);
-    }
-  }
-
-  private async networkFirst<T>(
-    key: string,
-    fetcher: () => Promise<T>,
-    schema: () => Promise<Schema<T>>,
-  ): Promise<PickCopy<T>> {
-    try {
-      const data = await fetcher();
-      const savedAt = new Date().toISOString();
-      void this.cache.set(key, { data, savedAt }).catch(() => undefined);
-      return { data, fromCache: false, savedAt };
-    } catch (error) {
-      if (toApiError(error).code !== 'NETWORK') throw error;
-      const cached = await this.cache.get(key).catch(() => undefined);
-      if (!cached) throw error;
-      // 사본의 데이터는 키에 맞는 스키마로 확인합니다. 깨졌거나 옛 형식이면 사본이 없을 때처럼 오류로 알립니다.
-      const result = (await schema()).safeParse(cached.data);
-      if (!result.success) throw error;
-      return { data: result.data, fromCache: true, savedAt: cached.savedAt };
     }
   }
 }

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import type { CountLineView, SubmitCountLineRequest } from '@sog/domain';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 import { AuthSession, idempotencyKey, ifMatch, NetworkState, toApiError } from '@/shared/api';
 import { KeyValueStore, LOCAL_DB_NAME } from '@/shared/lib';
 
@@ -22,11 +22,26 @@ export interface OutboxItem {
   state: OutboxState;
   message: string | null;
   attempts: number;
+  /** 실사 수량이 아닌 기록(상자 닫기·싣기). 있으면 이 주소로 이 본문을 보냅니다. */
+  request?: OutboxRequest | undefined;
+}
+
+export interface OutboxRequest {
+  method: 'POST' | 'PUT';
+  url: string;
+  body: Record<string, string | number>;
 }
 
 export type NewOutboxItem = Pick<
   OutboxItem,
-  'taskId' | 'lineId' | 'skuName' | 'locationCode' | 'baseVersion' | 'countedQty' | 'note'
+  | 'taskId'
+  | 'lineId'
+  | 'skuName'
+  | 'locationCode'
+  | 'baseVersion'
+  | 'countedQty'
+  | 'note'
+  | 'request'
 >;
 
 const RETRY_MS = 15_000;
@@ -146,13 +161,8 @@ export class Outbox {
   /** 보내고, 네트워크가 끊겼으면 true를 돌려 남은 항목 보내기를 멈춥니다. */
   private async send(item: OutboxItem): Promise<boolean> {
     await this.save({ ...item, state: 'sending', attempts: item.attempts + 1 });
-    const body: SubmitCountLineRequest = { countedQty: item.countedQty, note: item.note };
     try {
-      await firstValueFrom(
-        this.http.put<CountLineView>(`/api/counts/${item.taskId}/lines/${item.lineId}`, body, {
-          headers: { ...ifMatch(item.baseVersion), 'Idempotency-Key': item.id },
-        }),
-      );
+      await firstValueFrom(this.request(item));
       await this.remove(item.id);
       this.lastSynced.set({ lineId: item.lineId, at: new Date().toISOString() });
       return false;
@@ -186,6 +196,19 @@ export class Outbox {
       await this.save({ ...item, state, message: apiError.message, attempts: item.attempts + 1 });
       return false;
     }
+  }
+
+  private request(item: OutboxItem): Observable<unknown> {
+    const key = { 'Idempotency-Key': item.id };
+    // 상자는 하나씩 따로 바뀌므로 버전을 보내지 않고, 서버가 상자마다 한 번만 받습니다.
+    if (item.request) {
+      const { body, method, url } = item.request;
+      return this.http.request(method, url, { body, headers: key });
+    }
+    const body: SubmitCountLineRequest = { countedQty: item.countedQty, note: item.note };
+    return this.http.put<CountLineView>(`/api/counts/${item.taskId}/lines/${item.lineId}`, body, {
+      headers: { ...ifMatch(item.baseVersion), ...key },
+    });
   }
 
   /**

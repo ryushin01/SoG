@@ -95,6 +95,8 @@ function modelOf(delivery: Delivery | undefined): DeliveryModel {
 export class DeliveryForm {
   /** 고칠 배송. 없으면 새로 등록합니다. */
   readonly delivery = input<Delivery>();
+  /** 이 출고로 등록할 때. 받는 곳과 물건을 채우고, 집은 물건은 서버가 상자로 나눕니다. */
+  readonly order = input<{ id: string; customer: string; contents: string }>();
   readonly saved = output<Delivery>();
   readonly conflicted = output<void>();
   private readonly api = inject(DeliveryApi);
@@ -109,7 +111,11 @@ export class DeliveryForm {
   // 배송이 바뀔 때만 새로 채웁니다. 같은 배송의 새 버전이 와도 적던 글을 지우지 않습니다.
   protected readonly model = linkedSignal({
     source: () => this.delivery()?.id,
-    computation: () => modelOf(this.delivery()),
+    computation: () => {
+      const order = this.order();
+      const model = modelOf(this.delivery());
+      return order ? { ...model, recipient: order.customer, contents: order.contents } : model;
+    },
   });
   protected readonly form = form(this.model, (path) => {
     required(path.recipient, { message: '받는 곳을 입력해 주세요.' });
@@ -182,7 +188,7 @@ export class DeliveryForm {
                 ...(value.stage.startsWith('hub_') ? { hop: Number(value.hop) } : {}),
                 note: value.note,
               })
-            : await this.api.create(fields, this.key);
+            : await this.api.create({ ...fields, orderId: this.order()?.id }, this.key);
           ok = true;
           this.toaster.show(
             `${saved.code}을(를) ${current ? '고쳤습니다' : '등록했습니다'}.`,

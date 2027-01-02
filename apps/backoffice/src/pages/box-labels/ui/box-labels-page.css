@@ -1,0 +1,116 @@
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.crumbs li + li::before {
+  content: '/';
+  margin-inline-end: 0.5rem;
+}
+
+.preview {
+  overflow-x: auto;
+}
+
+.sheet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5mm;
+  min-width: 100mm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 미리보기도 실제 크기(mm)입니다. */
+.label {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto auto;
+  width: 100mm;
+  height: 70mm;
+  padding: 4mm 5mm 3mm;
+  overflow: hidden;
+  border: 1px dashed var(--line-strong);
+  background: #fff;
+  color: #000;
+}
+
+.label p {
+  margin: 0;
+}
+
+.label__top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10pt;
+}
+
+.label__city {
+  font-size: 22pt;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.label__to {
+  overflow: hidden;
+  font-size: 13pt;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label__meta {
+  overflow: hidden;
+  font-size: 8.5pt;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label__bars {
+  display: block;
+  width: 100%;
+  height: 17mm;
+}
+
+.label__code {
+  font-family: var(--font-mono);
+  font-size: 10pt;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+/* 송장 하나가 한 쪽입니다. 다른 라벨 화면의 쪽 크기와 섞이지 않게 이름을 둡니다. */
+@page box {
+  size: 100mm 70mm;
+  margin: 0;
+}
+
+@media print {
+  .crumbs,
+  sog-page-header {
+    display: none;
+  }
+
+  .preview {
+    overflow: visible;
+  }
+
+  .sheet {
+    display: block;
+  }
+
+  .label {
+    page: box;
+    border: 0;
+  }
+
+  .label:not(:last-child) {
+    break-after: page;
+  }
+}

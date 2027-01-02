@@ -20,5 +20,12 @@ export function outboxItemSchema(): Schema<OutboxItem> {
     state: z.enum(['pending', 'sending', 'conflict', 'failed']),
     message: z.nullable(z.string()),
     attempts: z.number(),
+    request: z.optional(
+      z.object({
+        method: z.enum(['POST', 'PUT']),
+        url: z.string(),
+        body: z.record(z.string(), z.union([z.string(), z.number()])),
+      }),
+    ),
   });
 }

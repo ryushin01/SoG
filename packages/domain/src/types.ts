@@ -161,6 +161,9 @@ export type ActivityKind =
   | 'delivery.created'
   | 'delivery.updated'
   | 'delivery.deleted'
+  | 'delivery.packed'
+  | 'delivery.trip'
+  | 'delivery.departed'
   | 'return.created'
   | 'return.arrived'
   | 'return.inspected'
@@ -216,6 +219,8 @@ export interface ShipmentOrder extends Versioned {
   createdAt: ISODateString;
   createdBy: string;
   shippedAt: ISODateString | null;
+  /** 이 출고로 등록한 배송 */
+  deliveryId?: string | null | undefined;
   lines: OrderLine[];
 }
 

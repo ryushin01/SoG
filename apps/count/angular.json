@@ -22,6 +22,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
+            "define": { "__SENTRY_DEBUG__": "false", "__SENTRY_TRACING__": "false" },
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [

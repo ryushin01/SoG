@@ -103,7 +103,7 @@ describe('배송 등록·수정·삭제', () => {
       version: 1,
       recipient: '파리 서점',
     });
-    expect((first.body as Delivery).code).toMatch(/^SH-\d{4}-0043$/);
+    expect((first.body as Delivery).code).toMatch(/^SH-\d{4}-0046$/);
     expect((await list(server)).items).toHaveLength(before + 1);
   });
 

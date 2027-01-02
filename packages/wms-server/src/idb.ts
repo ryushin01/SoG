@@ -13,13 +13,15 @@ export const STORES = [
   'orders',
   'deliveries',
   'returns',
+  'packs',
+  'trips',
   'history',
   'activity',
   'idempotency',
 ] as const;
 
 /** 저장소를 추가하면 올립니다. 올라가면 없는 저장소를 만들고, 서버가 시드 버전을 보고 다시 채웁니다. */
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 export type StoreName = (typeof STORES)[number];
 

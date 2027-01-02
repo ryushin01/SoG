@@ -37,6 +37,21 @@ export const routes: Routes = [
         loadComponent: () => import('@/pages/pick').then((m) => m.PickPage),
       },
       {
+        path: 'packs',
+        title: '포장·상차',
+        loadComponent: () => import('@/pages/packs').then((m) => m.PacksPage),
+      },
+      {
+        path: 'packs/trips/:tripId',
+        title: '상차',
+        loadComponent: () => import('@/pages/trip').then((m) => m.TripPage),
+      },
+      {
+        path: 'packs/:packId',
+        title: '포장',
+        loadComponent: () => import('@/pages/pack').then((m) => m.PackPage),
+      },
+      {
         path: 'settings',
         title: '보낼함·설정',
         loadComponent: () => import('@/pages/settings').then((m) => m.SettingsPage),

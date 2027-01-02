@@ -1,0 +1,64 @@
+@if (delivery(); as d) {
+  <nav class="crumbs" aria-label="현재 위치">
+    <ol>
+      <li><a routerLink="/deliveries">배송</a></li>
+      <li>
+        <a [routerLink]="['/deliveries', d.id]">{{ d.code }}</a>
+      </li>
+      <li aria-current="page">상자 송장</li>
+    </ol>
+  </nav>
+
+  <sog-page-header
+    index="04"
+    label="Labels"
+    heading="상자 송장"
+    [description]="
+      d.recipient + '(으)로 가는 상자 ' + d.boxes + '개에 붙입니다. 한 장은 100×70mm입니다.'
+    "
+  >
+    <button type="button" class="btn btn--primary" (click)="print()">인쇄</button>
+  </sog-page-header>
+
+  <!-- 미리보기는 실제 크기라 좁은 화면에서는 가로로 스크롤합니다. 키보드로도 스크롤하게 초점을 받습니다. -->
+  <section class="preview" aria-label="송장 미리보기" tabindex="0">
+    <ol class="sheet">
+      @for (label of labels(); track label.no) {
+        <li class="label">
+          <p class="label__top">
+            <span>{{ d.carrier }}</span>
+            <strong>{{ label.no }} / {{ d.boxes }}</strong>
+          </p>
+          <p class="label__city">{{ city() }}</p>
+          <p class="label__to">{{ d.recipient }}</p>
+          <p class="label__meta">
+            {{ d.contents }}
+            @if (label.kg) {
+              · {{ label.kg }}kg
+            }
+          </p>
+          <svg
+            class="label__bars"
+            [attr.viewBox]="'0 0 ' + label.width + ' 40'"
+            preserveAspectRatio="none"
+            role="img"
+            [attr.aria-label]="'바코드 ' + label.text"
+          >
+            @for (bar of label.bars; track bar.x) {
+              <rect [attr.x]="bar.x" y="0" [attr.width]="bar.width" height="40" />
+            }
+          </svg>
+          <p class="label__code">{{ label.text }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+} @else if (detail.error()) {
+  <sog-state-message
+    kind="error"
+    message="배송을 불러오지 못했습니다. 이미 지워졌을 수 있습니다."
+    (retry)="detail.reload()"
+  />
+} @else {
+  <sog-state-message message="송장을 준비하는 중입니다." />
+}

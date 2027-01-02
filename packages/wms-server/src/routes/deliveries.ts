@@ -1,5 +1,12 @@
 /** 배송: 목록·상세, 등록, 수정(단계·문제 바꾸기 포함), 삭제, 로그인 없이 보는 도시별 건수 */
-import type { Delivery, DeliveryList, DeliveryPatch, PublicDeliveries } from '@sog/domain';
+import type {
+  Delivery,
+  DeliveryList,
+  DeliveryPatch,
+  PackJob,
+  PublicDeliveries,
+  ShipmentOrder,
+} from '@sog/domain';
 import {
   byUrgency,
   cityOf,
@@ -9,7 +16,9 @@ import {
   OVERSEAS_STAGES,
   summarizeDeliveries,
 } from '@sog/domain/deliveries';
+import { planBoxes } from '@sog/domain/shipping';
 import { createDeliveryRequestSchema, deliveryPatchSchema } from '@sog/domain/requests';
+import type { WriteOp } from '../idb';
 import { json, parseBody } from '../core/http';
 import type { Mutate } from '../core/mutate';
 import type { ServerScope } from '../core/scope';
@@ -45,7 +54,7 @@ function hopFor(delivery: Delivery, asked: number | undefined): number {
 }
 
 export function deliveryRoutes(scope: ServerScope, mutate: Mutate): Route[] {
-  const { load, mustGet, newId, now, requireVersion, touch } = scope;
+  const { db, load, mustGet, newId, now, requireVersion, touch } = scope;
 
   const event = (delivery: Delivery, note: string, at: string, ctx: Context) => ({
     stage: delivery.stage,
@@ -56,8 +65,39 @@ export function deliveryRoutes(scope: ServerScope, mutate: Mutate): Route[] {
     by: ctx.user.id,
   });
 
+  /** 출고한 지시에서 집은 물건을 상자로 나눠 포장을 만듭니다. */
+  async function packFor(order: ShipmentOrder, delivery: Delivery): Promise<PackJob> {
+    if (order.status !== 'shipped')
+      throw new HttpError(409, 'INVALID_STATE', '출고를 확정한 뒤에 배송을 등록할 수 있습니다.');
+    if (order.deliveryId)
+      throw new HttpError(409, 'INVALID_STATE', '이미 배송을 등록한 출고 지시입니다.');
+    const lines = order.lines
+      .map((line) => ({
+        skuId: line.skuId,
+        qty: line.allocations.reduce((sum, item) => sum + (item.pickedQty ?? 0), 0),
+      }))
+      .filter((line) => line.qty > 0);
+    if (lines.length === 0)
+      throw new HttpError(409, 'INVALID_STATE', '집은 물건이 없어 포장할 것이 없습니다.');
+    const [skus, packs] = await Promise.all([load.skus(), load.packs()]);
+    const last = Math.max(0, ...packs.map((item) => Number(item.code.slice(-4)) || 0));
+    const { createdAt, createdBy, updatedAt, updatedBy } = delivery;
+    return {
+      id: newId('ob'),
+      code: `OB-${delivery.code.slice(3, 7)}-${String(last + 1).padStart(4, '0')}`,
+      deliveryId: delivery.id,
+      orderId: order.id,
+      boxes: planBoxes(lines, (skuId) => skus.find((sku) => sku.id === skuId)),
+      createdAt,
+      createdBy,
+      version: 1,
+      updatedAt,
+      updatedBy,
+    };
+  }
+
   async function create(ctx: Context): Promise<MutationResult> {
-    const request = parseBody(createDeliveryRequestSchema(), ctx.body);
+    const { orderId, ...request } = parseBody(createDeliveryRequestSchema(), ctx.body);
     const at = now().toISOString();
     const eta = new Date(request.eta).toISOString();
     const yymm = at.slice(2, 4) + at.slice(5, 7);
@@ -81,13 +121,25 @@ export function deliveryRoutes(scope: ServerScope, mutate: Mutate): Route[] {
       updatedBy: ctx.user.id,
     };
     checkRoute(draft);
+    const ops: WriteOp[] = [];
+    const topics = ['deliveries', `deliveries/${id}`];
+    if (orderId) {
+      const order = await mustGet('orders', orderId, '출고 지시');
+      const pack = await packFor(order, draft);
+      draft.boxes = pack.boxes.length;
+      ops.push(
+        { store: 'packs', put: pack },
+        { store: 'orders', put: touch({ ...order, deliveryId: id }, ctx.user) },
+      );
+      topics.push('packs', 'orders', `orders/${orderId}`);
+    }
     const delivery: Delivery = { ...draft, events: [event(draft, '', at, ctx)] };
     return {
       status: 201,
       body: delivery,
       etag: delivery.version,
-      ops: [{ store: 'deliveries', put: delivery }],
-      topics: ['deliveries', `deliveries/${id}`],
+      ops: [{ store: 'deliveries', put: delivery }, ...ops],
+      topics,
       activity: [
         {
           kind: 'delivery.created',
@@ -132,11 +184,23 @@ export function deliveryRoutes(scope: ServerScope, mutate: Mutate): Route[] {
   async function remove(ctx: Context, id: string): Promise<MutationResult> {
     const delivery = await mustGet('deliveries', id, '배송');
     await requireVersion(ctx, delivery, () => Promise.resolve(delivery));
+    const ops: WriteOp[] = [{ store: 'deliveries', delete: id }];
+    // 딸린 포장을 함께 지우고, 출고 지시에서 배송을 다시 등록할 수 있게 합니다.
+    const pack = (await load.packs()).find((item) => item.deliveryId === id);
+    if (pack) ops.push({ store: 'packs', delete: pack.id });
+    const order = pack?.orderId ? await db.get('orders', pack.orderId) : undefined;
+    if (order) ops.push({ store: 'orders', put: touch({ ...order, deliveryId: null }, ctx.user) });
     return {
       status: 204,
       body: null,
-      ops: [{ store: 'deliveries', delete: id }],
-      topics: ['deliveries', `deliveries/${id}`],
+      ops,
+      topics: [
+        'deliveries',
+        `deliveries/${id}`,
+        'packs',
+        'trips',
+        ...(order ? ['orders', `orders/${order.id}`] : []),
+      ],
       activity: [
         {
           kind: 'delivery.deleted',

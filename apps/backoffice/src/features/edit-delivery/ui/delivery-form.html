@@ -118,34 +118,40 @@
       />
       <sog-field-errors [state]="form.contents()" id="delivery-contents-error" />
     </div>
-    <div class="field">
-      <label class="field__label" for="delivery-boxes">상자 수</label>
-      <input
-        id="delivery-boxes"
-        class="input"
-        autocomplete="off"
-        type="number"
-        inputmode="numeric"
-        [formField]="form.boxes"
-        [attr.aria-invalid]="form.boxes().touched() && form.boxes().invalid()"
-        aria-describedby="delivery-boxes-error"
-      />
-      <sog-field-errors [state]="form.boxes()" id="delivery-boxes-error" />
-    </div>
-    <div class="field">
-      <label class="field__label" for="delivery-weightKg">무게(kg)</label>
-      <input
-        id="delivery-weightKg"
-        class="input"
-        autocomplete="off"
-        type="number"
-        inputmode="numeric"
-        [formField]="form.weightKg"
-        [attr.aria-invalid]="form.weightKg().touched() && form.weightKg().invalid()"
-        aria-describedby="delivery-weightKg-error"
-      />
-      <sog-field-errors [state]="form.weightKg()" id="delivery-weightKg-error" />
-    </div>
+    @if (order()) {
+      <p class="wide muted">
+        상자와 무게는 집은 물건에 맞춰 나누고, 현장 앱에서 포장하면 실제 값으로 바뀝니다.
+      </p>
+    } @else {
+      <div class="field">
+        <label class="field__label" for="delivery-boxes">상자 수</label>
+        <input
+          id="delivery-boxes"
+          class="input"
+          autocomplete="off"
+          type="number"
+          inputmode="numeric"
+          [formField]="form.boxes"
+          [attr.aria-invalid]="form.boxes().touched() && form.boxes().invalid()"
+          aria-describedby="delivery-boxes-error"
+        />
+        <sog-field-errors [state]="form.boxes()" id="delivery-boxes-error" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="delivery-weightKg">무게(kg)</label>
+        <input
+          id="delivery-weightKg"
+          class="input"
+          autocomplete="off"
+          type="number"
+          inputmode="numeric"
+          [formField]="form.weightKg"
+          [attr.aria-invalid]="form.weightKg().touched() && form.weightKg().invalid()"
+          aria-describedby="delivery-weightKg-error"
+        />
+        <sog-field-errors [state]="form.weightKg()" id="delivery-weightKg-error" />
+      </div>
+    }
   </div>
   @if (delivery()) {
     <fieldset class="grid status">

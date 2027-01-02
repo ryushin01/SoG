@@ -1,0 +1,86 @@
+<form class="stack" novalidate (submit)="onSubmit($event)">
+  <div class="grid">
+    <div class="field">
+      <label class="field__label" for="trip-bound">가는 곳</label>
+      <input
+        id="trip-bound"
+        class="input"
+        autocomplete="off"
+        placeholder="예: 인천"
+        [formField]="form.bound"
+        [attr.aria-invalid]="form.bound().touched() && form.bound().invalid()"
+        aria-describedby="trip-bound-error"
+      />
+      <sog-field-errors [state]="form.bound()" id="trip-bound-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="trip-vehicle">차량</label>
+      <input
+        id="trip-vehicle"
+        class="input"
+        autocomplete="off"
+        placeholder="예: 11톤 트럭"
+        [formField]="form.vehicle"
+        [attr.aria-invalid]="form.vehicle().touched() && form.vehicle().invalid()"
+        aria-describedby="trip-vehicle-error"
+      />
+      <sog-field-errors [state]="form.vehicle()" id="trip-vehicle-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="trip-dock">상차문</label>
+      <input
+        id="trip-dock"
+        class="input"
+        autocomplete="off"
+        type="number"
+        inputmode="numeric"
+        [formField]="form.dock"
+        [attr.aria-invalid]="form.dock().touched() && form.dock().invalid()"
+        aria-describedby="trip-dock-error"
+      />
+      <sog-field-errors [state]="form.dock()" id="trip-dock-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="trip-depart">출발(한국 시간)</label>
+      <input
+        id="trip-depart"
+        class="input"
+        autocomplete="off"
+        type="datetime-local"
+        [formField]="form.departAt"
+        [attr.aria-invalid]="form.departAt().touched() && form.departAt().invalid()"
+        aria-describedby="trip-depart-error"
+      />
+      <sog-field-errors [state]="form.departAt()" id="trip-depart-error" />
+    </div>
+  </div>
+  <fieldset class="picks" [attr.aria-describedby]="pickError() ? 'trip-picks-error' : null">
+    <legend class="field__label">실을 배송</legend>
+    @for (item of options(); track item.id) {
+      <label class="pick">
+        <input type="checkbox" [checked]="picked().has(item.id)" (change)="toggle(item.id)" />
+        <span>
+          <strong>{{ item.recipient }}</strong>
+          <span class="muted">{{ item.city }} · {{ item.code }} · {{ item.boxes }}상자</span>
+        </span>
+      </label>
+    } @empty {
+      <p class="muted">
+        {{
+          options()
+            ? '실을 수 있는 배송이 없습니다. 포장을 마친 출고 대기 배송만 나옵니다.'
+            : '배송을 불러오는 중입니다.'
+        }}
+      </p>
+    }
+    @if (pickError()) {
+      <p id="trip-picks-error" class="field__error" role="alert">실을 배송을 골라 주세요.</p>
+    }
+  </fieldset>
+  @if (serverError(); as message) {
+    <p class="field__error" role="alert">{{ message }}</p>
+  }
+  <button type="submit" class="btn btn--primary" [disabled]="lock.pending()">
+    {{ lock.pending() ? '저장 중…' : '운송편 만들기' }}
+  </button>
+</form>

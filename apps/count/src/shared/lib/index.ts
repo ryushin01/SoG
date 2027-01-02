@@ -1,4 +1,4 @@
-export { AgoPipe, DayPipe } from './format';
+export { AgoPipe, DayPipe, TimePipe } from './format';
 export { KeyValueStore } from './kv';
 export { LOCAL_DB_NAME } from './local-db';
 export { UnsavedWork } from './unsaved-work';
