@@ -41,7 +41,12 @@ export { HttpError, RETENTION_DAYS } from './core/types';
 
 const SEED_KEY = 'seed';
 /** 시드 구성이 바뀌면 올립니다. 데모 모드는 저장된 시드 버전이 다르면 처음 상태로 다시 채웁니다. */
-const SEED_VERSION = 7;
+const SEED_VERSION = 8;
+/** 나중에 더한 저장소와 그때의 시드 버전 */
+const ADDED_STORES = [
+  { store: 'deliveries', since: 7 },
+  { store: 'returns', since: 8 },
+] as const;
 
 /** 사용자 목록을 기억하는 시간 */
 const USERS_CACHE_MS = 60_000;
@@ -94,20 +99,22 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
 
   /**
    * 실제 서버는 시드 버전이 올라도 저장된 데이터를 지우지 않습니다. 그래서 새로 생긴 저장소는 비어 있으므로,
-   * 배송처럼 나중에 더한 저장소만 한 번 채우고 시드 버전을 올려 둡니다(지운 배송이 되살아나지 않게).
+   * 배송·반품처럼 나중에 더한 저장소만 한 번 채우고 시드 버전을 올려 둡니다(지운 문서가 되살아나지 않게).
    */
   async function fillNewStores(): Promise<void> {
-    const old = async () => ((await db.get('meta', SEED_KEY))?.version ?? 0) < SEED_VERSION;
-    if (!(await old())) return;
+    const saved = async () => (await db.get('meta', SEED_KEY))?.version ?? 0;
+    if ((await saved()) >= SEED_VERSION) return;
     await lock(async () => {
-      if (!(await old())) return;
+      const version = await saved();
+      if (version >= SEED_VERSION) return;
       const seed = materializeSeed(await loadSeed(), now());
       const meta = { id: SEED_KEY, version: SEED_VERSION, at: now().toISOString() };
-      const empty = (await db.all('deliveries')).length === 0;
-      await db.write([
-        ...(empty ? seed.deliveries.map((put) => ({ store: 'deliveries' as const, put })) : []),
-        { store: 'meta', put: meta },
-      ]);
+      const ops: WriteOp[] = [{ store: 'meta', put: meta }];
+      for (const { store, since } of ADDED_STORES) {
+        if (version >= since || (await db.all(store)).length > 0) continue;
+        for (const put of seed[store]) ops.push({ store, put });
+      }
+      await db.write(ops);
     });
   }
 
@@ -155,6 +162,7 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
     lines: () => db.all('countLines'),
     orders: () => db.all('orders'),
     deliveries: () => db.all('deliveries'),
+    returns: () => db.all('returns'),
   };
 
   function emit(event: ChangeEvent): void | Promise<void> {

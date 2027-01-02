@@ -1,0 +1,127 @@
+<sog-page-header
+  index="05"
+  label="Returns"
+  heading="반품"
+  description="되돌아오는 물건을 받고, 검수한 뒤 재입고·격리·폐기를 정합니다."
+>
+  <button type="button" class="btn" (click)="exportCsv()">CSV 내보내기</button>
+  <button type="button" class="btn btn--primary" (click)="createOpen.set(true)">반품 등록</button>
+</sog-page-header>
+
+@if (data(); as d) {
+  <dl class="kpis">
+    <div>
+      <dt>돌아오는 중</dt>
+      <dd>{{ d.summary.coming }}건</dd>
+      <dd class="sub">오늘 입고 예정 {{ d.summary.dueToday }}건</dd>
+    </div>
+    <div>
+      <dt>검수 대기</dt>
+      <dd>{{ d.summary.waiting }}건</dd>
+      <dd class="sub">
+        @if (d.summary.waiting) {
+          가장 오래된 건 {{ waited(d.summary.oldestMs) }}
+        } @else {
+          기다리는 반품이 없습니다
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>재입고한 비율</dt>
+      <dd>{{ percent(d.summary.restockRate) }}</dd>
+      <dd class="sub">최근 30일</dd>
+    </div>
+    <div>
+      <dt>많은 까닭</dt>
+      @if (d.summary.topReason; as top) {
+        <dd>{{ reason[top.reason] }}</dd>
+        <dd class="sub">전체의 {{ percent(top.share) }}</dd>
+      } @else {
+        <dd>—</dd>
+      }
+    </div>
+  </dl>
+
+  <div
+    class="table-wrap"
+    tabindex="0"
+    role="region"
+    aria-label="반품 목록"
+    [class.stale]="list.isLoading()"
+    [attr.aria-busy]="list.isLoading()"
+  >
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">반품</th>
+          <th scope="col">보낸 곳</th>
+          <th scope="col">상태</th>
+          <th scope="col">까닭</th>
+          <th scope="col">수량</th>
+          <th scope="col">지금 위치</th>
+          <th scope="col">입고</th>
+          <th scope="col">처리</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of d.items; track item.id) {
+          <tr>
+            <td class="mono nowrap">{{ item.code }}</td>
+            <td>
+              <button type="button" class="sender" (click)="openId.set(item.id)">
+                {{ item.sender }}
+              </button>
+            </td>
+            <td><sog-return-badge [item]="item" /></td>
+            <td class="nowrap">{{ reason[item.reason] }}</td>
+            <td class="nowrap">{{ item.qty | num }}{{ item.unit }}</td>
+            <td class="nowrap">{{ place(item) }}</td>
+            <td class="nowrap">{{ when(item) }} 입고</td>
+            <td class="nowrap">
+              @if (item.stage === 'waiting') {
+                <button
+                  type="button"
+                  class="btn btn--small"
+                  [attr.aria-label]="item.code + ' 검수하기'"
+                  (click)="openId.set(item.id)"
+                >
+                  검수하기
+                </button>
+              } @else {
+                {{ outcome(item, item.unit) }}
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8"><sog-state-message kind="empty" message="반품이 없습니다." /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (list.error()) {
+  <sog-state-message kind="error" message="반품을 불러오지 못했습니다." (retry)="list.reload()" />
+} @else {
+  <sog-state-message message="반품을 불러오는 중입니다." />
+}
+
+<sog-dialog [(open)]="createOpen" heading="반품 등록">
+  @defer (when createOpen()) {
+    @if (createOpen()) {
+      <sog-create-return-form (created)="createOpen.set(false)" />
+    }
+  }
+</sog-dialog>
+
+<sog-dialog
+  [open]="opened() !== undefined"
+  (openChange)="openId.set(null)"
+  [heading]="opened() ? opened()!.sender + ' · ' + opened()!.code : '반품'"
+>
+  @defer (when opened()) {
+    @if (opened(); as item) {
+      <sog-process-return [item]="item" (changed)="list.reload()" (finished)="openId.set(null)" />
+    }
+  }
+</sog-dialog>

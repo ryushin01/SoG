@@ -8,7 +8,7 @@ import {
   lateBy,
   lateText,
 } from '@sog/domain/deliveries';
-import { GROUP_COLOR } from '@/entities/delivery';
+import { GROUP_COLOR } from '@/shared/ui';
 import { type Frame, type Point, project } from './projection';
 
 interface Curve {

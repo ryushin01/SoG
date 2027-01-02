@@ -22,8 +22,8 @@ import {
 } from '@sog/domain/deliveries';
 import { WmsHost } from '@/shared/api';
 import { DateTimePipe, downloadCsv, NumPipe, today } from '@/shared/lib';
-import { Dialog, PageHeader, StateMessage } from '@/shared/ui';
-import { DeliveryBadge, GLOBE_COLOR, GROUP_COLOR } from '@/entities/delivery';
+import { Dialog, GROUP_COLOR, PageHeader, StateMessage } from '@/shared/ui';
+import { DeliveryBadge, GLOBE_COLOR } from '@/entities/delivery';
 import { DeliveryForm } from '@/features/edit-delivery';
 import { DeliveryGlobe } from '@/widgets/delivery-globe';
 import { DeliveryMap } from '@/widgets/delivery-map';

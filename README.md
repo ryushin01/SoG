@@ -1,7 +1,7 @@
 # SoG - System of Goods
 
 [![CI](https://github.com/ryushin01/SoG/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/SoG/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.12.0-911a46)
+![version](https://img.shields.io/badge/version-1.13.0-911a46)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
@@ -42,9 +42,9 @@
 |---|---|
 | ![서울에서 세계 도시로 뻗은 상태별 색 선의 세계 지도와 국내 지도, 위에 움직이는 중·지연·정시 도착률 지표](docs/images/backoffice-deliveries.jpg) | ![네덜란드 유통 허브로 가는 지연된 배송. 두바이를 거치는 길의 지도와 수정·삭제 단추](docs/images/backoffice-delivery.jpg) |
 
-| 배송 지구본(3D) |
-|---|
-| ![어두운 지구본에 서울에서 세계 도시로 뻗은 상태별 색 선, 오른쪽에 국내 지도, 위에 2D 지도와 3D 지구본을 고르는 단추](docs/images/backoffice-globe.jpg) |
+| 배송 지구본(3D) | 반품 |
+|---|---|
+| ![어두운 지구본에 서울에서 세계 도시로 뻗은 상태별 색 선, 오른쪽에 국내 지도, 위에 2D 지도와 3D 지구본을 고르는 단추](docs/images/backoffice-globe.jpg) | ![반품 목록. 위에 돌아오는 중·검수 대기·재입고한 비율·많은 까닭 지표, 아래에 상태와 지금 위치, 검수하기 단추가 있는 표](docs/images/backoffice-returns.jpg) |
 
 | 변경 이력 | 백오피스 로그인 |
 |---|---|
@@ -70,6 +70,7 @@
 | 재고 실사 | 구역 단위 작업 생성(블라인드 실사), 현장 진행 실시간 확인, 차이 검토 표(정렬·거르기·페이지·열 숨김·행 고르기), 재실사 요청, 승인 시 재고 반영, 차이 보고서 CSV(고른 항목만도) |
 | 출고 지시 | 만들 때 가용 재고를 로케이션별로 예약(동시에 같은 재고를 잡으면 한쪽만 성공), 피킹 진행 실시간 확인, 출고 확정(덜 집은 예약은 해제), 취소 |
 | 배송 | 서울에서 나가는 배송의 등록·조회·수정·삭제. 상태별 여덟 색 선의 세계·국내 지도(2D)와 잡고 돌리는 지구본(3D, 길을 누르면 그 배송이 열림), 지연·정시 도착률 지표, 상태로 거르는 목록과 CSV. 단계와 문제를 바꾸면 지나온 길에 남고 다른 탭의 지도도 바로 바뀜. 도시는 실제 좌표, 거래처·운송사는 가상 |
+| 반품 | 되돌아오는 물건의 등록·입고 확인·검수·삭제. 검수에서 재입고·격리·폐기로 수량을 나누면 재입고한 만큼 고른 로케이션의 재고에 바로 더해지고 이동 기록이 남음. 돌아오는 중·검수 대기·재입고 비율·많은 까닭 지표와 CSV. 다른 탭의 목록도 바로 바뀜 |
 | 창고 도면 | 구역·통로·랙·단을 실제 배치대로 펼친 격자. 칸마다 보유 수량, 부족·품절, 실사 중 표시, 칸을 고르면 보관 품목. 품목 찾기(그 품목이 있는 칸 표시, 품목 상세에서 바로 감) |
 | 함께 보는 사람 | 같은 품목·실사 작업을 지금 보고 있는 관리자와 작업자, 수정 중 여부, 작업자가 세고 있는 품목 |
 | 활동 기록 | 입출고, 실사, 정보 수정, 재고 알림, 막아 낸 동시 수정 충돌. 종류·사람으로 거르기(주소에 남음), 표 정렬·페이지·열 숨김, 더 보기, 필터 그대로 CSV 내보내기 |

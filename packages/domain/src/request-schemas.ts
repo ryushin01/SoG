@@ -19,6 +19,8 @@ import type {
 } from './api';
 import { cityOf, DELIVERY_ISSUES, DELIVERY_STAGES } from './deliveries';
 import type { CreateDeliveryRequest, DeliveryPatch } from './delivery-types';
+import type { CreateReturnRequest, InspectReturnRequest } from './return-types';
+import { RETURN_REASONS } from './returns';
 import type { Schema } from './schemas';
 import type { ZoneCode } from './types';
 
@@ -208,6 +210,29 @@ const deliveryFields = () => ({
   eta: dateInput('도착 예정을 입력해 주세요.'),
 });
 
+let createReturnRequest: Schema<CreateReturnRequest> | undefined;
+export function createReturnRequestSchema(): Schema<CreateReturnRequest> {
+  return (createReturnRequest ??= z.object({
+    sender: textInput('보낸 곳', 40),
+    skuId: textInput('품목', 40),
+    qty: intInput('수량'),
+    reason: z.enum(RETURN_REASONS, { error: '까닭을 선택해 주세요.' }),
+    place: textInput('지금 위치', 40),
+    expectedAt: dateInput('들어올 날을 입력해 주세요.'),
+  }));
+}
+
+let inspectReturnRequest: Schema<InspectReturnRequest> | undefined;
+export function inspectReturnRequestSchema(): Schema<InspectReturnRequest> {
+  return (inspectReturnRequest ??= z.object({
+    restocked: intInput('재입고 수량', true),
+    quarantined: intInput('격리 수량', true),
+    discarded: intInput('폐기 수량', true),
+    locationId: z.optional(z.nullable(z.string({ error: '로케이션을 다시 선택해 주세요.' }))),
+    note: optionalText('메모', 120),
+  }));
+}
+
 let createDeliveryRequest: Schema<CreateDeliveryRequest> | undefined;
 export function createDeliveryRequestSchema(): Schema<CreateDeliveryRequest> {
   return (createDeliveryRequest ??= z.object(deliveryFields()));
@@ -286,6 +311,7 @@ export const SEED_STORES = [
   'countLines',
   'orders',
   'deliveries',
+  'returns',
   'history',
   'activity',
 ] as const;
@@ -322,6 +348,7 @@ export function seedTemplateSchema(): Schema<SeedTemplate> {
       countLines: rows,
       orders: rows,
       deliveries: rows,
+      returns: rows,
       history: rows,
       activity: rows,
     }),

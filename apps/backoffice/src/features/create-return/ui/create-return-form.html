@@ -1,0 +1,94 @@
+<form class="stack" novalidate (submit)="onSubmit($event)">
+  <div class="grid">
+    <div class="field">
+      <label class="field__label" for="return-sender">보낸 곳</label>
+      <input
+        id="return-sender"
+        class="input"
+        autocomplete="off"
+        [formField]="form.sender"
+        [attr.aria-invalid]="form.sender().touched() && form.sender().invalid()"
+        aria-describedby="return-sender-error"
+      />
+      <sog-field-errors [state]="form.sender()" id="return-sender-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="return-reason">까닭</label>
+      <select
+        id="return-reason"
+        class="select"
+        [formField]="form.reason"
+        [attr.aria-invalid]="form.reason().touched() && form.reason().invalid()"
+        aria-describedby="return-reason-error"
+      >
+        <option value="">선택</option>
+        @for (reason of reasons; track reason.id) {
+          <option [value]="reason.id">{{ reason.label }}</option>
+        }
+      </select>
+      <sog-field-errors [state]="form.reason()" id="return-reason-error" />
+    </div>
+    <div class="field wide">
+      <label class="field__label" for="return-sku">품목</label>
+      <select
+        id="return-sku"
+        class="select"
+        [formField]="form.skuId"
+        [attr.aria-invalid]="form.skuId().touched() && form.skuId().invalid()"
+        aria-describedby="return-sku-error"
+      >
+        <option value="">품목 선택</option>
+        @for (sku of (skus.hasValue() ? skus.value() : undefined)?.items ?? []; track sku.id) {
+          <option [value]="sku.id">{{ sku.name }} ({{ sku.code }})</option>
+        }
+      </select>
+      <sog-field-errors [state]="form.skuId()" id="return-sku-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="return-qty">수량</label>
+      <input
+        id="return-qty"
+        class="input"
+        autocomplete="off"
+        type="number"
+        inputmode="numeric"
+        [formField]="form.qty"
+        [attr.aria-invalid]="form.qty().touched() && form.qty().invalid()"
+        aria-describedby="return-qty-error"
+      />
+      <sog-field-errors [state]="form.qty()" id="return-qty-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="return-expected">들어올 날</label>
+      <input
+        id="return-expected"
+        class="input"
+        autocomplete="off"
+        type="date"
+        [formField]="form.expectedAt"
+        [attr.aria-invalid]="form.expectedAt().touched() && form.expectedAt().invalid()"
+        aria-describedby="return-expected-error"
+      />
+      <sog-field-errors [state]="form.expectedAt()" id="return-expected-error" />
+    </div>
+    <div class="field wide">
+      <label class="field__label" for="return-place">지금 위치</label>
+      <input
+        id="return-place"
+        class="input"
+        autocomplete="off"
+        placeholder="예: 대전 물류소"
+        [formField]="form.place"
+        [attr.aria-invalid]="form.place().touched() && form.place().invalid()"
+        aria-describedby="return-place-error"
+      />
+      <sog-field-errors [state]="form.place()" id="return-place-error" />
+    </div>
+  </div>
+  @if (serverError(); as message) {
+    <p class="field__error" role="alert">{{ message }}</p>
+  }
+  <button type="submit" class="btn btn--primary" [disabled]="lock.pending()">
+    {{ lock.pending() ? '저장 중…' : '반품 등록' }}
+  </button>
+</form>

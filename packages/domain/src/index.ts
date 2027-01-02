@@ -4,6 +4,7 @@ export * from './barcode';
 export type * from './delivery-types';
 export * from './records';
 export * from './relative-time';
+export type * from './return-types';
 export * from './rules';
 export * from './schemas';
 export type * from './types';
