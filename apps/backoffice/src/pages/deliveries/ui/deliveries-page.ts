@@ -23,8 +23,9 @@ import {
 import { WmsHost } from '@/shared/api';
 import { DateTimePipe, downloadCsv, NumPipe, today } from '@/shared/lib';
 import { Dialog, PageHeader, StateMessage } from '@/shared/ui';
-import { DeliveryBadge, GROUP_COLOR } from '@/entities/delivery';
+import { DeliveryBadge, GLOBE_COLOR, GROUP_COLOR } from '@/entities/delivery';
 import { DeliveryForm } from '@/features/edit-delivery';
+import { DeliveryGlobe } from '@/widgets/delivery-globe';
 import { DeliveryMap } from '@/widgets/delivery-map';
 
 /** 지도 화면에서 먼저 보여 줄 묶음 */
@@ -44,6 +45,7 @@ const isDomestic = (delivery: Delivery) => cityOf(delivery.destination)?.domesti
     StateMessage,
     DeliveryBadge,
     DeliveryForm,
+    DeliveryGlobe,
     DeliveryMap,
   ],
   templateUrl: './deliveries-page.html',
@@ -51,9 +53,12 @@ const isDomestic = (delivery: Delivery) => cityOf(delivery.destination)?.domesti
 })
 export class DeliveriesPage {
   private readonly router = inject(Router);
-  /** 주소의 ?view=list면 목록으로 봅니다. */
+  /** 주소의 ?view=list면 목록, ?view=globe면 지구본(3D)으로 봅니다. */
   readonly view = input<string>();
   protected readonly asList = computed(() => this.view() === 'list');
+  /** 이 기기에서 지구본을 그릴 수 없으면 2D로 되돌립니다. */
+  protected readonly noGlobe = signal(false);
+  protected readonly asGlobe = computed(() => this.view() === 'globe' && !this.noGlobe());
   protected readonly createOpen = signal(false);
   protected readonly filter = signal<DeliveryGroup | 'all'>('all');
 
@@ -69,7 +74,7 @@ export class DeliveriesPage {
     entriesOf(DELIVERY_GROUP_LABEL).map(([id, label]) => ({
       id,
       label,
-      color: GROUP_COLOR[id],
+      color: (this.asGlobe() ? GLOBE_COLOR : GROUP_COLOR)[id],
       count: this.data()?.summary.groups[id] ?? 0,
     })),
   );
@@ -96,6 +101,10 @@ export class DeliveriesPage {
   protected created(delivery: Delivery): void {
     this.createOpen.set(false);
     void this.router.navigate(['/deliveries', delivery.id]);
+  }
+
+  protected show(id: string): void {
+    void this.router.navigate(['/deliveries', id]);
   }
 
   protected readonly place = deliveryPlace;

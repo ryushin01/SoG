@@ -100,5 +100,12 @@ export interface DeliveryPatch extends Partial<CreateDeliveryRequest> {
 
 /** 로그인 없이 보는 도시별 건수. 거래처와 송장 번호는 넣지 않습니다. */
 export interface PublicDeliveries {
-  cities: { city: string; groups: Partial<Record<DeliveryGroup, number>> }[];
+  cities: {
+    city: string;
+    name: string;
+    lat: number;
+    lon: number;
+    domestic: boolean;
+    groups: Partial<Record<DeliveryGroup, number>>;
+  }[];
 }

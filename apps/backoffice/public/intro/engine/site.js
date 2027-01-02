@@ -1272,6 +1272,82 @@
       }
     $t.style.setProperty('--moon', `url(${t.toDataURL()})`);
   }
+  // 상태 묶음마다 도시 위에 띄울 그림과 길의 색
+  const GROUP = {
+      late: { icon: 'truck', color: [1, 0.35, 0.47] },
+      stopped: { icon: 'label', color: [0.9, 0.47, 0.85] },
+      customs: { icon: 'container', color: [1, 0.76, 0.3] },
+      hub: { icon: 'ship', color: [0.63, 0.52, 1] },
+      moving: { icon: 'plane', color: [0.36, 0.72, 1] },
+      ready: { icon: 'box', color: [0.55, 0.72, 0.8] },
+      back: { icon: 'pallet', color: [0.95, 0.96, 0.97] },
+      done: { icon: 'pin', color: [0.21, 0.82, 0.5] },
+    },
+    sum = (groups) => Object.values(groups).reduce((all, count) => all + count, 0);
+  /** 도시별 건수를 지구본이 그릴 도시와 길로 바꾼다. */
+  function globeOf(cities) {
+    const abroad = cities.filter((city) => !city.domestic),
+      home = cities
+        .filter((city) => city.domestic)
+        .reduce((all, city) => all + sum(city.groups), 0),
+      seoul = {
+        name: '서울 · 본 창고',
+        net: `해외 ${abroad.reduce((all, city) => all + sum(city.groups), 0)}건 · 국내 ${home}건`,
+        lat: 37.57,
+        lon: 126.98,
+        icons: ['pallet', 'box', 'label', 'truck', 'plane', 'box', 'container', 'pallet'],
+      };
+    return {
+      sites: [
+        seoul,
+        ...abroad.map(({ name, lat, lon, groups }) => {
+          const late = groups.late ?? 0,
+            stopped = groups.stopped ?? 0;
+          return {
+            name,
+            net: `배송 ${sum(groups)}건`,
+            lat,
+            lon,
+            icons: Object.keys(GROUP)
+              .filter((id) => groups[id])
+              .map((id) => GROUP[id].icon),
+            issue: stopped ? `보류 ${stopped}건` : late ? `지연 ${late}건` : '',
+            status: stopped ? 3 : 2,
+          };
+        }),
+      ],
+      arcs: abroad.map(({ groups }, n) => ({
+        path: [0, n + 1],
+        color: GROUP[Object.keys(GROUP).find((id) => groups[id]) ?? 'moving'].color,
+      })),
+    };
+  }
+  /** 지구본을 실제 배송 자료로 그리고 20초마다 다시 본다. 서버가 없거나 끊기면 예시나 마지막 자료를 그대로 둔다. */
+  async function liveGlobe(canvas, options) {
+    let scene = null,
+      last = '';
+    const ask = async () => {
+      try {
+        const response = await fetch('/api/public/deliveries', { cache: 'no-store' });
+        if (!response.ok) return;
+        const text = await response.text();
+        const { cities } = JSON.parse(text);
+        if (text === last || !cities.length) return;
+        last = text;
+        Object.assign(options, { data: globeOf(cities), rich: true, view: scene?.view() });
+        scene?.dispose();
+        scene = NetScene(canvas, options);
+        for (const note of g('[data-globe-note]'))
+          note.textContent = '지구 위의 도시와 건수는 지금 배송 화면의 자료입니다.';
+      } catch {
+        // 연결이 없거나 답이 자료가 아닐 때(서버 없는 데모)
+      }
+    };
+    if (window.SOG_GPU) await Promise.race([ask(), new Promise((done) => setTimeout(done, 1500))]);
+    scene ??= NetScene(canvas, options);
+    if (!scene) return f('.hero').classList.add('nogl');
+    setInterval(() => document.hidden || ask(), 20_000);
+  }
   if (window.GL) {
     const t = f('.hero canvas.gl');
     if (t && window.NetScene) {
@@ -1292,7 +1368,7 @@
       (l(),
         addEventListener('resize', l),
         document.fonts && document.fonts.ready.then(l),
-        NetScene(t, a) || f('.hero').classList.add('nogl'));
+        liveGlobe(t, a));
     }
     const n = f('.vision canvas');
     (n && GL.mount(n, GL.IRIS, { pointerTarget: document.body, scale: 1 }),

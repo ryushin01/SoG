@@ -55,7 +55,27 @@
       </div>
     </dl>
 
-    <section class="maps" aria-label="배송 지도">
+    <section class="maps" [class.maps--dark]="asGlobe()" aria-label="배송 지도">
+      <nav class="modes" aria-label="지도 모양">
+        <a
+          class="btn btn--small"
+          [class.btn--primary]="!asGlobe()"
+          routerLink="/deliveries"
+          [attr.aria-current]="asGlobe() ? null : 'true'"
+          >2D 지도</a
+        >
+        <a
+          class="btn btn--small"
+          [class.btn--primary]="asGlobe()"
+          routerLink="/deliveries"
+          [queryParams]="{ view: 'globe' }"
+          [attr.aria-current]="asGlobe() ? 'true' : null"
+          >3D 지구본</a
+        >
+        @if (noGlobe()) {
+          <span class="muted small" role="status">이 기기에서는 2D로 보여 드립니다.</span>
+        }
+      </nav>
       <ul class="legend">
         @for (group of groups(); track group.id) {
           <li>
@@ -65,7 +85,20 @@
         }
       </ul>
       <div class="maps__row">
-        <sog-delivery-map [deliveries]="world()" [now]="now()" />
+        @if (asGlobe()) {
+          @defer (on immediate) {
+            <sog-delivery-globe
+              [deliveries]="world()"
+              [now]="now()"
+              (picked)="show($event)"
+              (unavailable)="noGlobe.set(true)"
+            />
+          } @placeholder {
+            <div class="globe-wait"></div>
+          }
+        } @else {
+          <sog-delivery-map [deliveries]="world()" [now]="now()" />
+        }
         <div class="korea">
           <h2>국내</h2>
           <sog-delivery-map area="korea" [deliveries]="korea()" [now]="now()" />

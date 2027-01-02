@@ -262,7 +262,7 @@ window.SOG_LAND = {
   const waybill = (site, n) => `SG-${10241 + site * 137 + n * 11}`;
   // 지점과 길을 배송 자료로 만든다(백오피스의 3D 지도, 배송 자료를 받은 소개 화면).
   // data.sites: { name, net, lat, lon, color, icons: [], issue?, status? } 첫 지점이 출발지
-  // data.arcs: { path: [지점 번호…], color, id, leg?, at? } at이 있으면 그 구간의 자리에 표시를 찍는다
+  // data.arcs: { path: [지점 번호…], color, id, leg?, at?, bare? } at이 있으면 그 구간의 자리에 표시를 찍는다
   function fromData(data) {
     const nodes = [],
       edges = [],
@@ -329,7 +329,13 @@ window.SOG_LAND = {
               lift = 1.004 + Math.sin(d * Math.PI) * (0.04 + angle * 0.2);
             pts.push([0, 1, 2].map((k) => (a[k] * x + b[k] * y) * lift));
           }
-          return { pts, color: arc.color, id: arc.id, mark: arc.leg === i ? arc.at : undefined };
+          return {
+            pts,
+            color: arc.color,
+            id: arc.id,
+            bare: arc.bare,
+            mark: arc.leg === i ? arc.at : undefined,
+          };
         }),
       );
     return { nodes, edges, sites, arcs };
@@ -596,6 +602,8 @@ window.SOG_LAND = {
       f = c(ge, de),
       T = c(Ae, ve),
       G = c(Me, Re),
+      // 백오피스의 지도: 상태 색이 잘 보이게 꾸밈을 줄이고 선을 굵게 한다
+      plain = Boolean(e.data && !e.rich),
       F = r.clientWidth < 700,
       { nodes: h, edges: D, sites: u, arcs: A } = e.data ? fromData(e.data) : ue(),
       B = [
@@ -614,6 +622,8 @@ window.SOG_LAND = {
         [t.TEXTURE_WRAP_T, t.CLAMP_TO_EDGE],
       ].forEach(([o, n]) => t.texParameteri(t.TEXTURE_2D, o, n)));
     const R = [],
+      // 배송 지도의 길. 빛을 더하지 않고 덮어 그려, 겹쳐도 상태 색이 그대로다
+      routes = [],
       d = (o, n, i, E) => R.push(...o, ...i, E, ...n, ...i, E);
     for (let o = 0; o < 24; o++) {
       const n = o * 15;
@@ -638,7 +648,7 @@ window.SOG_LAND = {
         });
     (u.forEach((o) => {
       // 지점이 많은 배송 지도에서는 고리를 하나만 둬 서로 겹치지 않게 한다
-      for (let n of e.data && !e.rich ? [0.28] : [0.55, 0.95, 1.45])
+      for (let n of plain ? [0.28] : [0.55, 0.95, 1.45])
         for (let i = 0; i < 40; i++) {
           const E = (i / 40) * Math.PI * 2,
             m = ((i + 1) / 40) * Math.PI * 2,
@@ -650,8 +660,23 @@ window.SOG_LAND = {
         d(o.pts[0], o.pts[1], o.infra ? [0.45, 0.9, 1] : [0.3, 0.7, 0.95], o.infra ? 0.9 : 0.55),
       ),
       A.forEach((o) => {
+        // 같은 길의 둘째 배송부터는 자리만 찍는다
+        if (o.bare) return;
         for (let n = 0; n < o.pts.length - 1; n++) {
           const i = n / o.pts.length;
+          // WebGL의 선은 늘 1px이라, 굵게 보이게 조금씩 띄운 줄을 겹친다
+          if (plain) {
+            for (const lift of [0.995, 0.998, 1, 1.002, 1.005])
+              routes.push(
+                ...o.pts[n].map((k) => k * lift),
+                ...o.color,
+                1,
+                ...o.pts[n + 1].map((k) => k * lift),
+                ...o.color,
+                1,
+              );
+            continue;
+          }
           d(
             o.pts[n],
             o.pts[n + 1],
@@ -688,6 +713,9 @@ window.SOG_LAND = {
     const j = t.createBuffer();
     (t.bindBuffer(t.ARRAY_BUFFER, j),
       t.bufferData(t.ARRAY_BUFFER, new Float32Array(R), t.STATIC_DRAW));
+    const routeBuffer = t.createBuffer();
+    (t.bindBuffer(t.ARRAY_BUFFER, routeBuffer),
+      t.bufferData(t.ARRAY_BUFFER, new Float32Array(routes), t.STATIC_DRAW));
     const it = R.length / 7,
       k = [],
       $ = et ? (F ? 19e3 : 34e3) : 10500,
@@ -717,7 +745,7 @@ window.SOG_LAND = {
         const n = q(Ft[o], Ft[o + 1], v * 1.008);
         k.push([...n, 0.85, 1, 1, 3, 0.42], [...n, 0.3, 0.85, 1, 0.5, 1.15]);
       }
-    const K = 420,
+    const K = plain ? 40 : 420,
       mt = W.reduce((o, n) => o + n.sats, 0),
       At = k.length + h.length + u.length + K + mt,
       H = new Float32Array(At * 8);
@@ -735,7 +763,12 @@ window.SOG_LAND = {
       ),
     ),
       (rt += h.length),
-      u.forEach((o, n) => H.set([...o.s, 0.6, 0.95, 1, 1, 3.2], (rt + n) * 8)));
+      u.forEach((o, n) =>
+        H.set(
+          plain ? [...o.s, ...o.color, 0.8, 1.1] : [...o.s, 0.6, 0.95, 1, 1, 3.2],
+          (rt + n) * 8,
+        ),
+      ));
     const wt = rt + u.length,
       vt = wt + K,
       Et = At - K - mt,
@@ -1027,7 +1060,7 @@ window.SOG_LAND = {
               St(at(n), at(n + 1), mark.color, size > 0.2 ? 0.5 : 1);
             }
         }),
-        (e.data && !e.rich ? [] : u).forEach((s, g) => {
+        (plain ? [] : u).forEach((s, g) => {
           for (let l = 0; l < 2; l++) {
             const M = (Z * 0.22 + g * 0.37 + l * 0.5) % 1,
               S = 0.5 + M * 2.7,
@@ -1061,7 +1094,7 @@ window.SOG_LAND = {
             St(
               _(S - b * 0.018),
               _(S - (b + 1) * 0.018),
-              [0.8, 1, 1],
+              plain ? s.color : [0.8, 1, 1],
               Math.pow(1 - b / st, 1.6),
               Math.pow(1 - (b + 1) / st, 1.6),
             );
@@ -1134,6 +1167,13 @@ window.SOG_LAND = {
         y(a, 'p', 3, 7, 0),
         y(a, 'c', 4, 7, 3),
         t.drawArrays(t.LINES, 0, it),
+        routes.length &&
+          (t.blendFunc(t.SRC_ALPHA, t.ONE_MINUS_SRC_ALPHA),
+          t.bindBuffer(t.ARRAY_BUFFER, routeBuffer),
+          y(a, 'p', 3, 7, 0),
+          y(a, 'c', 4, 7, 3),
+          t.drawArrays(t.LINES, 0, routes.length / 7),
+          t.blendFunc(t.SRC_ALPHA, t.ONE)),
         t.bindBuffer(t.ARRAY_BUFFER, Tt),
         t.bufferSubData(t.ARRAY_BUFFER, 0, xt),
         y(a, 'p', 3, 7, 0),
@@ -1180,9 +1220,9 @@ window.SOG_LAND = {
       (Ne.map((s) => ({
         t: s,
         f: Gt(s.s.s),
-        q: It(N(s.s.s, s.s.n, e.data && !e.rich ? 0.5 : 3.9)),
+        q: It(N(s.s.s, s.s.n, plain ? 0.5 : 3.9)),
       }))
-        .sort((s, g) => g.f - s.f)
+        .sort((s, g) => (plain ? (g.t.s === u[0]) - (s.t.s === u[0]) : 0) || g.f - s.f)
         .forEach(({ t: s, f: g, q: l }) => {
           const M = Ht.every((P) => Math.abs(P[0] - l[0]) > 150 || Math.abs(P[1] - l[1]) > 46),
             S =

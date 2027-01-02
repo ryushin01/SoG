@@ -160,7 +160,13 @@ export function deliveryRoutes(scope: ServerScope, mutate: Mutate): Route[] {
           cities.set(delivery.destination, groups);
         }
         const body: PublicDeliveries = {
-          cities: [...cities].map(([city, groups]) => ({ city, groups })),
+          // 목록에서 빠진 도시는 지도에 놓을 자리가 없어 뺍니다.
+          cities: [...cities].flatMap(([id, groups]) => {
+            const city = cityOf(id);
+            if (!city) return [];
+            const { name, lat, lon } = city;
+            return [{ city: id, name, lat, lon, domestic: city.domestic === true, groups }];
+          }),
         };
         return json(200, body);
       },
