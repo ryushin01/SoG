@@ -16,10 +16,10 @@ test('품목 정보를 고치고 서류 세 장을 만들어 수출을 신고하
   context,
 }) => {
   const other = await context.newPage();
-  await loginBackoffice(other, '박도윤', '/deliveries/customs');
+  await loginBackoffice(other, '유신', '/deliveries/customs');
   await expect(rowOf(other, '두바이 면세 창고')).toContainText('0 / 3');
 
-  await loginBackoffice(page, '김하늘', '/deliveries');
+  await loginBackoffice(page, '신하늘', '/deliveries');
   await page.getByRole('link', { name: '통관', exact: true }).click();
   await rowOf(page, '두바이 면세 창고')
     .getByRole('link', { name: /서류 만들기/ })
@@ -49,7 +49,7 @@ test('품목 정보를 고치고 서류 세 장을 만들어 수출을 신고하
 });
 
 test('보류된 배송의 원산지 증명을 다시 내면 통관이 이어집니다', async ({ page }) => {
-  await loginBackoffice(page, '김하늘', '/deliveries/customs');
+  await loginBackoffice(page, '신하늘', '/deliveries/customs');
   await rowOf(page, '런던 편집 매장')
     .getByRole('link', { name: /원산지 증명 다시 내기/ })
     .click();
@@ -60,7 +60,7 @@ test('보류된 배송의 원산지 증명을 다시 내면 통관이 이어집�
 });
 
 test('포장을 마치지 않은 배송은 서류를 만들 수 없다고 알려 줍니다', async ({ page }) => {
-  await loginBackoffice(page, '김하늘', '/deliveries/customs');
+  await loginBackoffice(page, '신하늘', '/deliveries/customs');
   await rowOf(page, '로스앤젤레스 공구점')
     .getByRole('link', { name: '로스앤젤레스 공구점', exact: true })
     .click();
@@ -72,7 +72,7 @@ test('통관 화면에 접근성 위반과 가로 넘침이 없고, 인쇄하면
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await loginBackoffice(page, '김하늘', '/deliveries/customs');
+  await loginBackoffice(page, '신하늘', '/deliveries/customs');
   await expect(page.getByRole('region', { name: '통관 목록' })).toBeVisible();
   await expectAccessibleLayout(page);
   await rowOf(page, '파리 생활용품').getByRole('link').first().click();

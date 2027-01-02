@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('품목 상세에서 도면으로 가면 그 품목이 있는 칸을 표시하고 주소에 남긴다', async ({ page }) => {
-  await loginBackoffice(page, '김하늘', '/inventory/sku-10201');
+  await loginBackoffice(page, '신하늘', '/inventory/sku-10201');
   await expect(
     page.getByRole('heading', { level: 1, name: '산업용 USB-C 케이블 1m' }),
   ).toBeVisible();
@@ -30,7 +30,7 @@ test('품목 상세에서 도면으로 가면 그 품목이 있는 칸을 표시
 });
 
 test('활동 기록을 종류·사람으로 거르고, 조건이 주소에 남는다', async ({ page }) => {
-  await loginBackoffice(page, '김하늘', '/activity');
+  await loginBackoffice(page, '신하늘', '/activity');
   await expect(page.getByRole('heading', { level: 1, name: '활동 기록' })).toBeVisible();
   const count = page.getByRole('status').filter({ hasText: /건 중/ });
   await expect(count).toBeVisible();

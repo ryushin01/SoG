@@ -7,8 +7,8 @@ const meta: Meta<LoginForm> = {
   component: LoginForm,
   args: {
     accounts: [
-      { id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' },
-      { id: 'u-park', name: '박도윤', role: 'manager', team: '센터장' },
+      { id: 'u-kim', name: '신하늘', role: 'manager', team: '재고관리팀' },
+      { id: 'u-park', name: '유신', role: 'manager', team: '센터장' },
     ],
   },
   render: (args) => ({

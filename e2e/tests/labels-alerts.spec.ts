@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('품목 상세에서 바코드 라벨을 열고, 크기·장수를 주소에 남기고 인쇄한다', async ({ page }) => {
-  await loginBackoffice(page, '김하늘', '/inventory/sku-10201');
+  await loginBackoffice(page, '신하늘', '/inventory/sku-10201');
   await page.getByRole('link', { name: '라벨 인쇄' }).click();
   await expect(page).toHaveURL(/\/labels\?sku=sku-10201$/);
   await expect(page.getByRole('heading', { level: 1, name: '바코드 라벨' })).toBeVisible();
@@ -59,7 +59,7 @@ test('품목 상세에서 바코드 라벨을 열고, 크기·장수를 주소�
 });
 
 test('재고 목록의 필터 그대로 라벨을 만든다', async ({ page }) => {
-  await loginBackoffice(page, '김하늘', '/inventory?category=frozen');
+  await loginBackoffice(page, '신하늘', '/inventory?category=frozen');
   await expect(page.getByLabel('분류')).toHaveValue('frozen');
   await page.getByRole('link', { name: '라벨 인쇄' }).click();
   await expect(page).toHaveURL(/\/labels\?category=frozen$/);
@@ -82,7 +82,7 @@ test('재고 목록의 필터 그대로 라벨을 만든다', async ({ page }) =
 });
 
 test('안전 재고 아래로 떨어지면 경고 알림을 띄우고 활동 기록에 남긴다', async ({ page }) => {
-  await loginBackoffice(page, '김하늘', '/inventory/sku-10201');
+  await loginBackoffice(page, '신하늘', '/inventory/sku-10201');
   await expect(
     page.getByRole('heading', { level: 1, name: '산업용 USB-C 케이블 1m' }),
   ).toBeVisible();

@@ -62,7 +62,7 @@ test('두 관리자가 마지막 재고로 동시에 출고 지시를 만들면 
   context,
 }) => {
   const other = await context.newPage();
-  await loginBackoffice(other, '박도윤', '/orders');
+  await loginBackoffice(other, '유신', '/orders');
   await page.goto('/orders');
 
   async function fill(tab: typeof page, customer: string) {

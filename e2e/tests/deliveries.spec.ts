@@ -7,12 +7,12 @@ test('배송을 등록하고 상태를 바꾼 뒤 지우면, 열어 둔 다른 �
   context,
 }, info) => {
   const recipient = `파리 서점 ${info.project.name}`;
-  await loginBackoffice(page, '김하늘', '/deliveries');
+  await loginBackoffice(page, '신하늘', '/deliveries');
   await expect(page.getByRole('heading', { level: 1, name: '배송' })).toBeVisible();
   await expect(page.getByRole('img', { name: /해외 \d+개 도시로 가는 배송/ })).toBeVisible();
 
   const other = await context.newPage();
-  await loginBackoffice(other, '박도윤', '/deliveries?view=list');
+  await loginBackoffice(other, '유신', '/deliveries?view=list');
   await expect(other.getByRole('heading', { level: 1, name: '배송 목록' })).toBeVisible();
 
   await page.getByRole('button', { name: '배송 등록' }).click();
@@ -49,7 +49,7 @@ test('배송을 등록하고 상태를 바꾼 뒤 지우면, 열어 둔 다른 �
 test('배송 지도·목록·상세에 접근성 위반과 가로 넘침이 없습니다', async ({ page }) => {
   // 누른 단추의 색이 바뀌는 도중을 대비 위반으로 세지 않게 합니다.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await loginBackoffice(page, '김하늘', '/deliveries');
+  await loginBackoffice(page, '신하늘', '/deliveries');
   await expect(page.getByRole('heading', { name: '확인할 배송' })).toBeVisible();
   await expectAccessibleLayout(page);
   await page.getByRole('link', { name: '목록으로 보기' }).click();

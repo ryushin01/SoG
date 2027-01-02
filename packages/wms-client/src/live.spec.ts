@@ -60,7 +60,7 @@ describe('LiveSync', () => {
   }
 
   async function signedIn(): Promise<LiveSync> {
-    await seedTestSession({ id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' });
+    await seedTestSession({ id: 'u-kim', name: '신하늘', role: 'manager', team: '재고관리팀' });
     TestBed.configureTestingModule({ providers: [provideHttpClient()] });
     return TestBed.inject(LiveSync);
   }
@@ -71,7 +71,7 @@ describe('LiveSync', () => {
       by: 'u-park',
       at: '2026-11-16T00:00:00.000Z',
       origin: 'other',
-      message: '박도윤님이 수정했습니다.',
+      message: '유신님이 수정했습니다.',
     };
     const fetchSpy = respond([
       { cursor: '41', items: [], peers: [] },

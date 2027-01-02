@@ -93,7 +93,7 @@ test('소개 화면의 지구는 배송 자료의 도시와 건수를 보여 주
 test('배송을 지구본으로 보고 2D로 되돌립니다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await drawAnyway(page);
-  await loginBackoffice(page, '김하늘', '/deliveries');
+  await loginBackoffice(page, '신하늘', '/deliveries');
   await page.getByRole('link', { name: '3D 지구본' }).click();
   await expect(
     page.getByRole('img', { name: /해외 \d+개 도시로 가는 배송 \d+건의 지구본/ }),

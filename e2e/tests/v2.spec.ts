@@ -25,11 +25,11 @@ test('창고 도면에서 칸을 고르면 그 로케이션의 품목이 보이�
 
 test('다른 관리자가 같은 품목을 수정 중이면 미리 알려 준다', async ({ page, context }) => {
   const other = await context.newPage();
-  await loginBackoffice(other, '박도윤', '/inventory/sku-10201');
+  await loginBackoffice(other, '유신', '/inventory/sku-10201');
   await page.goto('/inventory/sku-10201');
 
   const notice = page.getByRole('status').filter({ hasText: '지금 함께 보는 사람' });
-  await expect(notice).toContainText('박도윤');
+  await expect(notice).toContainText('유신');
   await expect(notice).not.toContainText('수정 중');
 
   await other.getByLabel('안전 재고', { exact: true }).fill('44');
@@ -59,7 +59,7 @@ test('현장 작업자가 같은 품목을 보고 있으면 다른 작업자에�
 
   // 백오피스 실사 화면에서도 작업자가 어느 품목 앞에 있는지 보입니다.
   const backoffice = await context.newPage();
-  await loginBackoffice(backoffice, '김하늘', '/counts/ct-003');
+  await loginBackoffice(backoffice, '신하늘', '/counts/ct-003');
   await expect(
     backoffice.getByRole('status').filter({ hasText: '지금 함께 보는 사람' }),
   ).toContainText('현장 앱');

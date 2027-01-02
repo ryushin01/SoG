@@ -61,7 +61,7 @@ test('오프라인에서 닫은 상자도 연결되면 보내지고, 포장을 �
   await expect(page.getByText('보낼 기록이 없습니다.', { exact: false })).toBeVisible();
 
   const office = await context.newPage();
-  await loginBackoffice(office, '김하늘', '/deliveries?view=list');
+  await loginBackoffice(office, '신하늘', '/deliveries?view=list');
   await office.getByRole('link', { name: /싱가포르 작업복점/ }).click();
   await expect(office.getByText(/포장을 마쳤습니다\./)).toBeVisible();
   await expect(office.getByRole('heading', { name: /^포장 OB-/ })).toBeVisible();
@@ -76,7 +76,7 @@ test('운송편에 상자를 모두 실으면 출발하고, 다른 편의 상자
   context,
 }) => {
   const office = await context.newPage();
-  await loginBackoffice(office, '김하늘', '/deliveries/trips');
+  await loginBackoffice(office, '신하늘', '/deliveries/trips');
   const row = office.getByRole('row', { name: /광주행 5톤 트럭/ });
   await expect(row).toContainText('0 / 5');
 
@@ -107,7 +107,7 @@ test('운송편에 상자를 모두 실으면 출발하고, 다른 편의 상자
 test('출고를 확정한 지시에서 배송을 등록하면 집은 물건이 포장으로 나뉩니다', async ({
   page,
 }, info) => {
-  await loginBackoffice(page, '김하늘', '/orders');
+  await loginBackoffice(page, '신하늘', '/orders');
   await page
     .getByRole('row')
     .filter({ hasText: '출고 대기' })
@@ -137,7 +137,7 @@ test('운송편을 만들고 지우며, 포장·상차 화면에 접근성 위�
   context,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await loginBackoffice(page, '김하늘', '/deliveries');
+  await loginBackoffice(page, '신하늘', '/deliveries');
   await page.getByRole('button', { name: '배송 등록' }).click();
   const create = page.getByRole('dialog', { name: '배송 등록' });
   await create.getByLabel('받는 곳').fill('강릉 서점');

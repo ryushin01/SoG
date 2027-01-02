@@ -19,11 +19,11 @@ const delivery = (over: Partial<Delivery>): Delivery => ({
   eta: '2027-01-03T03:00:00Z',
   firstEta: '2027-01-03T03:00:00Z',
   createdAt: '2027-01-01T03:00:00Z',
-  createdBy: '김하늘',
+  createdBy: '신하늘',
   events: [],
   version: 1,
   updatedAt: '2027-01-01T03:00:00Z',
-  updatedBy: '김하늘',
+  updatedBy: '신하늘',
   ...over,
 });
 

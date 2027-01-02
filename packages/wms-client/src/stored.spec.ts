@@ -2,7 +2,7 @@ import { loginResponseSchema } from '@sog/domain';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readStored } from './stored';
 
-const user = { id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' };
+const user = { id: 'u-kim', name: '신하늘', role: 'manager', team: '재고관리팀' };
 
 describe('readStored', () => {
   afterEach(() => localStorage.clear());

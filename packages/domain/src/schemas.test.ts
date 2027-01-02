@@ -70,7 +70,7 @@ describe('입력 스키마', () => {
 
 describe('저장값·응답 스키마', () => {
   it('로그인 상태와 사용자 목록이 옛 형식이거나 깨졌으면 거절한다', () => {
-    const user = { id: 'u-kim', name: '김하늘', role: 'manager', team: '재고관리팀' };
+    const user = { id: 'u-kim', name: '신하늘', role: 'manager', team: '재고관리팀' };
     expect(check(loginResponseSchema(), { token: 't', expiresAt: 1, user }).ok).toBe(true);
     expect(check(loginResponseSchema(), { token: 't', user }).ok).toBe(false);
     expect(check(loginResponseSchema(), { token: 't', expiresAt: 1, user: { id: 'u' } }).ok).toBe(

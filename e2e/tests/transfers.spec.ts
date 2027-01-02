@@ -7,8 +7,8 @@ test('도착한 이동을 모자라게 받으면 차이가 남고, 다른 탭에
   context,
 }) => {
   const other = await context.newPage();
-  await loginBackoffice(other, '박도윤', '/transfers');
-  await loginBackoffice(page, '김하늘', '/transfers');
+  await loginBackoffice(other, '유신', '/transfers');
+  await loginBackoffice(page, '신하늘', '/transfers');
   const arrived = page.getByRole('row').filter({ hasText: '도착, 확인 대기' });
   const code = (await arrived.getByRole('cell').first().innerText()).trim();
   await arrived.getByRole('button', { name: `${code} 받기` }).click();
@@ -33,7 +33,7 @@ test('도착한 이동을 모자라게 받으면 차이가 남고, 다른 탭에
 test('평택에서 거점으로 보내면 재고가 줄고, 보낼 수 있는 것보다 많으면 막습니다', async ({
   page,
 }) => {
-  await loginBackoffice(page, '김하늘', '/transfers');
+  await loginBackoffice(page, '신하늘', '/transfers');
   await page.getByRole('button', { name: '이동 만들기' }).click();
   const dialog = page.getByRole('dialog', { name: '이동 만들기' });
   const sku = dialog.getByLabel('품목 1');
@@ -64,7 +64,7 @@ test('평택에서 거점으로 보내면 재고가 줄고, 보낼 수 있는 �
 
 test('창고 이동 화면과 창에 접근성 위반과 가로 넘침이 없습니다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await loginBackoffice(page, '김하늘', '/transfers');
+  await loginBackoffice(page, '신하늘', '/transfers');
   await expect(page.getByRole('region', { name: '창고 이동 목록' })).toBeVisible();
   await expectAccessibleLayout(page);
   await page

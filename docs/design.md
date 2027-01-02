@@ -42,7 +42,7 @@ README에 싣지 않은 화면입니다.
 
 | 재고 목록 | 함께 보는 사람 |
 |---|---|
-| ![검색·분류·상태·구역 필터와 품목 그림, 보유·가용 수량, 상태, 재고 금액 표](images/backoffice-inventory.jpg) | ![품목 상세 위에 박도윤이 백오피스에서 이 품목을 수정 중이라는 표시](images/backoffice-presence.jpg) |
+| ![검색·분류·상태·구역 필터와 품목 그림, 보유·가용 수량, 상태, 재고 금액 표](images/backoffice-inventory.jpg) | ![품목 상세 위에 유신이 백오피스에서 이 품목을 수정 중이라는 표시](images/backoffice-presence.jpg) |
 
 | 실사 앱 작업 목록 | 로케이션별 품목 |
 |---|---|

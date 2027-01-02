@@ -41,7 +41,7 @@ export { HttpError, RETENTION_DAYS } from './core/types';
 
 const SEED_KEY = 'seed';
 /** 시드 구성이 바뀌면 올립니다. 데모 모드는 저장된 시드 버전이 다르면 처음 상태로 다시 채웁니다. */
-const SEED_VERSION = 12;
+const SEED_VERSION = 13;
 /** 나중에 더한 저장소와 그때의 시드 버전 */
 const ADDED_STORES = [
   { store: 'deliveries', since: 7 },
@@ -52,6 +52,24 @@ const ADDED_STORES = [
   { store: 'transfers', since: 12 },
   { store: 'depotStocks', since: 12 },
 ] as const;
+
+/** 데모 계정의 이름을 바꾼 시드 버전과 옛 이름 → 새 이름 */
+const RENAMED = { since: 13, names: { 김하늘: '신하늘', 박도윤: '유신', 서예린: '이예린' } };
+/** 계정 이름이 든 저장소(계정 자체와, 글에 이름이 남는 이력·활동 기록) */
+const NAMED_STORES = ['users', 'history', 'activity'] as const;
+
+/** 글 속의 옛 이름을 새 이름으로 바꾼 문서. 바꿀 것이 없으면 null */
+function renamed<T extends { id: string }>(doc: T): T | null {
+  const changed = Object.entries(doc).flatMap(([key, value]) => {
+    if (typeof value !== 'string') return [];
+    const next = entriesOf(RENAMED.names).reduce(
+      (text, [from, to]) => text.replaceAll(from, to),
+      value,
+    );
+    return next === value ? [] : [[key, next] as const];
+  });
+  return changed.length > 0 ? { ...doc, ...Object.fromEntries(changed) } : null;
+}
 
 /** 사용자 목록을 기억하는 시간 */
 const USERS_CACHE_MS = 60_000;
@@ -130,7 +148,15 @@ export async function createWmsServer(options: WmsServerOptions = {}): Promise<W
       if (have.size > 0)
         for (const put of seed.deliveries)
           if (linked.has(put.id) && !have.has(put.id)) ops.push({ store: 'deliveries', put });
+      // 이름을 바꾼 계정: 쓰던 기록을 지우지 않고 글 속의 옛 이름만 바꿉니다.
+      if (version < RENAMED.since)
+        for (const store of NAMED_STORES)
+          for (const row of await db.all(store)) {
+            const put = renamed(row);
+            if (put) ops.push({ store, put });
+          }
       await db.write(ops);
+      usersCache = null;
     });
   }
 

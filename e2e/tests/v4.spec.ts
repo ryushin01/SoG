@@ -19,7 +19,7 @@ test('로그인하지 않으면 로그인 화면으로 보내고, 로그인하�
   await expect(page.getByRole('heading', { level: 1, name: '백오피스 로그인' })).toBeVisible();
   await expectAccessibleLayout(page);
 
-  await page.getByRole('radio', { name: /김하늘/ }).check();
+  await page.getByRole('radio', { name: /신하늘/ }).check();
   await page.getByLabel('비밀번호').fill('wrong');
   await page.getByRole('button', { name: '로그인', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('계정이나 비밀번호가 맞지 않습니다.');
@@ -40,15 +40,15 @@ test('탭마다 다른 관리자로 로그인하고, 현장 앱은 작업자만 
   page,
   context,
 }) => {
-  await loginBackoffice(page, '김하늘');
+  await loginBackoffice(page, '신하늘');
   const other = await context.newPage();
-  await loginBackoffice(other, '박도윤');
-  await expect(page.getByText('김하늘').first()).toBeVisible();
-  await expect(other.getByText('박도윤').first()).toBeVisible();
+  await loginBackoffice(other, '유신');
+  await expect(page.getByText('신하늘').first()).toBeVisible();
+  await expect(other.getByText('유신').first()).toBeVisible();
 
   const field = await context.newPage();
   await field.goto('/count/start');
-  await expect(field.getByRole('button', { name: /김하늘/ })).toHaveCount(0);
+  await expect(field.getByRole('button', { name: /신하늘/ })).toHaveCount(0);
   await loginCount(field, '최민아');
   await expectAccessibleLayout(field);
 });
@@ -72,9 +72,9 @@ test('변경 이력에 누가 무엇을 바꿨는지와 막힌 시도가 남고,
   page,
   context,
 }) => {
-  await loginBackoffice(page, '김하늘', '/inventory/sku-10201');
+  await loginBackoffice(page, '신하늘', '/inventory/sku-10201');
   const other = await context.newPage();
-  await loginBackoffice(other, '박도윤', '/inventory/sku-10201');
+  await loginBackoffice(other, '유신', '/inventory/sku-10201');
   await expect(page.getByRole('form', { name: '기본 정보' }).getByText('v1')).toBeVisible();
   await expect(other.getByRole('form', { name: '기본 정보' }).getByText('v1')).toBeVisible();
 
@@ -87,7 +87,7 @@ test('변경 이력에 누가 무엇을 바꿨는지와 막힌 시도가 남고,
 
   const log = page.getByRole('region', { name: '변경 이력' });
   await expect(log.getByText('막힘 · 버전 충돌')).toBeVisible();
-  await expect(log.getByText('박도윤').first()).toBeVisible();
+  await expect(log.getByText('유신').first()).toBeVisible();
 
   // 막힌 시도의 값을 다시 불러와 최신 버전 위에 저장합니다.
   await page.getByRole('button', { name: '최신 값 불러오기' }).click();

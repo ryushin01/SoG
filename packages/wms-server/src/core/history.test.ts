@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { blockedHistory, diff } from './history';
 
 // 버전 충돌(412)로 막힌 시도를 변경 이력으로 남기는 규칙입니다. 충돌 응답(current)은 서버가 만든 최신 품목 상세입니다.
-const user: User = { id: 'u-kim', name: '김하늘', role: 'manager', team: '운영' };
+const user: User = { id: 'u-kim', name: '신하늘', role: 'manager', team: '운영' };
 const newId = (prefix: string) => `${prefix}-1`;
 const at = '2026-12-23T00:00:00.000Z';
 const current = {

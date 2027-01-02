@@ -50,7 +50,7 @@ export async function resetDemo(page: Page): Promise<void> {
 export const DEMO_PASSWORD = 'sog-demo';
 
 /** 백오피스에 관리자로 로그인하고 path로 갑니다. 토큰은 탭마다 따로라, 새 탭은 다른 관리자로 로그인할 수 있습니다. */
-export async function loginBackoffice(page: Page, name = '김하늘', path = '/'): Promise<void> {
+export async function loginBackoffice(page: Page, name = '신하늘', path = '/'): Promise<void> {
   await page.goto(`/login?returnUrl=${encodeURIComponent(path)}`);
   await page.getByRole('radio', { name: new RegExp(name) }).check();
   await page.getByLabel('비밀번호').fill(DEMO_PASSWORD);
