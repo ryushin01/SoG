@@ -21,6 +21,7 @@ async function fillAndClose(page: Page, no: number): Promise<void> {
 
 /** 운송편의 첫 배송 송장 번호 */
 async function firstCode(page: Page): Promise<string> {
+  await expect(page.getByLabel('상자 송장을 찍으세요')).toBeVisible();
   const text = await page.getByRole('main').getByRole('listitem').first().innerText();
   return /SH-\d{4}-\d{4}/.exec(text)![0];
 }

@@ -176,6 +176,7 @@ test.describe('현장 앱', () => {
     await shoot(page, 'count-pack');
     await shipping.click();
     await page.getByRole('link', { name: /광주행/ }).click();
+    await expect(page.getByLabel('상자 송장을 찍으세요')).toBeVisible();
     const lines = page.getByRole('main').getByRole('listitem');
     const other = /SH-\d{4}-\d{4}/.exec(await lines.first().innerText())![0];
     await shipping.click();
