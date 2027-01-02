@@ -260,6 +260,80 @@ window.SOG_LAND = {
     N = (r, e, t = 1) => [r[0] + e[0] * t, r[1] + e[1] * t, r[2] + e[2] * t];
   // 지어낸 waybill 번호다. 지점과 순서로 정해져 열 때마다 같다.
   const waybill = (site, n) => `SG-${10241 + site * 137 + n * 11}`;
+  // 지점과 길을 배송 자료로 만든다(백오피스의 3D 지도, 배송 자료를 받은 소개 화면).
+  // data.sites: { name, net, lat, lon, color, icons: [], issue?, status? } 첫 지점이 출발지
+  // data.arcs: { path: [지점 번호…], color, id, leg?, at? } at이 있으면 그 구간의 자리에 표시를 찍는다
+  function fromData(data) {
+    const nodes = [],
+      edges = [],
+      sites = data.sites.map((site, n) => {
+        const s = q(site.lat, site.lon),
+          up = ot(s);
+        let t1 = ot([up[2], 0, -up[0]]);
+        if (!isFinite(t1[0])) t1 = [1, 0, 0];
+        const t2 = [
+          up[1] * t1[2] - up[2] * t1[1],
+          up[2] * t1[0] - up[0] * t1[2],
+          up[0] * t1[1] - up[1] * t1[0],
+        ];
+        const icons = site.icons ?? [],
+          node = (pos, kind, status, size, issue = '') =>
+            nodes.push({
+              p: pos,
+              kind,
+              name: site.name,
+              ip: site.name,
+              status,
+              size,
+              issue,
+              icon: Kt[kind] ?? 0,
+            });
+        if (icons.length) {
+          const base = N(s, up, 0.9);
+          node(base, n ? 'wan' : 'fw', 1, n ? 0.8 : 1.25);
+          edges.push({ pts: [s, base], infra: 1 });
+          icons.forEach((kind, i) => {
+            const turn = (i / icons.length) * Math.PI * 2 + n,
+              wide = n ? 1.1 : 1.7,
+              pos = N(N(N(s, up, 2.1), t1, Math.cos(turn) * wide), t2, Math.sin(turn) * wide);
+            // 문제는 첫 그림에 한 번만 붙인다
+            const own = i === 0 && site.issue;
+            node(pos, kind, own ? site.status : 1, 0.72, own ? site.issue : '');
+            edges.push({ pts: [base, pos], infra: 0 });
+          });
+        }
+        return {
+          name: site.name,
+          net: site.net,
+          color: site.color,
+          s,
+          n: up,
+          t1,
+          t2,
+          tag: N(s, up, 0.4),
+        };
+      }),
+      arcs = data.arcs.flatMap((arc) =>
+        arc.path.slice(1).map((to, i) => {
+          const a = sites[arc.path[i]].s,
+            b = sites[to].s,
+            angle = Math.acos(
+              Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (v * v))),
+            ),
+            pts = [];
+          for (let n = 0; n <= 48; n++) {
+            const d = n / 48,
+              w = Math.sin(angle) || 1,
+              x = Math.sin((1 - d) * angle) / w,
+              y = Math.sin(d * angle) / w,
+              lift = 1.004 + Math.sin(d * Math.PI) * (0.04 + angle * 0.2);
+            pts.push([0, 1, 2].map((k) => (a[k] * x + b[k] * y) * lift));
+          }
+          return { pts, color: arc.color, id: arc.id, mark: arc.leg === i ? arc.at : undefined };
+        }),
+      );
+    return { nodes, edges, sites, arcs };
+  }
   function ue() {
     const r = [],
       e = [],
@@ -523,7 +597,7 @@ window.SOG_LAND = {
       T = c(Ae, ve),
       G = c(Me, Re),
       F = r.clientWidth < 700,
-      { nodes: h, edges: D, sites: u, arcs: A } = ue(),
+      { nodes: h, edges: D, sites: u, arcs: A } = e.data ? fromData(e.data) : ue(),
       B = [
         [0.55, 0.5, 1],
         [0.36, 0.9, 1],
@@ -563,12 +637,13 @@ window.SOG_LAND = {
           for (let p = 0; p < m.length - 1; p++) d(q(...m[p], v * n), q(...m[p + 1], v * n), i, E);
         });
     (u.forEach((o) => {
-      for (let n of [0.55, 0.95, 1.45])
+      // 지점이 많은 배송 지도에서는 고리를 하나만 둬 서로 겹치지 않게 한다
+      for (let n of e.data && !e.rich ? [0.28] : [0.55, 0.95, 1.45])
         for (let i = 0; i < 40; i++) {
           const E = (i / 40) * Math.PI * 2,
             m = ((i + 1) / 40) * Math.PI * 2,
             p = (I) => N(N(N(o.s, o.n, 0.03), o.t1, Math.cos(I) * n), o.t2, Math.sin(I) * n);
-          d(p(E), p(m), [0.45, 0.9, 1], n === 0.55 ? 0.8 : 0.3);
+          d(p(E), p(m), o.color ?? [0.45, 0.9, 1], n === 0.55 ? 0.8 : 0.3);
         }
     }),
       D.forEach((o) =>
@@ -577,7 +652,12 @@ window.SOG_LAND = {
       A.forEach((o) => {
         for (let n = 0; n < o.pts.length - 1; n++) {
           const i = n / o.pts.length;
-          d(o.pts[n], o.pts[n + 1], [0.45 + 0.3 * i, 0.85 - 0.2 * i, 1], 0.55);
+          d(
+            o.pts[n],
+            o.pts[n + 1],
+            o.color ?? [0.45 + 0.3 * i, 0.85 - 0.2 * i, 1],
+            o.color ? 0.95 : 0.55,
+          );
         }
       }));
     const W = [
@@ -674,7 +754,13 @@ window.SOG_LAND = {
     const at = 44,
       st = 12,
       Tt = t.createBuffer(),
-      xt = new Float32Array((u.length * 2 * at + A.length * st + mt * 9) * 14);
+      // 길 위에서 배송이 지금 있는 자리
+      marks = A.filter((o) => o.mark !== undefined).map((o) => ({
+        id: o.id,
+        color: o.color,
+        p: o.pts[Math.round(o.mark * (o.pts.length - 1))],
+      })),
+      xt = new Float32Array((u.length * 2 * at + A.length * st + mt * 9 + marks.length * 24) * 14);
     let bt = 0;
     (t.bindBuffer(t.ARRAY_BUFFER, Tt), t.bufferData(t.ARRAY_BUFFER, xt, t.DYNAMIC_DRAW));
     const St = (o, n, i, E, m = E) => {
@@ -697,17 +783,20 @@ window.SOG_LAND = {
     let Ut = 0,
       ht = 0,
       // 손으로 돌린 각도(좌우·위아래)와, 놓은 뒤에도 잠시 이어지는 빠르기(1초에 도는 각도)
-      yaw = 0,
-      pitch = 0,
+      yaw = e.view?.yaw ?? 0,
+      pitch = e.view?.pitch ?? 0,
       spinX = 0,
       spinY = 0,
       // 저절로 도는 움직임의 시계. 손으로 돌리는 동안에는 멈춘다
-      drift = 0,
+      drift = e.view?.drift ?? 0,
       held = null,
       disc = null,
       te = performance.now(),
       Z = 0,
       ee = !0;
+    // 떠날 때나 자료가 바뀌어 다시 만들 때 한 번에 멈춘다
+    const done = new AbortController(),
+      { signal } = done;
     const oe = () => {
       const o = r.getBoundingClientRect(),
         n = Math.min(devicePixelRatio, 2);
@@ -715,11 +804,11 @@ window.SOG_LAND = {
         (ht = r.height = Math.round(o.height * n)),
         t.viewport(0, 0, Ut, ht));
     };
-    (oe(),
-      new ResizeObserver(oe).observe(r),
-      new IntersectionObserver((o) => {
+    const sized = new ResizeObserver(oe),
+      seen = new IntersectionObserver((o) => {
         ee = o[0].isIntersecting;
-      }).observe(r));
+      });
+    (oe(), sized.observe(r), seen.observe(r));
     // 지구를 잡고 돌린다. 잡은 자리가 손을 따라오게, 움직인 거리를 지구 앞면의 거리로 바꿔 돌린다.
     const area = e.pointer || r.parentElement,
       tiltTo = (value) => Math.max(-1.25 - TILT, Math.min(1.25 - TILT, value)),
@@ -735,34 +824,42 @@ window.SOG_LAND = {
         held = null;
         area.classList.remove('turning');
       };
-    area.addEventListener('pointerdown', (o) => {
-      if (held || o.button !== 0 || !onGlobe(o)) return;
-      // 마우스로 끄는 동안 글자가 선택되지 않게 한다
-      if (o.pointerType === 'mouse') o.preventDefault();
-      held = { id: o.pointerId, x: o.clientX, y: o.clientY, at: o.timeStamp };
-      spinX = spinY = 0;
-      area.setPointerCapture(o.pointerId);
-      area.classList.add('turning');
-    });
-    area.addEventListener('pointermove', (o) => {
-      if (!held) {
-        area.classList.toggle('can-turn', o.pointerType === 'mouse' && onGlobe(o));
-        return;
-      }
-      if (o.pointerId !== held.id) return;
-      const dx = (o.clientX - held.x) * disc.turn,
-        // 손가락의 위아래 움직임은 페이지 내리기에 쓰므로 좌우로만 돌린다
-        dy = o.pointerType === 'touch' ? 0 : (o.clientY - held.y) * disc.turn,
-        gap = Math.max(0.001, (o.timeStamp - held.at) / 1e3);
-      yaw += dx;
-      pitch = tiltTo(pitch + dy);
-      // 마지막 한 점의 떨림이 빠르기를 정하지 않게 앞 값과 섞는다
-      spinX += (dx / gap - spinX) * 0.35;
-      spinY += (dy / gap - spinY) * 0.35;
-      held = { id: held.id, x: o.clientX, y: o.clientY, at: o.timeStamp };
-    });
-    area.addEventListener('pointerup', release);
-    area.addEventListener('pointercancel', release);
+    area.addEventListener(
+      'pointerdown',
+      (o) => {
+        if (held || o.button !== 0 || !onGlobe(o)) return;
+        // 마우스로 끄는 동안 글자가 선택되지 않게 한다
+        if (o.pointerType === 'mouse') o.preventDefault();
+        held = { id: o.pointerId, x: o.clientX, y: o.clientY, at: o.timeStamp };
+        spinX = spinY = 0;
+        area.setPointerCapture(o.pointerId);
+        area.classList.add('turning');
+      },
+      { signal },
+    );
+    area.addEventListener(
+      'pointermove',
+      (o) => {
+        if (!held) {
+          area.classList.toggle('can-turn', o.pointerType === 'mouse' && onGlobe(o));
+          return;
+        }
+        if (o.pointerId !== held.id) return;
+        const dx = (o.clientX - held.x) * disc.turn,
+          // 손가락의 위아래 움직임은 페이지 내리기에 쓰므로 좌우로만 돌린다
+          dy = o.pointerType === 'touch' ? 0 : (o.clientY - held.y) * disc.turn,
+          gap = Math.max(0.001, (o.timeStamp - held.at) / 1e3);
+        yaw += dx;
+        pitch = tiltTo(pitch + dy);
+        // 마지막 한 점의 떨림이 빠르기를 정하지 않게 앞 값과 섞는다
+        spinX += (dx / gap - spinX) * 0.35;
+        spinY += (dy / gap - spinY) * 0.35;
+        held = { id: held.id, x: o.clientX, y: o.clientY, at: o.timeStamp };
+      },
+      { signal },
+    );
+    area.addEventListener('pointerup', release, { signal });
+    area.addEventListener('pointercancel', release, { signal });
     let pt = null,
       O = [0, 0, 40],
       Pt = 0;
@@ -824,7 +921,8 @@ window.SOG_LAND = {
         }, 260));
     };
     if (dt && !Vt) {
-      setInterval(ne, 1300);
+      const again = setInterval(ne, 1300);
+      signal.addEventListener('abort', () => clearInterval(again));
       for (let o = 0; o < 4; o++) setTimeout(ne, 150 + o * 260);
     }
     let re = [],
@@ -841,6 +939,7 @@ window.SOG_LAND = {
         })
       : [];
     function ae(o) {
+      if (signal.aborted) return;
       requestAnimationFrame(ae);
       const n = Math.min(0.05, (o - te) / 1e3);
       if (((te = o), !ee)) return;
@@ -908,7 +1007,27 @@ window.SOG_LAND = {
           );
         }),
         (bt = 0),
-        u.forEach((s, g) => {
+        marks.forEach((mark) => {
+          // 지금 자리: 밝은 점 둘레에 퍼지는 작은 십자 고리
+          const up = ot(mark.p),
+            side = ot([up[2], 0, -up[0]]),
+            top = ot([
+              up[1] * side[2] - up[2] * side[1],
+              up[2] * side[0] - up[0] * side[2],
+              up[0] * side[1] - up[1] * side[0],
+            ]);
+          for (const size of [0.16, 0.26 + 0.12 * ((Z * 0.9 + mark.p[0]) % 1)])
+            for (let n = 0; n < 12; n++) {
+              const at = (k) =>
+                N(
+                  N(mark.p, side, Math.cos((k / 12) * Math.PI * 2) * size),
+                  top,
+                  Math.sin((k / 12) * Math.PI * 2) * size,
+                );
+              St(at(n), at(n + 1), mark.color, size > 0.2 ? 0.5 : 1);
+            }
+        }),
+        (e.data && !e.rich ? [] : u).forEach((s, g) => {
           for (let l = 0; l < 2; l++) {
             const M = (Z * 0.22 + g * 0.37 + l * 0.5) % 1,
               S = 0.5 + M * 2.7,
@@ -1058,7 +1177,11 @@ window.SOG_LAND = {
         });
       }
       const Ht = [];
-      (Ne.map((s) => ({ t: s, f: Gt(s.s.s), q: It(N(s.s.s, s.s.n, 3.9)) }))
+      (Ne.map((s) => ({
+        t: s,
+        f: Gt(s.s.s),
+        q: It(N(s.s.s, s.s.n, e.data && !e.rich ? 0.5 : 3.9)),
+      }))
         .sort((s, g) => g.f - s.f)
         .forEach(({ t: s, f: g, q: l }) => {
           const M = Ht.every((P) => Math.abs(P[0] - l[0]) > 150 || Math.abs(P[1] - l[1]) > 46),
@@ -1088,7 +1211,34 @@ window.SOG_LAND = {
           ((s.el.style.left = l[0] + 'px'), (s.el.style.top = l[1] - 14 + 'px'));
         }));
     }
-    return (requestAnimationFrame(ae), { nodes: h });
+    requestAnimationFrame(ae);
+    return {
+      nodes: h,
+      /** 다시 만들 때 이어 볼 각도 */
+      view: () => ({ yaw, pitch, drift }),
+      /** 화면의 한 점에서 가장 가까운 배송. 22px보다 멀거나 지구 뒤쪽이면 null */
+      pick(x, y) {
+        const box = r.getBoundingClientRect();
+        let best = 22,
+          found = null;
+        for (const arc of A) {
+          if (arc.id === undefined) continue;
+          for (const point of arc.pts) {
+            if (!pt || Gt(point) < 0.05) continue;
+            const at = It(point),
+              far = Math.hypot(at[0] - (x - box.left), at[1] - (y - box.top));
+            if (far < best) ((best = far), (found = arc.id));
+          }
+        }
+        return found;
+      },
+      dispose() {
+        done.abort();
+        sized.disconnect();
+        seen.disconnect();
+        dt?.replaceChildren();
+      },
+    };
   }
   window.NetScene = Te;
 })();
