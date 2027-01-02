@@ -889,7 +889,8 @@ describe('입력 검증과 오류 응답', () => {
 
   it('처리하지 못한 오류는 내부 문구 없이 INTERNAL로 답하고 서버 로그에 남긴다', async () => {
     const failing: Storage = {
-      get: async () => ({ id: 'seed', version: 3 }) as never,
+      // 시드가 최신이라 처음 여는 일은 넘어가고, 요청을 처리할 때 실패합니다.
+      get: async () => ({ id: 'seed', version: 999 }) as never,
       getMany: async () => [],
       all: async () => {
         throw new Error('relation "docs" does not exist');

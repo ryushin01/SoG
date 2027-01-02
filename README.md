@@ -1,7 +1,7 @@
 # SoG - System of Goods
 
 [![CI](https://github.com/ryushin01/SoG/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/SoG/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.10.2-911a46)
+![version](https://img.shields.io/badge/version-1.11.0-911a46)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
@@ -38,6 +38,10 @@
 |---|---|
 | ![한빛리테일 출고 지시의 피킹 동선 표, 위에 현장 앱의 이서준이 A-01-04-3 케이블 타이 300mm 앞에 있다는 접속 표시](docs/images/backoffice-order.jpg) | ![휴대폰 화면의 피킹 동선, 첫 로케이션이 펼쳐져 수량 4와 집음 확인 버튼이 보이고 다음 로케이션은 8/8 집음](docs/images/count-pick.jpg) |
 
+| 배송 지도 | 배송 상세 |
+|---|---|
+| ![서울에서 세계 도시로 뻗은 상태별 색 선의 세계 지도와 국내 지도, 위에 움직이는 중·지연·정시 도착률 지표](docs/images/backoffice-deliveries.jpg) | ![네덜란드 유통 허브로 가는 지연된 배송. 두바이를 거치는 길의 지도와 수정·삭제 단추](docs/images/backoffice-delivery.jpg) |
+
 | 변경 이력 | 백오피스 로그인 |
 |---|---|
 | ![품목의 변경 이력 표. 박도윤이 안전 재고를 60에서 40으로 바꾼 v2 기록 위에, 김하늘의 25 입력이 버전 충돌로 막힌 기록과 이 값으로 다시 버튼](docs/images/backoffice-history.jpg) | ![김하늘·박도윤·서예린 관리자 계정 선택, 비밀번호 칸과 데모 비밀번호 sog-demo 안내가 있는 로그인 화면](docs/images/backoffice-login.jpg) |
@@ -61,6 +65,7 @@
 | 안전 재고 알림 | 입출고·재고 조정·실사 승인·출고·안전 재고 변경으로 품목이 정상 → 부족, 부족 → 품절로 나빠지면 바꾼 사람과 다른 탭 모두에게 경고 알림(그 품목으로 가는 링크)을 띄우고 활동 기록에 남김 |
 | 재고 실사 | 구역 단위 작업 생성(블라인드 실사), 현장 진행 실시간 확인, 차이 검토 표(정렬·거르기·페이지·열 숨김·행 고르기), 재실사 요청, 승인 시 재고 반영, 차이 보고서 CSV(고른 항목만도) |
 | 출고 지시 | 만들 때 가용 재고를 로케이션별로 예약(동시에 같은 재고를 잡으면 한쪽만 성공), 피킹 진행 실시간 확인, 출고 확정(덜 집은 예약은 해제), 취소 |
+| 배송 | 서울에서 나가는 배송의 등록·조회·수정·삭제. 상태별 여덟 색 선의 세계·국내 지도, 지연·정시 도착률 지표, 상태로 거르는 목록과 CSV. 단계와 문제를 바꾸면 지나온 길에 남고 다른 탭의 지도도 바로 바뀜. 도시는 실제 좌표, 거래처·운송사는 가상 |
 | 창고 도면 | 구역·통로·랙·단을 실제 배치대로 펼친 격자. 칸마다 보유 수량, 부족·품절, 실사 중 표시, 칸을 고르면 보관 품목. 품목 찾기(그 품목이 있는 칸 표시, 품목 상세에서 바로 감) |
 | 함께 보는 사람 | 같은 품목·실사 작업을 지금 보고 있는 관리자와 작업자, 수정 중 여부, 작업자가 세고 있는 품목 |
 | 활동 기록 | 입출고, 실사, 정보 수정, 재고 알림, 막아 낸 동시 수정 충돌. 종류·사람으로 거르기(주소에 남음), 표 정렬·페이지·열 숨김, 더 보기, 필터 그대로 CSV 내보내기 |
@@ -176,6 +181,7 @@ docs/            문서와 스크린샷
 | Do Hyeon(도현) 글꼴 (실사 앱 한글) | The Do Hyeon Project Authors | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Do+Hyeon) |
 | Rethink Sans 글꼴 (실사 앱 영문·숫자) | The Rethink Sans Project Authors | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Rethink+Sans) (`@fontsource-variable/rethink-sans`로 받음) |
 | IBM Plex Mono 글꼴 | IBM Corp. | SIL OFL 1.1 | [IBM/plex](https://github.com/IBM/plex) (`@fontsource/ibm-plex-mono`로 받음) |
+| 배송 지도의 땅 모양 | Natural Earth | 공유 저작물 | [naturalearthdata.com](https://www.naturalearthdata.com/) (`world-atlas` 2.0.2의 50m 자료를 `scripts/build-map.mjs`로 줄임) |
 | 소개 화면의 디자인과 그리기 코드 | SecureVision, MK Vision Studio | 허락받아 씀 | [secvision.online](https://secvision.online/en/) |
 | Space Grotesk 글꼴 (소개 화면 영문) | The Space Grotesk Project Authors | SIL OFL 1.1 | [floriankarsten/space-grotesk](https://github.com/floriankarsten/space-grotesk) |
 | JetBrains Mono 글꼴 (소개 화면 기계 글자) | The JetBrains Mono Project Authors | SIL OFL 1.1 | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono) |

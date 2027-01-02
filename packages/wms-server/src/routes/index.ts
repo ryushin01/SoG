@@ -4,6 +4,7 @@ import type { ServerScope } from '../core/scope';
 import type { Route } from '../core/types';
 import type { Views } from '../core/views';
 import { countRoutes } from './counts';
+import { deliveryRoutes } from './deliveries';
 import { orderRoutes } from './orders';
 import { skuRoutes } from './skus';
 import { systemRoutes } from './system';
@@ -18,11 +19,17 @@ export function createRoutes(scope: ServerScope, views: Views, mutate: Mutate): 
     ...skuRoutes(scope, views, mutate),
     ...countRoutes(scope, views, mutate),
     ...orderRoutes(scope, views, mutate),
+    ...deliveryRoutes(scope, mutate),
   ];
 }
 
 /** 로그인 없이 부를 수 있는 라우트. 로그인 화면이 계정 목록을 보여 주려고 기준 정보를 씁니다. */
-export const PUBLIC_ROUTES = new Set(['POST /api/auth/login', 'GET /api/reference']);
+export const PUBLIC_ROUTES = new Set([
+  'POST /api/auth/login',
+  'GET /api/reference',
+  // 소개 화면의 지구본이 쓰는 도시별 건수(거래처·송장 번호 없음)
+  'GET /api/public/deliveries',
+]);
 
 /** 관리자만 부를 수 있는 라우트. 작업자는 배정된 실사·피킹만 합니다(처리기에서 담당자 확인). */
 export const MANAGER_ROUTES = new Set([
@@ -36,5 +43,10 @@ export const MANAGER_ROUTES = new Set([
   'POST /api/orders',
   'POST /api/orders/:id/ship',
   'POST /api/orders/:id/cancel',
+  'GET /api/deliveries',
+  'GET /api/deliveries/:id',
+  'POST /api/deliveries',
+  'PATCH /api/deliveries/:id',
+  'DELETE /api/deliveries/:id',
   'POST /api/_reset',
 ]);

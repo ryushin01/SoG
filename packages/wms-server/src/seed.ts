@@ -77,6 +77,7 @@ export function materializeSeed(template: unknown, now: Date): SeedRows {
     counts: rows('counts'),
     countLines: rows('countLines'),
     orders: rows('orders'),
+    deliveries: rows('deliveries'),
     history: rows('history'),
     activity: rows('activity'),
   };

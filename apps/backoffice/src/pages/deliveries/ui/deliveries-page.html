@@ -1,0 +1,175 @@
+<sog-page-header
+  index="04"
+  label="Shipping"
+  [heading]="asList() ? '배송 목록' : '배송'"
+  [description]="
+    asList()
+      ? '문제가 있는 배송이 위에 옵니다.'
+      : '서울을 떠난 물건이 지금 어디에 있는지 봅니다. 선의 색이 지금 상태입니다.'
+  "
+>
+  @if (asList()) {
+    <a class="btn" routerLink="/deliveries">지도로 보기</a>
+    <button type="button" class="btn" (click)="exportCsv()">CSV 내보내기</button>
+  } @else {
+    <a class="btn" routerLink="/deliveries" [queryParams]="{ view: 'list' }">목록으로 보기</a>
+  }
+  <button type="button" class="btn btn--primary" (click)="createOpen.set(true)">배송 등록</button>
+</sog-page-header>
+
+@if (data(); as d) {
+  @if (!asList()) {
+    <dl class="kpis">
+      <div>
+        <dt>움직이는 중</dt>
+        <dd>{{ d.summary.groups.moving + d.summary.groups.hub + d.summary.groups.customs }}건</dd>
+        <dd class="sub">오늘 출발 {{ d.summary.departedToday }}건</dd>
+      </div>
+      <div>
+        <dt>지연</dt>
+        <dd>{{ d.summary.groups.late }}건</dd>
+        <dd class="sub">
+          @if (d.summary.groups.late) {
+            가장 늦은 건 {{ lateText(d.summary.worstLateMs) }}
+          } @else {
+            늦은 배송이 없습니다
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>오늘 도착 예정</dt>
+        <dd>{{ d.summary.dueToday }}건</dd>
+        <dd class="sub">오늘 완료 {{ d.summary.deliveredToday }}건</dd>
+      </div>
+      <div>
+        <dt>정시 도착률</dt>
+        <dd>
+          {{ d.summary.onTimeRate === null ? '—' : (d.summary.onTimeRate * 100).toFixed(1) + '%' }}
+        </dd>
+        <dd class="sub">최근 30일</dd>
+      </div>
+      <div>
+        <dt>평균 배송 기간</dt>
+        <dd>{{ days(d.summary.domesticDays) }}</dd>
+        <dd class="sub">국내 · 해외는 {{ days(d.summary.overseasDays) }}</dd>
+      </div>
+    </dl>
+
+    <section class="maps" aria-label="배송 지도">
+      <ul class="legend">
+        @for (group of groups(); track group.id) {
+          <li>
+            <span class="swatch" [style.background]="group.color"></span>{{ group.label }}
+            <b>{{ group.count }}</b>
+          </li>
+        }
+      </ul>
+      <div class="maps__row">
+        <sog-delivery-map [deliveries]="world()" [now]="now()" />
+        <div class="korea">
+          <h2>국내</h2>
+          <sog-delivery-map area="korea" [deliveries]="korea()" [now]="now()" />
+        </div>
+      </div>
+    </section>
+    <h2 class="section-title" id="delivery-table">확인할 배송</h2>
+  } @else {
+    <div class="filters" role="group" aria-label="상태로 거르기">
+      <button
+        type="button"
+        class="btn btn--small"
+        [class.btn--primary]="filter() === 'all'"
+        [attr.aria-pressed]="filter() === 'all'"
+        (click)="filter.set('all')"
+      >
+        전체 {{ d.summary.total }}
+      </button>
+      @for (group of groups(); track group.id) {
+        <button
+          type="button"
+          class="btn btn--small"
+          [class.btn--primary]="filter() === group.id"
+          [attr.aria-pressed]="filter() === group.id"
+          (click)="filter.set(group.id)"
+        >
+          <span class="swatch" [style.background]="group.color"></span>{{ group.label }}
+          {{ group.count }}
+        </button>
+      }
+    </div>
+  }
+
+  <div
+    class="table-wrap"
+    tabindex="0"
+    role="region"
+    [attr.aria-label]="asList() ? '배송 목록' : '확인할 배송'"
+    [class.stale]="list.isLoading()"
+    [attr.aria-busy]="list.isLoading()"
+  >
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">송장</th>
+          <th scope="col">받는 곳</th>
+          <th scope="col">상태</th>
+          <th scope="col">지금 위치</th>
+          <th scope="col">경로</th>
+          <th scope="col" class="num">물량</th>
+          <th scope="col">도착 예정</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of rows(); track item.id) {
+          <tr>
+            <td class="mono nowrap">{{ item.code }}</td>
+            <td>
+              <a class="to" [routerLink]="['/deliveries', item.id]">
+                <span class="to__name">{{ item.recipient }}</span>
+                <span class="muted">{{ item.carrier }}</span>
+              </a>
+            </td>
+            <td>
+              <sog-delivery-badge [delivery]="item" />
+              @if (late(item); as text) {
+                <p class="muted small">{{ text }}</p>
+              }
+            </td>
+            <td class="nowrap">{{ place(item) }}</td>
+            <td class="nowrap">{{ route(item) }}</td>
+            <td class="num">{{ item.boxes | num }}상자</td>
+            <td class="nowrap">
+              {{ item.eta | dateTime }}
+              @if (item.eta !== item.firstEta) {
+                <p class="muted small">처음 {{ item.firstEta | dateTime }}</p>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7">
+              <sog-state-message
+                kind="empty"
+                [message]="
+                  asList() ? '이 상태의 배송이 없습니다.' : '늦거나 문제가 생긴 배송이 없습니다.'
+                "
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (list.error()) {
+  <sog-state-message kind="error" message="배송을 불러오지 못했습니다." (retry)="list.reload()" />
+} @else {
+  <sog-state-message message="배송을 불러오는 중입니다." />
+}
+
+<sog-dialog [(open)]="createOpen" heading="배송 등록">
+  @defer (when createOpen()) {
+    @if (createOpen()) {
+      <sog-delivery-form (saved)="created($event)" />
+    }
+  }
+</sog-dialog>

@@ -1,0 +1,102 @@
+@if (data(); as d) {
+  <nav class="crumbs" aria-label="현재 위치">
+    <ol>
+      <li><a routerLink="/deliveries">배송</a></li>
+      <li aria-current="page">{{ d.code }}</li>
+    </ol>
+  </nav>
+
+  <sog-page-header index="04" [label]="d.code" [heading]="d.recipient">
+    <button type="button" class="btn btn--primary" (click)="editOpen.set(true)">수정</button>
+    <sog-delete-delivery [delivery]="d" (deleted)="deleted()" (conflicted)="detail.reload()" />
+  </sog-page-header>
+
+  <p class="lead">
+    <sog-delivery-badge [delivery]="d" />
+    <span>
+      {{ late() }}지금 위치 {{ place(d) }} · 도착 예정 {{ d.eta | dateTime }}
+      @if (d.eta !== d.firstEta) {
+        (처음 {{ d.firstEta | dateTime }})
+      }
+    </span>
+  </p>
+
+  <sog-presence-notice [resource]="'deliveries/' + d.id" />
+
+  <div class="frame" [class.frame--korea]="area() === 'korea'">
+    <sog-delivery-map [area]="area()" [deliveries]="[d]" [now]="now()" />
+  </div>
+
+  <div class="two">
+    <div>
+      <section aria-labelledby="passed-title">
+        <h2 id="passed-title" class="section-title">지나온 길</h2>
+        <ol class="line">
+          @for (event of events(); track $index) {
+            <li class="step" [style.--c]="color(event)">
+              <time class="mono" [attr.datetime]="event.at">{{ event.at | dateTime }}</time>
+              <div>
+                <strong>{{ title(event) }}</strong>
+                <p class="muted">
+                  {{ event.place }}{{ event.note ? '. ' + event.note : '' }}
+                  <span class="by">{{ event.by | userName }}</span>
+                </p>
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+      @if (rest().length) {
+        <section aria-labelledby="rest-title">
+          <h2 id="rest-title" class="section-title">남은 길</h2>
+          <ol class="line line--rest">
+            @for (item of rest(); track $index; let last = $last) {
+              <li class="step">
+                <span class="mono muted">{{ last ? (d.eta | dateTime) : '' }}</span>
+                <div>
+                  <strong>{{ item.label }}</strong>
+                  <p class="muted">{{ item.place }}</p>
+                </div>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    </div>
+    <section aria-labelledby="goods-title">
+      <h2 id="goods-title" class="section-title">보내는 물건</h2>
+      <dl class="goods">
+        <dt>물건</dt>
+        <dd>{{ d.contents }}</dd>
+        <dt>물량</dt>
+        <dd>{{ d.boxes | num }}상자 · {{ d.weightKg | num }}kg</dd>
+        <dt>운송사</dt>
+        <dd>{{ d.carrier }}</dd>
+        <dt>등록</dt>
+        <dd>{{ d.createdAt | dateTime }} · {{ d.createdBy | userName }}</dd>
+        <dt>마지막 수정</dt>
+        <dd>{{ d.updatedAt | dateTime }} · {{ d.updatedBy | userName }}</dd>
+      </dl>
+    </section>
+  </div>
+
+  <sog-dialog [(open)]="editOpen" heading="배송 수정">
+    @defer (when editOpen()) {
+      @if (editOpen()) {
+        <sog-delivery-form
+          [delivery]="d"
+          (saved)="editOpen.set(false); detail.reload()"
+          (conflicted)="detail.reload()"
+        />
+      }
+    }
+  </sog-dialog>
+} @else if (detail.error()) {
+  <sog-state-message
+    kind="error"
+    message="배송을 불러오지 못했습니다. 이미 지워졌을 수 있습니다."
+    (retry)="detail.reload()"
+  />
+} @else {
+  <sog-state-message message="배송을 불러오는 중입니다." />
+}

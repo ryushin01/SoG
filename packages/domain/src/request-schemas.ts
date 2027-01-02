@@ -17,6 +17,8 @@ import type {
   SkuPatch,
   SubmitCountLineRequest,
 } from './api';
+import { cityOf, DELIVERY_ISSUES, DELIVERY_STAGES } from './deliveries';
+import type { CreateDeliveryRequest, DeliveryPatch } from './delivery-types';
 import type { Schema } from './schemas';
 import type { ZoneCode } from './types';
 
@@ -189,6 +191,43 @@ export function pickRequestSchema(): Schema<PickRequest> {
   }));
 }
 
+const city = (message: string) =>
+  z.string({ error: message }).check(z.refine((id) => cityOf(id) !== null, { error: message }));
+
+/** 등록과 수정이 함께 쓰는 배송 칸 */
+const deliveryFields = () => ({
+  recipient: textInput('받는 곳', 40),
+  carrier: textInput('운송사', 30),
+  destination: city('도착 도시를 선택해 주세요.'),
+  via: z
+    .array(city('경유지를 다시 선택해 주세요.'), { error: '경유지를 다시 선택해 주세요.' })
+    .check(z.maxLength(2, { error: '경유지는 두 곳까지 넣을 수 있습니다.' })),
+  contents: textInput('보내는 물건', 80),
+  boxes: intInput('상자 수'),
+  weightKg: intInput('무게'),
+  eta: dateInput('도착 예정을 입력해 주세요.'),
+});
+
+let createDeliveryRequest: Schema<CreateDeliveryRequest> | undefined;
+export function createDeliveryRequestSchema(): Schema<CreateDeliveryRequest> {
+  return (createDeliveryRequest ??= z.object(deliveryFields()));
+}
+
+let deliveryPatch: Schema<DeliveryPatch> | undefined;
+export function deliveryPatchSchema(): Schema<DeliveryPatch> {
+  return (deliveryPatch ??= z.partial(
+    z.object({
+      ...deliveryFields(),
+      stage: z.enum(DELIVERY_STAGES, { error: '단계를 선택해 주세요.' }),
+      issue: z.nullable(z.enum(DELIVERY_ISSUES, { error: '문제를 다시 선택해 주세요.' })),
+      hop: intInput('닿은 경유지 수', true),
+      note: z
+        .string({ error: '메모는 글자로 입력해 주세요.' })
+        .check(z.trim(), z.maxLength(120, { error: '메모는 120자 이내로 입력해 주세요.' })),
+    }),
+  ));
+}
+
 // ---------- 실시간 반영(tRPC) ----------
 
 /** 앞뒤를 그대로 둔 글자. 길이 상한을 넘으면 거절합니다. */
@@ -246,6 +285,7 @@ export const SEED_STORES = [
   'counts',
   'countLines',
   'orders',
+  'deliveries',
   'history',
   'activity',
 ] as const;
@@ -281,6 +321,7 @@ export function seedTemplateSchema(): Schema<SeedTemplate> {
       counts: rows,
       countLines: rows,
       orders: rows,
+      deliveries: rows,
       history: rows,
       activity: rows,
     }),

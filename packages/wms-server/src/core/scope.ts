@@ -3,6 +3,7 @@ import type {
   ChangeEvent,
   CountLine,
   CountTask,
+  Delivery,
   Location,
   Movement,
   ShipmentOrder,
@@ -26,6 +27,7 @@ export interface Loaders {
   counts: () => Promise<CountTask[]>;
   lines: () => Promise<CountLine[]>;
   orders: () => Promise<ShipmentOrder[]>;
+  deliveries: () => Promise<Delivery[]>;
 }
 
 export interface ScopeBase {

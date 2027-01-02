@@ -3,31 +3,31 @@
     "name": "백오피스 첫 화면 JS(main, 데모 서버·폼 제외, 저장값 확인 zod 포함)",
     "path": "apps/backoffice/dist/browser/main-*.js",
     "gzip": true,
-    "limit": "121.5 kB"
+    "limit": "122 kB"
   },
   {
     "name": "백오피스 전체 JS(tRPC 클라이언트 조각 포함)",
     "path": "apps/backoffice/dist/browser/*.js",
     "gzip": true,
-    "limit": "291 kB"
+    "limit": "313 kB"
   },
   {
     "name": "백오피스 CSS",
     "path": "apps/backoffice/dist/browser/*.css",
     "gzip": true,
-    "limit": "4 kB"
+    "limit": "4.1 kB"
   },
   {
     "name": "현장 앱 첫 화면 JS(main, 데모 서버 제외)",
     "path": "apps/count/dist/browser/main-*.js",
     "gzip": true,
-    "limit": "112 kB"
+    "limit": "112.5 kB"
   },
   {
     "name": "현장 앱 전체 JS(tRPC 클라이언트 조각 포함)",
     "path": "apps/count/dist/browser/*.js",
     "gzip": true,
-    "limit": "246 kB"
+    "limit": "247 kB"
   },
   {
     "name": "현장 앱 CSS",

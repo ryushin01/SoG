@@ -52,6 +52,7 @@ const GROUPS: { value: ActivityGroup; label: string }[] = [
   { value: 'movement', label: '입출고' },
   { value: 'count', label: '재고 실사' },
   { value: 'order', label: '출고 지시' },
+  { value: 'delivery', label: '배송' },
   { value: 'sku', label: '정보 수정' },
   { value: 'stock', label: '재고 알림' },
   { value: 'conflict', label: '막아 낸 충돌' },
@@ -62,6 +63,7 @@ const groupOf = (activity: Activity): ActivityGroup => {
   if (activity.kind === 'sku.updated') return 'sku';
   if (activity.kind.startsWith('count.')) return 'count';
   if (activity.kind.startsWith('order.')) return 'order';
+  if (activity.kind.startsWith('delivery.')) return 'delivery';
   return activity.kind === 'conflict' ? 'conflict' : 'movement';
 };
 const GROUP_LABEL = new Map(GROUPS.map((group) => [group.value, group.label]));
@@ -202,7 +204,7 @@ export class ActivityPage {
   });
 
   constructor() {
-    inject(WmsHost).onChange(['*', 'skus', 'counts', 'orders', 'dashboard'], () =>
+    inject(WmsHost).onChange(['*', 'skus', 'counts', 'orders', 'deliveries', 'dashboard'], () =>
       this.list.reload(),
     );
     // 조건을 바꾸면 처음 50건부터 보고, 주소에도 남겨 새로 고침·공유해도 유지합니다.

@@ -50,6 +50,13 @@ test('백오피스: 로그인·대시보드·재고·도면·활동 기록·실�
   await expect(page.getByRole('heading', { level: 2, name: /^[A-D]-\d/ })).toBeVisible();
   await shoot(page, 'backoffice-map');
 
+  await page.goto('/deliveries');
+  await expect(page.getByRole('heading', { name: '확인할 배송' })).toBeVisible();
+  await shoot(page, 'backoffice-deliveries');
+  await page.getByRole('link', { name: /네덜란드 유통 허브/ }).click();
+  await expect(page.getByRole('heading', { name: '지나온 길' })).toBeVisible();
+  await shoot(page, 'backoffice-delivery');
+
   // 활동 기록: 출고 지시만 거른 모습
   await page.goto('/activity?kind=order');
   await expect(page.getByRole('heading', { level: 1, name: '활동 기록' })).toBeVisible();

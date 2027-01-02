@@ -1,0 +1,221 @@
+<form class="stack" novalidate (submit)="onSubmit($event)">
+  <div class="grid">
+    <div class="field">
+      <label class="field__label" for="delivery-recipient">받는 곳</label>
+      <input
+        id="delivery-recipient"
+        class="input"
+        autocomplete="off"
+        [formField]="form.recipient"
+        [attr.aria-invalid]="form.recipient().touched() && form.recipient().invalid()"
+        aria-describedby="delivery-recipient-error"
+      />
+      <sog-field-errors [state]="form.recipient()" id="delivery-recipient-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="delivery-destination">도착 도시</label>
+      <select
+        id="delivery-destination"
+        class="select"
+        [formField]="form.destination"
+        [attr.aria-invalid]="form.destination().touched() && form.destination().invalid()"
+        aria-describedby="delivery-destination-error"
+      >
+        <option value="">선택</option>
+        <optgroup label="해외">
+          @for (city of overseas; track city.id) {
+            <option [value]="city.id">{{ city.name }}</option>
+          }
+        </optgroup>
+        <optgroup label="국내">
+          @for (city of domestic; track city.id) {
+            <option [value]="city.id">{{ city.name }}</option>
+          }
+        </optgroup>
+      </select>
+      <sog-field-errors [state]="form.destination()" id="delivery-destination-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="delivery-via1">경유지 1</label>
+      <select
+        id="delivery-via1"
+        class="select"
+        [formField]="form.via1"
+        [attr.aria-invalid]="form.via1().touched() && form.via1().invalid()"
+        aria-describedby="delivery-via1-error"
+      >
+        <option value="">없음</option>
+        <optgroup label="해외">
+          @for (city of overseas; track city.id) {
+            <option [value]="city.id">{{ city.name }}</option>
+          }
+        </optgroup>
+        <optgroup label="국내">
+          @for (city of domestic; track city.id) {
+            <option [value]="city.id">{{ city.name }}</option>
+          }
+        </optgroup>
+      </select>
+      <sog-field-errors [state]="form.via1()" id="delivery-via1-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="delivery-via2">경유지 2</label>
+      <select
+        id="delivery-via2"
+        class="select"
+        [formField]="form.via2"
+        [attr.aria-invalid]="form.via2().touched() && form.via2().invalid()"
+        aria-describedby="delivery-via2-error"
+      >
+        <option value="">없음</option>
+        <optgroup label="해외">
+          @for (city of overseas; track city.id) {
+            <option [value]="city.id">{{ city.name }}</option>
+          }
+        </optgroup>
+        <optgroup label="국내">
+          @for (city of domestic; track city.id) {
+            <option [value]="city.id">{{ city.name }}</option>
+          }
+        </optgroup>
+      </select>
+      <sog-field-errors [state]="form.via2()" id="delivery-via2-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="delivery-carrier">운송사</label>
+      <input
+        id="delivery-carrier"
+        class="input"
+        autocomplete="off"
+        [formField]="form.carrier"
+        [attr.aria-invalid]="form.carrier().touched() && form.carrier().invalid()"
+        aria-describedby="delivery-carrier-error"
+      />
+      <sog-field-errors [state]="form.carrier()" id="delivery-carrier-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="delivery-eta">도착 예정(한국 시간)</label>
+      <input
+        id="delivery-eta"
+        class="input"
+        autocomplete="off"
+        type="datetime-local"
+        [formField]="form.eta"
+        [attr.aria-invalid]="form.eta().touched() && form.eta().invalid()"
+        aria-describedby="delivery-eta-error"
+      />
+      <sog-field-errors [state]="form.eta()" id="delivery-eta-error" />
+    </div>
+    <div class="field wide">
+      <label class="field__label" for="delivery-contents">보내는 물건</label>
+      <input
+        id="delivery-contents"
+        class="input"
+        autocomplete="off"
+        [formField]="form.contents"
+        [attr.aria-invalid]="form.contents().touched() && form.contents().invalid()"
+        aria-describedby="delivery-contents-error"
+      />
+      <sog-field-errors [state]="form.contents()" id="delivery-contents-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="delivery-boxes">상자 수</label>
+      <input
+        id="delivery-boxes"
+        class="input"
+        autocomplete="off"
+        type="number"
+        inputmode="numeric"
+        [formField]="form.boxes"
+        [attr.aria-invalid]="form.boxes().touched() && form.boxes().invalid()"
+        aria-describedby="delivery-boxes-error"
+      />
+      <sog-field-errors [state]="form.boxes()" id="delivery-boxes-error" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="delivery-weightKg">무게(kg)</label>
+      <input
+        id="delivery-weightKg"
+        class="input"
+        autocomplete="off"
+        type="number"
+        inputmode="numeric"
+        [formField]="form.weightKg"
+        [attr.aria-invalid]="form.weightKg().touched() && form.weightKg().invalid()"
+        aria-describedby="delivery-weightKg-error"
+      />
+      <sog-field-errors [state]="form.weightKg()" id="delivery-weightKg-error" />
+    </div>
+  </div>
+  @if (delivery()) {
+    <fieldset class="grid status">
+      <legend class="field__label">지금 상태</legend>
+      <div class="field">
+        <label class="field__label" for="delivery-stage">단계</label>
+        <select
+          id="delivery-stage"
+          class="select"
+          [formField]="form.stage"
+          [attr.aria-invalid]="form.stage().touched() && form.stage().invalid()"
+          aria-describedby="delivery-stage-error"
+        >
+          @for (item of stages(); track item.id) {
+            <option [value]="item.id" [disabled]="item.disabled">{{ item.label }}</option>
+          }
+        </select>
+        <sog-field-errors [state]="form.stage()" id="delivery-stage-error" />
+      </div>
+      @if (hops().length) {
+        <div class="field">
+          <label class="field__label" for="delivery-hop">어느 경유지</label>
+          <select
+            id="delivery-hop"
+            class="select"
+            [formField]="form.hop"
+            [attr.aria-invalid]="form.hop().touched() && form.hop().invalid()"
+            aria-describedby="delivery-hop-error"
+          >
+            @for (item of hops(); track item.value) {
+              <option [value]="item.value">{{ item.name }}</option>
+            }
+          </select>
+          <sog-field-errors [state]="form.hop()" id="delivery-hop-error" />
+        </div>
+      }
+      <div class="field">
+        <label class="field__label" for="delivery-issue">문제</label>
+        <select
+          id="delivery-issue"
+          class="select"
+          [formField]="form.issue"
+          [attr.aria-invalid]="form.issue().touched() && form.issue().invalid()"
+          aria-describedby="delivery-issue-error"
+        >
+          <option value="">없음</option>
+          @for (item of issues(); track item.id) {
+            <option [value]="item.id" [disabled]="item.disabled">{{ item.label }}</option>
+          }
+        </select>
+        <sog-field-errors [state]="form.issue()" id="delivery-issue-error" />
+      </div>
+      <div class="field wide">
+        <label class="field__label" for="delivery-note">지나온 길에 남길 메모</label>
+        <input
+          id="delivery-note"
+          class="input"
+          autocomplete="off"
+          [formField]="form.note"
+          [attr.aria-invalid]="form.note().touched() && form.note().invalid()"
+          aria-describedby="delivery-note-error"
+        />
+        <sog-field-errors [state]="form.note()" id="delivery-note-error" />
+      </div>
+    </fieldset>
+  }
+  @if (serverError(); as message) {
+    <p class="field__error" role="alert">{{ message }}</p>
+  }
+  <button type="submit" class="btn btn--primary" [disabled]="lock.pending()">
+    {{ lock.pending() ? '저장 중…' : delivery() ? '저장' : '배송 등록' }}
+  </button>
+</form>
