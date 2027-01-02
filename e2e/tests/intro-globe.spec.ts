@@ -81,12 +81,13 @@ test('소개 화면의 지구는 배송 자료의 도시와 건수를 보여 주
   );
   await page.goto('/intro/index.html');
   const seoul = page.locator('.hero .ntag', { hasText: '서울' });
-  await expect(seoul).toContainText('해외 3건 · 국내 2건');
+  await expect(seoul).toContainText('해외 3건 · 국내 2건', { timeout: 20_000 });
   await expect(page.locator('.hero .ntag')).toHaveCount(2);
   await expect(page.locator('[data-globe-note]').first()).toContainText('지금 배송 화면의 자료');
   moving = 4;
-  await page.clock.runFor(21_000);
-  await expect(seoul).toContainText('해외 4건');
+  // 20초를 한 번에 건너뜁니다. 그 사이의 그리기까지 모두 돌리면 소프트웨어 그래픽에서 1분 가까이 걸립니다.
+  await page.clock.fastForward(21_000);
+  await expect(seoul).toContainText('해외 4건', { timeout: 20_000 });
 });
 
 test('배송을 지구본으로 보고 2D로 되돌립니다', async ({ page }) => {
